@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parts of Speech Sort - Lesson 3</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;900&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #fff7ed; /* orange-50 */
+            background-image:
+                radial-gradient(circle at 15% 40%, rgba(251, 146, 60, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 85% 60%, rgba(244, 114, 182, 0.1) 0%, transparent 40%);
+            color: #1e293b;
+        }
+
+        h1, h2, .sort-title {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.4s ease-out forwards;
+        }
+
+        .category-card {
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 0px 0px rgba(0, 0, 0, 0.06);
+        }
+        .category-card:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0px 0px rgba(0, 0, 0, 0.08);
+        }
+        .category-card:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 0px 0px 0px transparent;
+        }
+
+        .correct-card {
+            background-color: #10b981 !important; /* emerald */
+            border-color: #059669 !important;
+            color: white !important;
+            box-shadow: 0 4px 0px 0px #047857 !important;
+        }
+        .correct-card h3,
+        .correct-card p {
+            color: white !important;
+        }
+
+        .wrong-card {
+            background-color: #f43f5e !important; /* rose */
+            border-color: #e11d48 !important;
+            color: white !important;
+            box-shadow: 0 4px 0px 0px #be123c !important;
+        }
+        .wrong-card h3,
+        .wrong-card p {
+            color: white !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-6 px-4">
+
+    <!-- Intro Landing Screen with Reference Chart -->
+    <div id="intro-screen" class="w-full max-w-5xl flex flex-col gap-6 animate-slide-up">
+        <div class="bg-white rounded-[2rem] shadow-xl p-6 md:p-10 border-t-8 border-orange-500 relative overflow-hidden">
+
+            <h1 class="text-3xl md:text-5xl font-black text-orange-600 mb-2 tracking-tight text-center">Parts of Speech Sort</h1>
+            <p class="text-base md:text-lg text-slate-600 mb-8 text-center max-w-3xl mx-auto">
+                Review the chart below to understand the 4 parts of speech before sorting our vocabulary words and their derivations!
+            </p>
+
+            <!-- Parts of Speech Reference Table -->
+            <div class="w-full overflow-x-auto mb-8 shadow-sm rounded-xl border-2 border-slate-300">
+                <table class="w-full text-left min-w-[700px] border-collapse bg-white">
+                    <thead>
+                        <tr class="bg-pink-100 border-b-2 border-slate-300">
+                            <th class="p-4 font-black text-slate-800 text-lg text-center border-r border-slate-300 w-1/4">part of speech</th>
+                            <th class="p-4 font-black text-slate-800 text-lg text-center border-r border-slate-300 w-5/12">definition</th>
+                            <th class="p-4 font-black text-slate-800 text-lg text-center w-1/3">examples</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-base md:text-lg text-slate-700 font-medium">
+                        <!-- Verbs -->
+                        <tr class="border-b border-slate-300">
+                            <td class="p-4 border-r border-slate-300 font-black text-slate-800 text-center">
+                                <div class="text-xl font-bold mb-1">verbs</div>
+                            </td>
+                            <td class="p-4 border-r border-slate-300">the action of the sentence; can be in past, present, or future tense</td>
+                            <td class="p-4 italic font-serif leading-relaxed">clipped<br>darting<br>will cackle<br>bickered</td>
+                        </tr>
+                        <!-- Nouns -->
+                        <tr class="border-b border-slate-300">
+                            <td class="p-4 border-r border-slate-300 font-black text-slate-800 text-center">
+                                <div class="text-xl font-bold mb-1">nouns (subjects)</div>
+                            </td>
+                            <td class="p-4 border-r border-slate-300">person, place, thing, or idea; can be common or proper; can be concrete or abstract</td>
+                            <td class="p-4 italic font-serif leading-relaxed">rat / Timmy<br>school / Breck<br>shoe / Nike<br>forgiveness</td>
+                        </tr>
+                        <!-- Descriptive Adjectives -->
+                        <tr class="border-b border-slate-300">
+                            <td class="p-4 border-r border-slate-300 font-black text-slate-800 text-center">
+                                <div class="text-xl font-bold mb-1">descriptive adjectives</div>
+                            </td>
+                            <td class="p-4 border-r border-slate-300">describes, or modifies, a noun; can tell you more about WHAT the noun is LIKE</td>
+                            <td class="p-4 italic font-serif leading-relaxed">rigorous<br>flowing<br>obnoxious<br>vivid</td>
+                        </tr>
+                        <!-- Adverbs -->
+                        <tr>
+                            <td class="p-4 border-r border-slate-300 font-black text-slate-800 text-center">
+                                <div class="text-xl font-bold mb-1">adverbs (of manner)</div>
+                            </td>
+                            <td class="p-4 border-r border-slate-300">describes, or modifies, a verb; can tell you more about HOW the verb is done</td>
+                            <td class="p-4 italic font-serif leading-relaxed">sarcastically<br>delicately<br>expertly<br>gallantly</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="text-center">
+                <button onclick="startGame()" class="w-full md:w-auto bg-orange-500 hover:bg-orange-600 text-white text-2xl font-black py-4 px-12 rounded-2xl shadow-[0_6px_0_rgba(234,88,12,0.3)] transition-all active:scale-95 hover:-translate-y-1 inline-flex items-center justify-center gap-3 cursor-pointer">
+                    Start Sorting Practice!
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Sorting Game View -->
+    <div id="game-screen" class="hidden w-full max-w-4xl flex-col items-center">
+
+        <!-- Header -->
+        <header class="w-full flex flex-col md:flex-row justify-between items-center mb-6 gap-4 bg-white p-5 rounded-3xl shadow-sm border border-orange-100">
+            <div class="flex items-center gap-4 text-center md:text-left">
+                <div class="bg-orange-100 text-orange-500 p-3 rounded-xl shadow-inner text-2xl">
+                    📝
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-black text-orange-800 tracking-tight">Parts of Speech Sort</h1>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Lesson 3 • Vocab &amp; Derivations</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="bg-orange-50 px-5 py-2 rounded-xl border border-orange-100 text-center">
+                    <span class="text-[10px] font-black text-orange-400 uppercase tracking-widest block mb-1">Score</span>
+                    <div class="text-2xl font-black text-orange-600 leading-none">
+                        <span id="score-count">0</span><span class="text-lg text-orange-300">/30</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Game Container -->
+        <main class="w-full flex-1 flex flex-col gap-6">
+
+            <!-- Progress Bar -->
+            <div class="w-full mb-2">
+                <div class="flex justify-between text-xs font-bold text-orange-500 mb-2 uppercase tracking-widest">
+                    <span>Progress</span>
+                    <span id="progress-text">Word 1 of 30</span>
+                </div>
+                <div class="w-full bg-orange-200 rounded-full h-3 border border-orange-300 overflow-hidden">
+                    <div id="progress-bar" class="bg-orange-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Target Word Prompt Card -->
+            <div id="word-card" class="bg-white rounded-3xl p-8 md:p-12 text-center relative overflow-hidden shadow-lg border-2 border-orange-100">
+                <span class="text-xs font-black uppercase tracking-widest text-orange-400 block mb-2">Which Part of Speech is this word?</span>
+                <h2 id="current-word" class="text-4xl md:text-6xl font-black text-orange-600 tracking-wide font-['Fredoka']">
+                    <!-- Word injected via JS -->
+                </h2>
+                <p id="word-context" class="text-base md:text-lg text-slate-500 mt-4 italic">
+                    <!-- Context sentence injected via JS -->
+                </p>
+            </div>
+
+            <!-- 4 Category Choice Buttons -->
+            <div id="categories-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button type="button" onclick="handleCategorySelect('verb')" data-pos="verb" class="category-card bg-white border-2 border-slate-200 p-5 rounded-2xl flex items-center justify-between hover:border-orange-400 text-left cursor-pointer">
+                    <div>
+                        <h3 class="font-black text-xl text-slate-800">Verbs</h3>
+                        <p class="text-xs text-slate-500">Action of the sentence</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="handleCategorySelect('noun')" data-pos="noun" class="category-card bg-white border-2 border-slate-200 p-5 rounded-2xl flex items-center justify-between hover:border-orange-400 text-left cursor-pointer">
+                    <div>
+                        <h3 class="font-black text-xl text-slate-800">Nouns (Subjects)</h3>
+                        <p class="text-xs text-slate-500">Person, place, thing, or idea</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="handleCategorySelect('adjective')" data-pos="adjective" class="category-card bg-white border-2 border-slate-200 p-5 rounded-2xl flex items-center justify-between hover:border-orange-400 text-left cursor-pointer">
+                    <div>
+                        <h3 class="font-black text-xl text-slate-800">Descriptive Adjectives</h3>
+                        <p class="text-xs text-slate-500">Describes WHAT a noun is LIKE</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="handleCategorySelect('adverb')" data-pos="adverb" class="category-card bg-white border-2 border-slate-200 p-5 rounded-2xl flex items-center justify-between hover:border-orange-400 text-left cursor-pointer">
+                    <div>
+                        <h3 class="font-black text-xl text-slate-800">Adverbs (of Manner)</h3>
+                        <p class="text-xs text-slate-500">Describes HOW a verb is done</p>
+                    </div>
+                </button>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- End Game Modal -->
+    <div id="end-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] shadow-2xl p-10 max-w-lg w-full text-center transform scale-95 transition-transform duration-300 border-4 border-orange-200" id="modal-content">
+            <div class="w-28 h-28 rounded-full flex items-center justify-center mx-auto mb-6 bg-orange-100 text-5xl border-4 border-white shadow-[0_0_20px_rgba(251,146,60,0.4)] animate-pop">
+                ⭐
+            </div>
+            <h2 class="text-4xl font-black text-orange-800 mb-2 font-['Fredoka']">Sorting Master!</h2>
+            <p class="text-xl text-slate-600 mb-8 font-bold">You correctly sorted <span id="final-score" class="text-orange-600 text-2xl">0</span> out of 30 vocabulary words!</p>
+
+            <button onclick="initGame()" class="w-full bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white text-2xl font-black py-4 px-8 rounded-2xl shadow-xl transition-all active:scale-95 border-b-4 border-amber-800 cursor-pointer">
+                Play Again!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Lesson 3 Vocabulary Words & Derivations Data (30 items: 2 per Lesson 3 word)
+        const vocabularyData = [
+            { word: "ancestor", type: "noun", context: "My great-great-grandmother is an ancestor who lived over a hundred years ago." },
+            { word: "ancestral", type: "adjective", context: "The museum displayed an ancestral sword passed down for generations." },
+            { word: "carnivore", type: "noun", context: "A lion is a powerful carnivore that hunts zebras on the savanna." },
+            { word: "carnivorous", type: "adjective", context: "Sharks are carnivorous fish with rows of sharp teeth." },
+            { word: "comprehend", type: "verb", context: "I read the math problem twice to comprehend what it was asking." },
+            { word: "comprehension", type: "noun", context: "Drawing a quick picture helped improve my comprehension of the story." },
+            { word: "duration", type: "noun", context: "Please stay seated for the full duration of the bus ride." },
+            { word: "endure", type: "verb", context: "Explorers had to endure freezing temperatures on the mountain." },
+            { word: "evident", type: "adjective", context: "It was evident from the muddy paw prints that the dog ran inside." },
+            { word: "evidently", type: "adverb", context: "She evidently practiced a lot because she played the song flawlessly." },
+            { word: "extinct", type: "adjective", context: "The woolly mammoth became extinct thousands of years ago." },
+            { word: "extinction", type: "noun", context: "Wildlife parks help protect endangered pandas from extinction." },
+            { word: "ferocious", type: "adjective", context: "A ferocious wind rattled the windows during the winter storm." },
+            { word: "ferociously", type: "adverb", context: "The hungry tiger roared ferociously across the jungle." },
+            { word: "gigantic", type: "adjective", context: "We stared up at the gigantic redwood trees in the forest." },
+            { word: "gigantically", type: "adverb", context: "The inflatable balloon expanded gigantically until it filled the gym." },
+            { word: "obscure", type: "verb", context: "Thick gray clouds began to obscure the bright full moon." },
+            { word: "obscurely", type: "adverb", context: "The ancient map was drawn obscurely, making the trail hard to follow." },
+            { word: "option", type: "noun", context: "We had the option of playing kickball or reading during recess." },
+            { word: "optional", type: "adjective", context: "Wearing a silly hat on Spirit Day is completely optional." },
+            { word: "premature", type: "adjective", context: "Celebrating before crossing the finish line was a premature mistake." },
+            { word: "prematurely", type: "adverb", context: "The tulips bloomed prematurely during the warm February week." },
+            { word: "preserve", type: "verb", context: "Park rangers work hard to preserve the ancient redwoods." },
+            { word: "preservation", type: "noun", context: "The preservation of clean oceans helps sea turtles thrive." },
+            { word: "prey", type: "noun", context: "Chickens are the natural prey of hungry foxes." },
+            { word: "preyed", type: "verb", context: "The hungry wolves preyed on the weakest deer in the herd." },
+            { word: "puny", type: "adjective", context: "His puny sandcastle washed away with the very first wave." },
+            { word: "puniness", type: "noun", context: "She laughed at the puniness of the tiny sprout next to the giant oak." },
+            { word: "survive", type: "verb", context: "Desert cactuses can survive for months with very little rain." },
+            { word: "survivor", type: "noun", context: "The lone survivor of the shipwreck waved to the rescue helicopter." }
+        ];
+
+        // DOM Elements
+        const introScreen = document.getElementById('intro-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const scoreCountEl = document.getElementById('score-count');
+        const progressTextEl = document.getElementById('progress-text');
+        const progressBarEl = document.getElementById('progress-bar');
+        const wordCardEl = document.getElementById('word-card');
+        const currentWordEl = document.getElementById('current-word');
+        const wordContextEl = document.getElementById('word-context');
+        const categoryButtons = document.querySelectorAll('#categories-container button');
+        const endModal = document.getElementById('end-modal');
+        const modalContent = document.getElementById('modal-content');
+        const finalScoreEl = document.getElementById('final-score');
+
+        // Game State
+        let shuffledWords = [];
+        let currentIndex = 0;
+        let score = 0;
+        let isProcessing = false;
+
+        /** Fisher-Yates shuffle utility */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /** Hide intro screen and start the game */
+        function startGame() {
+            introScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('flex');
+            initGame();
+        }
+
+        /** Reset state and start a fresh shuffled round */
+        function initGame() {
+            score = 0;
+            currentIndex = 0;
+            isProcessing = false;
+            scoreCountEl.textContent = score;
+
+            endModal.classList.add('hidden');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+
+            shuffledWords = shuffleArray(vocabularyData);
+            loadWord();
+        }
+
+        /** Display the current word and highlight it inside its context sentence */
+        function loadWord() {
+            isProcessing = false;
+            const currentItem = shuffledWords[currentIndex];
+
+            // Update progress UI
+            progressTextEl.textContent = `Word ${currentIndex + 1} of ${shuffledWords.length}`;
+            progressBarEl.style.width = `${(currentIndex / shuffledWords.length) * 100}%`;
+
+            // Animate word card entrance
+            wordCardEl.classList.remove('animate-slide-up');
+            void wordCardEl.offsetWidth;
+            wordCardEl.classList.add('animate-slide-up');
+
+            // Populate word and highlighted context sentence
+            currentWordEl.textContent = currentItem.word;
+            const highlightRegex = new RegExp(`\\b(${currentItem.word})\\b`, 'gi');
+            wordContextEl.innerHTML = `"${currentItem.context.replace(
+                highlightRegex,
+                '<span class="font-bold text-orange-600 underline decoration-orange-300 decoration-2">$1</span>'
+            )}"`;
+
+            // Reset all category buttons
+            categoryButtons.forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('correct-card', 'wrong-card', 'animate-pop', 'animate-shake');
+            });
+        }
+
+        /** Check the student's selected part of speech and advance */
+        function handleCategorySelect(selectedType) {
+            if (isProcessing) return;
+            isProcessing = true;
+
+            const currentItem = shuffledWords[currentIndex];
+            const isCorrect = selectedType === currentItem.type;
+
+            categoryButtons.forEach(btn => {
+                btn.disabled = true;
+                const btnPos = btn.dataset.pos;
+
+                if (btnPos === selectedType) {
+                    if (isCorrect) {
+                        btn.classList.add('correct-card', 'animate-pop');
+                    } else {
+                        btn.classList.add('wrong-card', 'animate-shake');
+                    }
+                } else if (!isCorrect && btnPos === currentItem.type) {
+                    // Highlight the correct answer when the student misses
+                    btn.classList.add('correct-card');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                scoreCountEl.textContent = score;
+                scoreCountEl.classList.add('animate-pop');
+                setTimeout(() => scoreCountEl.classList.remove('animate-pop'), 300);
+            }
+
+            // Advance to next word after brief feedback delay
+            setTimeout(() => {
+                currentIndex++;
+                if (currentIndex < shuffledWords.length) {
+                    loadWord();
+                } else {
+                    showEndGame();
+                }
+            }, 1400);
+        }
+
+        /** Show the completion modal */
+        function showEndGame() {
+            progressBarEl.style.width = '100%';
+            finalScoreEl.textContent = score;
+
+            endModal.classList.remove('hidden');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+        }
+    </script>
+</body>
+</html>
