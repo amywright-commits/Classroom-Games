@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vocabulary Match-Up! — Wordly Wise Book 5, Lesson 3</title>
+  <!-- Load Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load friendly, highly legible Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* Custom typography and playful game styling */
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 45%, #fef3c7 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+    }
+
+    /* Tactile 3D button and card depth */
+    .game-card {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.16s ease,
+                  background-color 0.2s ease,
+                  border-color 0.2s ease;
+      box-shadow: 0 4px 0 0 rgba(15, 23, 42, 0.10);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .game-card:hover:not(:disabled):not(.card-matched):not(.card-wrong) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 0 rgba(15, 23, 42, 0.14);
+    }
+
+    .game-card:active:not(:disabled):not(.card-matched) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 0 rgba(15, 23, 42, 0.12);
+    }
+
+    /* Selected state */
+    .card-selected {
+      background-color: #eff6ff !important;
+      border-color: #2563eb !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25), 0 4px 0 0 #1d4ed8 !important;
+      transform: translateY(-2px);
+    }
+
+    /* Matched / Correct state */
+    .card-matched {
+      background-color: #ecfdf5 !important;
+      border-color: #10b981 !important;
+      color: #065f46 !important;
+      box-shadow: 0 3px 0 0 #059669 !important;
+      cursor: default;
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Mismatch / Wrong state */
+    .card-wrong {
+      background-color: #fef2f2 !important;
+      border-color: #ef4444 !important;
+      color: #991b1b !important;
+      box-shadow: 0 3px 0 0 #dc2626 !important;
+      animation: shake 0.45s cubic-bezier(.36, .07, .19, .97) both;
+    }
+
+    /* Primary 3D action buttons */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+    .btn-3d:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.25) !important;
+    }
+
+    /* Animations */
+    @keyframes shake {
+      10%, 90% { transform: translateX(-3px); }
+      20%, 80% { transform: translateX(5px); }
+      30%, 50%, 70% { transform: translateX(-6px); }
+      40%, 60% { transform: translateX(6px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); }
+      55% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-float-up {
+      animation: floatUp 0.35s ease-out forwards;
+    }
+
+    /* Confetti canvas sits above everything without blocking clicks */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-200">
+
+  <!-- Confetti Overlay Canvas for Celebration -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main App Wrapper -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+    <!-- Header Section -->
+    <header class="bg-white/95 backdrop-blur rounded-3xl shadow-md border-2 border-sky-100 p-4 sm:p-6 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <!-- Title & Subtitle -->
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0 text-2xl sm:text-3xl" aria-hidden="true">
+            📚
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight">
+              Vocabulary Match-Up!
+            </h1>
+            <p class="text-sm sm:text-base text-slate-500 font-semibold">
+              Wordly Wise 3000 &bull; Book 5, Lesson 3
+            </p>
+          </div>
+        </div>
+
+        <!-- Score, Streak & Sound Controls -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- Score Pill -->
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-3.5 py-2 flex items-center gap-2">
+            <span class="text-lg" aria-hidden="true">⭐</span>
+            <div class="leading-tight">
+              <div class="text-[11px] uppercase tracking-wider font-extrabold text-amber-700">Score</div>
+              <div id="score-display" class="text-lg font-extrabold text-amber-900 font-display">0</div>
+            </div>
+          </div>
+
+          <!-- Accuracy / Attempts Pill -->
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl px-3.5 py-2 flex items-center gap-2">
+            <span class="text-lg" aria-hidden="true">🎯</span>
+            <div class="leading-tight">
+              <div class="text-[11px] uppercase tracking-wider font-extrabold text-sky-700">Accuracy</div>
+              <div id="accuracy-display" class="text-lg font-extrabold text-sky-900 font-display">100%</div>
+            </div>
+          </div>
+
+          <!-- Sound Mute/Unmute Toggle -->
+          <button
+            id="sound-toggle"
+            type="button"
+            aria-label="Toggle sound effects"
+            class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 text-slate-700 transition cursor-pointer flex items-center justify-center"
+            title="Toggle Sound Effects"
+          >
+            <span id="sound-icon" class="text-xl leading-none">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar Area -->
+      <div class="mt-5 pt-4 border-t border-slate-100">
+        <div class="flex items-center justify-between text-sm sm:text-base font-bold mb-2">
+          <span id="round-label" class="text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
+            Round 1 of 3
+          </span>
+          <span id="progress-count" class="text-slate-600">
+            0 / 15 Words Matched
+          </span>
+        </div>
+        <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden border border-slate-200 p-0.5">
+          <div
+            id="progress-bar"
+            class="h-full rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-emerald-400 transition-all duration-500 ease-out"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live Feedback Banner (Accessible status region) -->
+    <div id="feedback-container" class="mb-5 min-h-[52px] flex items-center justify-center" aria-live="polite">
+      <div
+        id="feedback-banner"
+        class="w-full bg-white/90 border-2 border-sky-200 rounded-2xl px-4 py-2.5 text-center font-bold text-slate-700 shadow-sm flex items-center justify-center gap-2 transition-all duration-200"
+      >
+        <span class="text-lg" aria-hidden="true">👉</span>
+        <span>Click a <strong>Vocabulary Word</strong> on the left, then click its matching <strong>Definition</strong> on the right!</span>
+      </div>
+    </div>
+
+    <!-- Active Game Board -->
+    <main id="game-board" class="transition-opacity duration-300">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-start">
+
+        <!-- Left Column: Vocabulary Words (5 columns on desktop) -->
+        <section class="md:col-span-5 bg-white/80 backdrop-blur rounded-3xl p-4 sm:p-5 border-2 border-indigo-100 shadow-sm">
+          <div class="flex items-center justify-between mb-3.5 px-1">
+            <h2 class="text-lg sm:text-xl font-bold text-indigo-900 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-700 inline-flex items-center justify-center text-sm font-extrabold">A</span>
+              Vocabulary Words
+            </h2>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Pick a word</span>
+          </div>
+          <div id="words-column" class="flex flex-col gap-3">
+            <!-- Word cards injected dynamically -->
+          </div>
+        </section>
+
+        <!-- Right Column: Definitions (7 columns on desktop) -->
+        <section class="md:col-span-7 bg-white/80 backdrop-blur rounded-3xl p-4 sm:p-5 border-2 border-sky-100 shadow-sm">
+          <div class="flex items-center justify-between mb-3.5 px-1">
+            <h2 class="text-lg sm:text-xl font-bold text-sky-900 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-xl bg-sky-100 text-sky-700 inline-flex items-center justify-center text-sm font-extrabold">B</span>
+              Definitions
+            </h2>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Match meaning</span>
+          </div>
+          <div id="definitions-column" class="flex flex-col gap-3">
+            <!-- Definition cards injected dynamically -->
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Next Round Action Bar (Appears when all 5 pairs in the current round are matched) -->
+      <div id="round-complete-bar" class="hidden mt-7 text-center animate-float-up">
+        <div class="inline-flex flex-col sm:flex-row items-center gap-4 bg-emerald-50 border-2 border-emerald-300 rounded-3xl px-6 py-4 shadow-md">
+          <div class="flex items-center gap-2.5 text-emerald-900 font-bold text-lg">
+            <span class="text-2xl" aria-hidden="true">🎉</span>
+            <span id="round-complete-text">Round 1 Complete! Awesome job!</span>
+          </div>
+          <button
+            id="next-round-btn"
+            type="button"
+            class="btn-3d bg-gradient-to-b from-emerald-500 to-emerald-600 text-white font-display font-bold text-lg px-7 py-3 rounded-2xl shadow-[0_4px_0_0_#047857] cursor-pointer flex items-center gap-2"
+          >
+            <span id="next-round-btn-label">Next Round</span>
+            <span aria-hidden="true">➡️</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Celebratory Completion Screen (Hidden until all 3 rounds are finished) -->
+    <section id="completion-screen" class="hidden animate-float-up">
+      <div class="bg-white rounded-3xl border-2 border-amber-200 shadow-xl p-6 sm:p-10 text-center max-w-2xl mx-auto">
+        <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-br from-amber-300 to-orange-400 text-5xl shadow-lg mb-4" aria-hidden="true">
+          🏆
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mb-2">
+          Way to Go, Vocab Champion!
+        </h2>
+        <p id="final-message" class="text-slate-600 text-base sm:text-lg font-semibold mb-6">
+          You matched all 15 Wordly Wise Lesson 3 words!
+        </p>
+
+        <!-- Stats Summary Grid -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-7">
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 sm:p-4">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-1">Final Score</div>
+            <div id="final-score" class="text-2xl sm:text-3xl font-extrabold text-amber-900 font-display">1500</div>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 sm:p-4">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-1">Accuracy</div>
+            <div id="final-accuracy" class="text-2xl sm:text-3xl font-extrabold text-emerald-900 font-display">100%</div>
+          </div>
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 sm:p-4">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-700 mb-1">Attempts</div>
+            <div id="final-attempts" class="text-2xl sm:text-3xl font-extrabold text-sky-900 font-display">15</div>
+          </div>
+        </div>
+
+        <!-- Star Rating Visual -->
+        <div id="star-rating" class="text-4xl tracking-widest mb-7" aria-label="Star rating">
+          ⭐⭐⭐
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          <button
+            id="play-again-btn"
+            type="button"
+            class="btn-3d w-full sm:w-auto bg-gradient-to-b from-blue-500 to-indigo-600 text-white font-display font-bold text-xl px-8 py-3.5 rounded-2xl shadow-[0_4px_0_0_#3730a3] cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>Play Again</span>
+            <span aria-hidden="true">🔄</span>
+          </button>
+
+          <button
+            id="toggle-review-btn"
+            type="button"
+            class="btn-3d w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-200 font-display font-bold text-lg px-6 py-3.5 rounded-2xl shadow-[0_3px_0_0_#cbd5e1] cursor-pointer"
+          >
+            Review All 15 Words 📖
+          </button>
+        </div>
+
+        <!-- Collapsible Study Review List -->
+        <div id="review-list-container" class="hidden mt-7 text-left border-t-2 border-slate-100 pt-6">
+          <h3 class="text-xl font-bold text-slate-800 mb-3 text-center">Lesson 3 Study Sheet</h3>
+          <div id="review-list" class="grid grid-cols-1 gap-2.5 max-h-80 overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * VOCABULARY MATCH-UP GAME — WORDLY WISE 3000 BOOK 5, LESSON 3
+     * ============================================================================
+     * Architecture:
+     * 1. VOCAB_DATA: The 15 words and definitions.
+     * 2. SoundEngine: Synthesizes gentle sound effects using the Web Audio API.
+     * 3. ConfettiEngine: Lightweight responsive canvas celebration animation.
+     * 4. GameState & Controller: Shuffles words into 3 rounds of 5, handles
+     *    click-to-match & deselect, tracks score/attempts/accuracy, and renders UI.
+     */
+
+    // 1. Vocabulary Dataset (15 words from Wordly Wise 3000 Book 5, Lesson 3)
+    const VOCAB_DATA = [
+      { id: 1,  word: "ancestor",   definition: "A person from whom one is descended, or an early kind of animal from which later ones have developed." },
+      { id: 2,  word: "carnivore",  definition: "A flesh-eating animal." },
+      { id: 3,  word: "comprehend", definition: "To understand." },
+      { id: 4,  word: "duration",   definition: "The time during which something lasts or continues." },
+      { id: 5,  word: "evident",    definition: "Easy to see and understand; obvious, clear." },
+      { id: 6,  word: "extinct",    definition: "No longer existing, living, or active." },
+      { id: 7,  word: "ferocious",  definition: "Savage; fierce." },
+      { id: 8,  word: "gigantic",   definition: "Very large; like a giant in size." },
+      { id: 9,  word: "obscure",    definition: "To cover up or keep from being seen; hard to see or understand." },
+      { id: 10, word: "option",     definition: "Choice, or something that is available as a choice." },
+      { id: 11, word: "premature",  definition: "Too early; happening or arriving before the proper time." },
+      { id: 12, word: "preserve",   definition: "To save; to keep from harm, rotting, or spoiling." },
+      { id: 13, word: "prey",       definition: "An animal that is hunted for food, or to hunt animals for food." },
+      { id: 14, word: "puny",       definition: "Weak; lacking in size, strength, or power." },
+      { id: 15, word: "survive",    definition: "To stay alive or continue living through a threatening situation." }
+    ];
+
+    // Encouraging messages for correct matches
+    const PRAISE_MESSAGES = [
+      "Awesome match! 🌟",
+      "Spot on! Keep it up! 🎯",
+      "Brilliant work! 💡",
+      "You nailed that one! 🚀",
+      "Super smart! ✨",
+      "Way to go! 🎉"
+    ];
+
+    // 2. Web Audio API Sound Engine (Zero external files needed)
+    const SoundEngine = {
+      ctx: null,
+      enabled: true,
+
+      /** Initialize or resume AudioContext safely on user interaction */
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (err) {
+          // Silently ignore if browser restricts audio
+          console.warn("Audio unavailable:", err);
+        }
+      },
+
+      /** Play a single synthesized tone */
+      playTone(freq, duration, type = 'sine', volume = 0.14, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (err) {
+          // Ignore audio scheduling errors
+        }
+      },
+
+      /** Subtle click when selecting a card */
+      playSelect() {
+        this.playTone(440, 0.07, 'sine', 0.07);
+      },
+
+      /** Cheerful ascending two-note chime for a correct match */
+      playCorrect() {
+        this.playTone(523.25, 0.14, 'triangle', 0.14, 0);     // C5
+        this.playTone(659.25, 0.22, 'triangle', 0.16, 0.09);  // E5
+      },
+
+      /** Gentle low nudge for an incorrect match */
+      playWrong() {
+        this.playTone(230, 0.16, 'sawtooth', 0.07, 0);
+        this.playTone(185, 0.20, 'sawtooth', 0.07, 0.11);
+      },
+
+      /** Happy arpeggio when completing a round */
+      playRoundWin() {
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((n, idx) => {
+          this.playTone(n, 0.22, 'triangle', 0.14, idx * 0.09);
+        });
+      },
+
+      /** Celebratory fanfare for finishing all 3 rounds */
+      playGameWin() {
+        const notes = [523.25, 659.25, 783.99, 659.25, 1046.50];
+        const delays = [0, 0.1, 0.2, 0.32, 0.44];
+        notes.forEach((n, idx) => {
+          this.playTone(n, idx === 4 ? 0.5 : 0.18, 'triangle', 0.16, delays[idx]);
+        });
+      }
+    };
+
+    // 3. Lightweight Responsive Confetti Engine
+    const ConfettiEngine = {
+      canvas: document.getElementById('confetti-canvas'),
+      ctx: null,
+      particles: [],
+      animId: null,
+      colors: ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'],
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+
+      launch(count = 110) {
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        this.particles = [];
+
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: Math.random() * this.canvas.width,
+            y: -20 - Math.random() * 200,
+            w: 7 + Math.random() * 7,
+            h: 5 + Math.random() * 5,
+            color: this.colors[Math.floor(Math.random() * this.colors.length)],
+            vx: (Math.random() - 0.5) * 4,
+            vy: 2.5 + Math.random() * 4.5,
+            rotation: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 10
+          });
+        }
+
+        if (this.animId) cancelAnimationFrame(this.animId);
+        this.animate();
+      },
+
+      animate() {
+        if (!this.ctx) return;
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        let active = 0;
+        for (const p of this.particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.04; // slight gravity
+          p.rotation += p.vRot;
+
+          if (p.y < this.canvas.height + 30) {
+            active++;
+            this.ctx.save();
+            this.ctx.translate(p.x, p.y);
+            this.ctx.rotate((p.rotation * Math.PI) / 180);
+            this.ctx.fillStyle = p.color;
+            this.ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            this.ctx.restore();
+          }
+        }
+
+        if (active > 0) {
+          this.animId = requestAnimationFrame(() => this.animate());
+        } else {
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          this.animId = null;
+        }
+      },
+
+      stop() {
+        if (this.animId) {
+          cancelAnimationFrame(this.animId);
+          this.animId = null;
+        }
+        if (this.ctx) {
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        }
+      }
+    };
+
+    window.addEventListener('resize', () => ConfettiEngine.resize());
+
+    // 4. Utility: Fisher-Yates Shuffle (returns a new shuffled array)
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 5. Game State
+    const WORDS_PER_ROUND = 5;
+    const TOTAL_ROUNDS = 3;
+
+    let state = {
+      rounds: [],              // Array of 3 arrays (each with 5 vocab objects)
+      currentRoundIndex: 0,    // 0, 1, or 2
+      selectedWordId: null,    // Currently selected word card ID
+      selectedDefId: null,     // Currently selected definition card ID
+      matchedIdsInRound: new Set(),
+      totalMatched: 0,
+      totalAttempts: 0,
+      score: 0,
+      streak: 0,
+      isCheckingMismatch: false // Locks input briefly during red shake animation
+    };
+
+    // DOM References
+    const dom = {
+      scoreDisplay: document.getElementById('score-display'),
+      accuracyDisplay: document.getElementById('accuracy-display'),
+      roundLabel: document.getElementById('round-label'),
+      progressCount: document.getElementById('progress-count'),
+      progressBar: document.getElementById('progress-bar'),
+      feedbackBanner: document.getElementById('feedback-banner'),
+      gameBoard: document.getElementById('game-board'),
+      wordsColumn: document.getElementById('words-column'),
+      definitionsColumn: document.getElementById('definitions-column'),
+      roundCompleteBar: document.getElementById('round-complete-bar'),
+      roundCompleteText: document.getElementById('round-complete-text'),
+      nextRoundBtn: document.getElementById('next-round-btn'),
+      nextRoundBtnLabel: document.getElementById('next-round-btn-label'),
+      completionScreen: document.getElementById('completion-screen'),
+      finalScore: document.getElementById('final-score'),
+      finalAccuracy: document.getElementById('final-accuracy'),
+      finalAttempts: document.getElementById('final-attempts'),
+      finalMessage: document.getElementById('final-message'),
+      starRating: document.getElementById('star-rating'),
+      playAgainBtn: document.getElementById('play-again-btn'),
+      toggleReviewBtn: document.getElementById('toggle-review-btn'),
+      reviewListContainer: document.getElementById('review-list-container'),
+      reviewList: document.getElementById('review-list'),
+      soundToggle: document.getElementById('sound-toggle'),
+      soundIcon: document.getElementById('sound-icon')
+    };
+
+    /** Update the encouraging feedback banner at the top of the board */
+    function setFeedback(message, type = 'neutral') {
+      const styles = {
+        neutral: 'bg-white/90 border-sky-200 text-slate-700',
+        success: 'bg-emerald-50 border-emerald-300 text-emerald-800',
+        error:   'bg-red-50 border-red-300 text-red-800'
+      };
+      dom.feedbackBanner.className = `w-full border-2 rounded-2xl px-4 py-2.5 text-center font-bold shadow-sm flex items-center justify-center gap-2 transition-all duration-200 ${styles[type] || styles.neutral}`;
+      dom.feedbackBanner.innerHTML = message;
+    }
+
+    /** Update score, accuracy, round label, and progress bar */
+    function updateHUD() {
+      dom.scoreDisplay.textContent = state.score;
+
+      const accuracy = state.totalAttempts === 0
+        ? 100
+        : Math.round((state.totalMatched / state.totalAttempts) * 100);
+      dom.accuracyDisplay.textContent = `${accuracy}%`;
+
+      dom.roundLabel.textContent = `Round ${state.currentRoundIndex + 1} of ${TOTAL_ROUNDS}`;
+      dom.progressCount.textContent = `${state.totalMatched} / ${VOCAB_DATA.length} Words Matched`;
+
+      const percent = (state.totalMatched / VOCAB_DATA.length) * 100;
+      dom.progressBar.style.width = `${percent}%`;
+    }
+
+    /** Start or restart a full 3-round game */
+    function startNewGame() {
+      ConfettiEngine.stop();
+
+      // Shuffle all 15 words and divide into 3 rounds of 5
+      const shuffledAll = shuffleArray(VOCAB_DATA);
+      state.rounds = [
+        shuffledAll.slice(0, 5),
+        shuffledAll.slice(5, 10),
+        shuffledAll.slice(10, 15)
+      ];
+
+      state.currentRoundIndex = 0;
+      state.selectedWordId = null;
+      state.selectedDefId = null;
+      state.matchedIdsInRound = new Set();
+      state.totalMatched = 0;
+      state.totalAttempts = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.isCheckingMismatch = false;
+
+      // Toggle views
+      dom.completionScreen.classList.add('hidden');
+      dom.reviewListContainer.classList.add('hidden');
+      dom.gameBoard.classList.remove('hidden');
+
+      renderRound();
+    }
+
+    /** Render the cards for the current round */
+    function renderRound() {
+      state.selectedWordId = null;
+      state.selectedDefId = null;
+      state.matchedIdsInRound.clear();
+      state.isCheckingMismatch = false;
+
+      dom.roundCompleteBar.classList.add('hidden');
+      updateHUD();
+
+      setFeedback(
+        `<span class="text-lg" aria-hidden="true">👉</span><span>Click a <strong>Vocabulary Word</strong> on the left, then click its matching <strong>Definition</strong> on the right!</span>`,
+        'neutral'
+      );
+
+      const currentItems = state.rounds[state.currentRoundIndex];
+
+      // Shuffle left and right columns independently
+      const shuffledWords = shuffleArray(currentItems);
+      const shuffledDefs = shuffleArray(currentItems);
+
+      // Render Words Column
+      dom.wordsColumn.innerHTML = '';
+      shuffledWords.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.id = item.id;
+        btn.dataset.type = 'word';
+        btn.className = 'game-card w-full text-left bg-white border-2 border-indigo-200 rounded-2xl px-5 py-4 min-h-[72px] flex items-center justify-between gap-3 cursor-pointer focus:outline-none focus:ring-4 focus:ring-blue-200';
+        btn.innerHTML = `
+          <span class="font-display text-xl sm:text-2xl font-bold text-slate-800 capitalize tracking-wide">${item.word}</span>
+          <span class="status-badge w-7 h-7 rounded-full border-2 border-indigo-100 bg-indigo-50/60 flex items-center justify-center text-sm font-bold text-indigo-400 shrink-0" aria-hidden="true"></span>
+        `;
+        btn.addEventListener('click', () => handleCardClick('word', item.id));
+        dom.wordsColumn.appendChild(btn);
+      });
+
+      // Render Definitions Column
+      dom.definitionsColumn.innerHTML = '';
+      shuffledDefs.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.id = item.id;
+        btn.dataset.type = 'def';
+        btn.className = 'game-card w-full text-left bg-white border-2 border-sky-200 rounded-2xl px-5 py-4 min-h-[72px] flex items-center justify-between gap-3 cursor-pointer focus:outline-none focus:ring-4 focus:ring-sky-200';
+        btn.innerHTML = `
+          <span class="text-base sm:text-[17px] font-bold text-slate-700 leading-snug">${item.definition}</span>
+          <span class="status-badge w-7 h-7 rounded-full border-2 border-sky-100 bg-sky-50/60 flex items-center justify-center text-sm font-bold text-sky-400 shrink-0" aria-hidden="true"></span>
+        `;
+        btn.addEventListener('click', () => handleCardClick('def', item.id));
+        dom.definitionsColumn.appendChild(btn);
+      });
+    }
+
+    /** Retrieve a card DOM element by column type and word ID */
+    function getCardElement(type, id) {
+      const container = type === 'word' ? dom.wordsColumn : dom.definitionsColumn;
+      return container.querySelector(`button[data-id="${id}"]`);
+    }
+
+    /** Refresh visual highlight classes for selected cards */
+    function updateSelectionStyles() {
+      dom.wordsColumn.querySelectorAll('button').forEach((btn) => {
+        const id = Number(btn.dataset.id);
+        if (!state.matchedIdsInRound.has(id)) {
+          btn.classList.toggle('card-selected', state.selectedWordId === id);
+        }
+      });
+
+      dom.definitionsColumn.querySelectorAll('button').forEach((btn) => {
+        const id = Number(btn.dataset.id);
+        if (!state.matchedIdsInRound.has(id)) {
+          btn.classList.toggle('card-selected', state.selectedDefId === id);
+        }
+      });
+    }
+
+    /** Handle clicking either a Word card or a Definition card */
+    function handleCardClick(type, id) {
+      // Ignore clicks while a mismatch shake animation is playing or if card is already matched
+      if (state.isCheckingMismatch || state.matchedIdsInRound.has(id)) return;
+
+      if (type === 'word') {
+        // Click same word again to deselect
+        if (state.selectedWordId === id) {
+          state.selectedWordId = null;
+          SoundEngine.playSelect();
+          updateSelectionStyles();
+          return;
+        }
+        state.selectedWordId = id;
+      } else {
+        // Click same definition again to deselect
+        if (state.selectedDefId === id) {
+          state.selectedDefId = null;
+          SoundEngine.playSelect();
+          updateSelectionStyles();
+          return;
+        }
+        state.selectedDefId = id;
+      }
+
+      updateSelectionStyles();
+
+      // If both a word and a definition are selected, check for a match!
+      if (state.selectedWordId !== null && state.selectedDefId !== null) {
+        evaluatePair(state.selectedWordId, state.selectedDefId);
+      } else {
+        SoundEngine.playSelect();
+      }
+    }
+
+    /** Evaluate whether the chosen word and definition match */
+    function evaluatePair(wordId, defId) {
+      state.totalAttempts += 1;
+
+      const wordCard = getCardElement('word', wordId);
+      const defCard = getCardElement('def', defId);
+
+      if (wordId === defId) {
+        // --- CORRECT MATCH ---
+        state.matchedIdsInRound.add(wordId);
+        state.totalMatched += 1;
+        state.streak += 1;
+
+        // 100 base points + small streak bonus
+        const pointsEarned = 100 + (state.streak > 1 ? 10 : 0);
+        state.score += pointsEarned;
+
+        // Lock both cards in green matched state
+        [wordCard, defCard].forEach((card) => {
+          card.classList.remove('card-selected');
+          card.classList.add('card-matched');
+          card.disabled = true;
+          const badge = card.querySelector('.status-badge');
+          if (badge) {
+            badge.className = 'status-badge w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm font-extrabold shrink-0';
+            badge.textContent = '✓';
+          }
+        });
+
+        state.selectedWordId = null;
+        state.selectedDefId = null;
+
+        updateHUD();
+
+        // Check if this completed the current round
+        if (state.matchedIdsInRound.size === WORDS_PER_ROUND) {
+          handleRoundComplete();
+        } else {
+          SoundEngine.playCorrect();
+          const praise = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
+          setFeedback(`<span>${praise}</span> <span class="text-emerald-600 ml-1">(+${pointsEarned} pts)</span>`, 'success');
+        }
+      } else {
+        // --- INCORRECT MATCH ---
+        state.isCheckingMismatch = true;
+        state.streak = 0;
+
+        SoundEngine.playWrong();
+        updateHUD();
+
+        [wordCard, defCard].forEach((card) => {
+          card.classList.remove('card-selected');
+          card.classList.add('card-wrong');
+        });
+
+        setFeedback(`<span class="text-lg" aria-hidden="true">🤔</span><span>Not quite a match—give it another try!</span>`, 'error');
+
+        // Reset cards after the shake animation finishes
+        setTimeout(() => {
+          [wordCard, defCard].forEach((card) => {
+            if (card) card.classList.remove('card-wrong');
+          });
+          state.selectedWordId = null;
+          state.selectedDefId = null;
+          state.isCheckingMismatch = false;
+        }, 550);
+      }
+    }
+
+    /** Show Next Round button or Finish button when all 5 pairs in the round are matched */
+    function handleRoundComplete() {
+      const isLastRound = state.currentRoundIndex === TOTAL_ROUNDS - 1;
+
+      SoundEngine.playRoundWin();
+
+      if (isLastRound) {
+        setFeedback(`<span>🎉 All 15 words matched! Click below to see your final score!</span>`, 'success');
+        dom.roundCompleteText.textContent = "Final Round Complete! You did it!";
+        dom.nextRoundBtnLabel.textContent = "See My Results 🏆";
+      } else {
+        setFeedback(`<span>🎉 Fantastic! You finished Round ${state.currentRoundIndex + 1}!</span>`, 'success');
+        dom.roundCompleteText.textContent = `Round ${state.currentRoundIndex + 1} Complete! Ready for the next 5 words?`;
+        dom.nextRoundBtnLabel.textContent = `Start Round ${state.currentRoundIndex + 2}`;
+      }
+
+      dom.roundCompleteBar.classList.remove('hidden');
+      // Smoothly bring the next round button into view on smaller screens
+      dom.roundCompleteBar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    /** Advance to the next round or show the celebratory completion screen */
+    function handleNextRoundClick() {
+      if (state.currentRoundIndex < TOTAL_ROUNDS - 1) {
+        state.currentRoundIndex += 1;
+        renderRound();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showCompletionScreen();
+      }
+    }
+
+    /** Display the final celebratory screen with accuracy, score, confetti, and review sheet */
+    function showCompletionScreen() {
+      dom.gameBoard.classList.add('hidden');
+      dom.completionScreen.classList.remove('hidden');
+
+      const accuracy = state.totalAttempts === 0
+        ? 100
+        : Math.round((state.totalMatched / state.totalAttempts) * 100);
+
+      dom.finalScore.textContent = state.score;
+      dom.finalAccuracy.textContent = `${accuracy}%`;
+      dom.finalAttempts.textContent = state.totalAttempts;
+
+      // Tailored encouraging message & star rating
+      if (accuracy >= 90) {
+        dom.starRating.textContent = '⭐⭐⭐';
+        dom.finalMessage.textContent = "Outstanding! You really know your Lesson 3 vocabulary!";
+      } else if (accuracy >= 75) {
+        dom.starRating.textContent = '⭐⭐⭐';
+        dom.finalMessage.textContent = "Great job! You mastered all 15 words with strong accuracy!";
+      } else {
+        dom.starRating.textContent = '⭐⭐';
+        dom.finalMessage.textContent = "Awesome persistence! Play one more round to beat your accuracy!";
+      }
+
+      // Build alphabetical study review list
+      const sortedVocab = [...VOCAB_DATA].sort((a, b) => a.word.localeCompare(b.word));
+      dom.reviewList.innerHTML = sortedVocab.map((item) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+          <span class="font-display font-bold text-indigo-700 capitalize text-lg shrink-0">${item.word}:</span>
+          <span class="text-slate-700 font-semibold text-sm sm:text-base">${item.definition}</span>
+        </div>
+      `).join('');
+
+      setFeedback(`<span>🏆 Game Complete! You matched all 15 vocabulary words!</span>`, 'success');
+
+      SoundEngine.playGameWin();
+      ConfettiEngine.launch(120);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Event Listeners
+    dom.nextRoundBtn.addEventListener('click', handleNextRoundClick);
+    dom.playAgainBtn.addEventListener('click', startNewGame);
+
+    dom.toggleReviewBtn.addEventListener('click', () => {
+      const isHidden = dom.reviewListContainer.classList.toggle('hidden');
+      dom.toggleReviewBtn.textContent = isHidden ? 'Review All 15 Words 📖' : 'Hide Word List 🔼';
+    });
+
+    dom.soundToggle.addEventListener('click', () => {
+      SoundEngine.enabled = !SoundEngine.enabled;
+      dom.soundIcon.textContent = SoundEngine.enabled ? '🔊' : '🔇';
+      if (SoundEngine.enabled) {
+        SoundEngine.playSelect();
+      }
+    });
+
+    // Launch the game once the page is ready
+    window.addEventListener('DOMContentLoaded', startNewGame);
+  </script>
+</body>
+</html>
