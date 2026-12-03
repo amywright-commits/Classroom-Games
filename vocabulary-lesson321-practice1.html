@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wordly Wise Mega Mix • Lessons 1–3</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 88% 22%, rgba(16, 185, 129, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 88%, rgba(139, 92, 246, 0.12) 0%, transparent 45%);
+            color: #1e293b;
+        }
+
+        h1, h2, h3, .display-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.38s ease-in-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.35s ease-out forwards;
+        }
+
+        /* 3D tactile buttons */
+        .choice-btn {
+            transition: all 0.18s ease;
+            box-shadow: 0 4px 0 0 rgba(15, 23, 42, 0.08);
+        }
+        .choice-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 0 rgba(15, 23, 42, 0.1);
+        }
+        .choice-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 0 rgba(15, 23, 42, 0.08);
+        }
+
+        .choice-correct {
+            background-color: #10b981 !important;
+            border-color: #059669 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 0 0 #047857 !important;
+        }
+
+        .choice-wrong {
+            background-color: #f43f5e !important;
+            border-color: #e11d48 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 0 0 #be123c !important;
+        }
+
+        .blank-pill {
+            display: inline-block;
+            min-width: 120px;
+            padding: 0 12px;
+            margin: 0 3px;
+            border-bottom: 3px dashed #6366f1;
+            background-color: #eef2ff;
+            color: #4f46e5;
+            border-radius: 8px 8px 2px 2px;
+            font-weight: 800;
+            text-align: center;
+            transition: all 0.25s ease;
+        }
+        .blank-pill.filled-correct {
+            background-color: #d1fae5;
+            border-bottom: 3px solid #10b981;
+            color: #047857;
+        }
+        .blank-pill.filled-wrong {
+            background-color: #ffe4e6;
+            border-bottom: 3px solid #f43f5e;
+            color: #be123c;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-6 px-4">
+
+    <!-- ==================== START / SETUP SCREEN ==================== -->
+    <div id="setup-screen" class="w-full max-w-4xl animate-slide-up">
+        <div class="bg-white rounded-[2rem] shadow-xl border border-slate-200/80 overflow-hidden">
+            <!-- Top Rainbow Banner -->
+            <div class="h-3 bg-gradient-to-r from-sky-400 via-emerald-400 to-violet-500"></div>
+
+            <div class="p-6 sm:p-10">
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center gap-2 bg-indigo-50 text-indigo-700 font-extrabold text-xs sm:text-sm uppercase tracking-widest px-4 py-1.5 rounded-full border border-indigo-100 mb-4">
+                        <span>Wordly Wise 3000 • Book 5</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl font-bold text-slate-800 tracking-tight mb-3">
+                        Cumulative Vocab Mega Mix
+                    </h1>
+                    <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto">
+                        Mix and master all <strong>45 vocabulary words</strong> from Lessons 1, 2, and 3! Choose your mode, pick your lessons, and test your skills.
+                    </p>
+                </div>
+
+                <!-- Lesson Toggles -->
+                <div class="mb-7">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-extrabold text-slate-400 uppercase tracking-widest">1. Choose Lessons to Mix</h2>
+                        <span id="lesson-warning" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-full">Select at least 1 lesson!</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button type="button" onclick="toggleLesson(1)" id="lesson-btn-1" class="lesson-toggle p-4 rounded-2xl border-2 border-sky-400 bg-sky-50 text-left transition-all cursor-pointer">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-extrabold text-sky-700 text-lg display-font">Lesson 1</span>
+                                <span id="lesson-check-1" class="w-6 h-6 rounded-full bg-sky-500 text-white flex items-center justify-center text-xs font-black">✓</span>
+                            </div>
+                            <p class="text-xs text-sky-800/75 font-semibold">accustom, alert, assign, budge, burly... (15 words)</p>
+                        </button>
+
+                        <button type="button" onclick="toggleLesson(2)" id="lesson-btn-2" class="lesson-toggle p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-left transition-all cursor-pointer">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-extrabold text-emerald-700 text-lg display-font">Lesson 2</span>
+                                <span id="lesson-check-2" class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black">✓</span>
+                            </div>
+                            <p class="text-xs text-emerald-800/75 font-semibold">aroma, beverage, bland, brittle, cluster... (15 words)</p>
+                        </button>
+
+                        <button type="button" onclick="toggleLesson(3)" id="lesson-btn-3" class="lesson-toggle p-4 rounded-2xl border-2 border-violet-400 bg-violet-50 text-left transition-all cursor-pointer">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-extrabold text-violet-700 text-lg display-font">Lesson 3</span>
+                                <span id="lesson-check-3" class="w-6 h-6 rounded-full bg-violet-500 text-white flex items-center justify-center text-xs font-black">✓</span>
+                            </div>
+                            <p class="text-xs text-violet-800/75 font-semibold">ancestor, carnivore, comprehend, extinct... (15 words)</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mode Selector -->
+                <div class="mb-7">
+                    <h2 class="text-sm font-extrabold text-slate-400 uppercase tracking-widest mb-3">2. Pick Practice Mode</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button type="button" onclick="selectMode('mix')" id="mode-btn-mix" class="p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-50 text-left transition-all cursor-pointer">
+                            <div class="text-2xl mb-1">🎲</div>
+                            <div class="font-extrabold text-indigo-800 display-font text-lg">Mega Mix</div>
+                            <p class="text-xs text-slate-600 font-semibold mt-0.5">Mixes Context Sentences &amp; Definition Questions</p>
+                        </button>
+
+                        <button type="button" onclick="selectMode('context')" id="mode-btn-context" class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-left transition-all cursor-pointer">
+                            <div class="text-2xl mb-1">📖</div>
+                            <div class="font-extrabold text-slate-800 display-font text-lg">Context Clues</div>
+                            <p class="text-xs text-slate-500 font-semibold mt-0.5">Fill in the blank to complete each sentence</p>
+                        </button>
+
+                        <button type="button" onclick="selectMode('definition')" id="mode-btn-definition" class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-left transition-all cursor-pointer">
+                            <div class="text-2xl mb-1">💡</div>
+                            <div class="font-extrabold text-slate-800 display-font text-lg">Definition Dash</div>
+                            <p class="text-xs text-slate-500 font-semibold mt-0.5">Match the definition to the right vocab word</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Round Length Selector -->
+                <div class="mb-8">
+                    <h2 class="text-sm font-extrabold text-slate-400 uppercase tracking-widest mb-3">3. Round Length</h2>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button type="button" onclick="selectLength(15)" id="len-btn-15" class="py-3 px-4 rounded-xl border-2 border-indigo-500 bg-indigo-600 text-white font-extrabold text-sm sm:text-base transition-all cursor-pointer">
+                            15 Words <span class="hidden sm:inline font-normal opacity-80">(Quick)</span>
+                        </button>
+                        <button type="button" onclick="selectLength(30)" id="len-btn-30" class="py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 font-extrabold text-sm sm:text-base transition-all cursor-pointer">
+                            30 Words <span class="hidden sm:inline font-normal text-slate-400">(Challenge)</span>
+                        </button>
+                        <button type="button" onclick="selectLength(45)" id="len-btn-45" class="py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 font-extrabold text-sm sm:text-base transition-all cursor-pointer">
+                            All Words <span class="hidden sm:inline font-normal text-slate-400">(Master)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Start CTA -->
+                <div class="text-center">
+                    <button type="button" onclick="startQuiz()" class="w-full sm:w-auto bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xl sm:text-2xl font-extrabold py-4 px-12 rounded-2xl shadow-lg shadow-indigo-200 transition-all active:scale-95 hover:-translate-y-0.5 cursor-pointer display-font">
+                        Start Practice! 🚀
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GAME SCREEN ==================== -->
+    <div id="game-screen" class="hidden w-full max-w-4xl flex-col gap-5">
+
+        <!-- Top HUD Bar -->
+        <header class="w-full bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="returnToSetup()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl font-bold transition-colors cursor-pointer" title="Back to Setup">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-800 leading-tight">Vocab Mega Mix</h1>
+                    <p id="active-mode-label" class="text-xs font-extrabold text-indigo-500 uppercase tracking-wider">Lessons 1, 2 &amp; 3 • Mega Mix</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Streak Counter -->
+                <div class="bg-amber-50 border border-amber-200 px-3.5 py-2 rounded-xl text-center">
+                    <span class="text-[10px] font-extrabold text-amber-500 uppercase tracking-widest block">Streak</span>
+                    <div class="text-lg font-black text-amber-600 leading-none">🔥 <span id="streak-count">0</span></div>
+                </div>
+                <!-- Score Counter -->
+                <div class="bg-indigo-50 border border-indigo-200 px-3.5 py-2 rounded-xl text-center">
+                    <span class="text-[10px] font-extrabold text-indigo-400 uppercase tracking-widest block">Score</span>
+                    <div class="text-lg font-black text-indigo-600 leading-none">
+                        <span id="score-count">0</span><span class="text-sm text-indigo-300">/<span id="total-count">15</span></span>
+                    </div>
+                </div>
+                <!-- Sound Toggle -->
+                <button type="button" onclick="toggleSound()" id="sound-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl font-bold transition-colors cursor-pointer" title="Toggle Sound">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="w-full">
+            <div class="flex justify-between text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-1.5 px-1">
+                <span id="progress-label">Question 1 of 15</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-sky-500 via-emerald-500 to-violet-500 h-full rounded-full transition-all duration-400" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="question-card" class="bg-white rounded-[2rem] shadow-lg border border-slate-200/80 p-6 sm:p-10 text-center">
+            <!-- Top Badges Row -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                <span id="question-type-badge" class="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 text-xs font-extrabold uppercase tracking-wider px-3.5 py-1.5 rounded-full border border-indigo-100">
+                    📖 Context Clue
+                </span>
+
+                <button type="button" id="hint-btn" onclick="revealHint()" class="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-extrabold uppercase tracking-wider px-3.5 py-1.5 rounded-full border border-amber-200 transition-colors cursor-pointer">
+                    💡 Need a Hint?
+                </button>
+            </div>
+
+            <!-- Hint Display -->
+            <div id="hint-box" class="hidden mb-5 inline-flex flex-wrap items-center justify-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 text-sm font-bold px-4 py-2 rounded-xl animate-pop">
+                <!-- Hint injected via JS -->
+            </div>
+
+            <!-- Prompt Text -->
+            <div id="question-prompt" class="text-2xl sm:text-3xl font-bold text-slate-800 leading-relaxed max-w-3xl mx-auto my-2">
+                <!-- Question text injected via JS -->
+            </div>
+        </div>
+
+        <!-- 4 Answer Options Grid -->
+        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Buttons injected via JS -->
+        </div>
+
+        <!-- Feedback & Next Banner -->
+        <div id="feedback-panel" class="hidden rounded-3xl p-5 sm:p-6 border-2 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+            <div class="text-center sm:text-left">
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+                    <span id="feedback-status" class="font-extrabold text-lg display-font">Correct!</span>
+                    <span id="feedback-lesson-pill" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">Lesson 1</span>
+                </div>
+                <p id="feedback-definition" class="text-sm sm:text-base font-semibold"></p>
+            </div>
+            <button type="button" id="next-btn" onclick="nextQuestion()" class="w-full sm:w-auto shrink-0 bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-3 px-7 rounded-xl shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2">
+                Next Question
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== RESULTS SCREEN ==================== -->
+    <div id="results-screen" class="hidden w-full max-w-4xl animate-slide-up">
+        <div class="bg-white rounded-[2rem] shadow-xl border border-slate-200/80 overflow-hidden">
+            <div class="h-3 bg-gradient-to-r from-sky-400 via-emerald-400 to-violet-500"></div>
+            <div class="p-6 sm:p-10 text-center">
+                <div id="result-emoji" class="w-24 h-24 rounded-full bg-indigo-50 border-4 border-indigo-100 flex items-center justify-center text-5xl mx-auto mb-4 shadow-inner animate-pop">
+                    🏆
+                </div>
+                <h2 id="result-title" class="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">Awesome Work!</h2>
+                <p id="result-subtitle" class="text-slate-600 text-lg font-semibold mb-8">You finished the cumulative review!</p>
+
+                <!-- Top Stats -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-xl mx-auto mb-8">
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
+                        <div class="text-xs font-extrabold text-indigo-400 uppercase tracking-wider mb-1">Score</div>
+                        <div id="final-score" class="text-2xl sm:text-3xl font-black text-indigo-700">0/15</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4">
+                        <div class="text-xs font-extrabold text-emerald-500 uppercase tracking-wider mb-1">Accuracy</div>
+                        <div id="final-accuracy" class="text-2xl sm:text-3xl font-black text-emerald-700">0%</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-100 rounded-2xl p-4">
+                        <div class="text-xs font-extrabold text-amber-500 uppercase tracking-wider mb-1">Best Streak</div>
+                        <div id="final-streak" class="text-2xl sm:text-3xl font-black text-amber-600">🔥 0</div>
+                    </div>
+                </div>
+
+                <!-- Lesson-by-Lesson Breakdown -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-8 max-w-2xl mx-auto">
+                    <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-4">Lesson-by-Lesson Breakdown</h3>
+                    <div id="lesson-breakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <!-- Breakdown cards injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Missed Words Review (Shown only if any were missed) -->
+                <div id="missed-section" class="hidden text-left bg-rose-50/60 border border-rose-200 rounded-2xl p-5 mb-8 max-w-2xl mx-auto">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-extrabold text-rose-700 uppercase tracking-wider">Words to Review</h3>
+                        <span id="missed-count-badge" class="text-xs font-extrabold bg-rose-200 text-rose-800 px-2.5 py-0.5 rounded-full">0 words</span>
+                    </div>
+                    <div id="missed-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                        <!-- Missed words injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button type="button" id="retry-missed-btn" onclick="practiceMissedWords()" class="hidden w-full sm:w-auto bg-rose-500 hover:bg-rose-600 text-white font-extrabold py-3.5 px-7 rounded-2xl shadow-md transition-all active:scale-95 cursor-pointer">
+                        🎯 Practice Missed Words
+                    </button>
+                    <button type="button" onclick="startQuiz()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-3.5 px-8 rounded-2xl shadow-md transition-all active:scale-95 cursor-pointer">
+                        🔄 Play New Mix
+                    </button>
+                    <button type="button" onclick="returnToSetup()" class="w-full sm:w-auto bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold py-3.5 px-7 rounded-2xl transition-all active:scale-95 cursor-pointer">
+                        ⚙️ Change Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // COMPLETE 45-WORD DATABASE (Wordly Wise 3000 Book 5: Lessons 1, 2, and 3)
+        // =========================================================================
+        const ALL_WORDS = [
+            // --- LESSON 1 (15 Words) ---
+            { word: "accustom", lesson: 1, pos: "verb", def: "To make familiar; to get used to something.", sentence: "It took a few weeks to [blank] myself to waking up early for fifth grade." },
+            { word: "alert", lesson: 1, pos: "adjective", def: "Watchful and wide-awake; also to warn to be ready.", sentence: "The lifeguard stayed [blank] and watched every swimmer in the deep pool." },
+            { word: "assign", lesson: 1, pos: "verb", def: "To select for a position, or to give out work to be done.", sentence: "Our teacher will [blank] each student a partner for the science project." },
+            { word: "budge", lesson: 1, pos: "verb", def: "To move or shift even a little bit.", sentence: "The rusty iron gate was so heavy that we could not [blank] it an inch." },
+            { word: "burly", lesson: 1, pos: "adjective", def: "Big and strongly built.", sentence: "The [blank] mover lifted the giant oak dresser all by himself." },
+            { word: "companion", lesson: 1, pos: "noun", def: "One who spends time with or does things with another.", sentence: "My golden retriever is my favorite [blank] on long weekend hikes." },
+            { word: "compatible", lesson: 1, pos: "adjective", def: "Getting along well together.", sentence: "Maya and Zoe are so [blank] that they never argue when sharing a tent." },
+            { word: "concept", lesson: 1, pos: "noun", def: "A general idea or thought about something.", sentence: "Before building the robot, our team sketched out our basic [blank] on paper." },
+            { word: "distract", lesson: 1, pos: "verb", def: "To draw one's thoughts or attention away from the subject at hand.", sentence: "Please turn down the radio so the music does not [blank] me while I study." },
+            { word: "jostle", lesson: 1, pos: "verb", def: "To push or shove.", sentence: "Try not to [blank] the people next to you in the crowded hallway." },
+            { word: "obedient", lesson: 1, pos: "adjective", def: "Doing what one is asked or told.", sentence: "The [blank] puppy sat down immediately whenever its owner raised a hand." },
+            { word: "obstacle", lesson: 1, pos: "noun", def: "Something that prevents one from moving forward.", sentence: "A fallen pine tree became a huge [blank] blocking the mountain bike trail." },
+            { word: "patient", lesson: 1, pos: "adjective", def: "Willing to wait without complaining; also a person in a doctor's care.", sentence: "You have to be very [blank] when waiting for a shy deer to step into view." },
+            { word: "pedestrian", lesson: 1, pos: "noun", def: "A person who is walking; someone traveling on foot.", sentence: "The driver stopped at the crosswalk so the [blank] could walk across safely." },
+            { word: "retire", lesson: 1, pos: "verb", def: "To stop working because of age; also to go to bed.", sentence: "After teaching fifth grade for thirty-five years, Mr. Lopez plans to [blank] in June." },
+
+            // --- LESSON 2 (15 Words) ---
+            { word: "aroma", lesson: 2, pos: "noun", def: "A smell or odor, especially a pleasant one.", sentence: "The warm [blank] of freshly baked cinnamon rolls drifted into the hallway." },
+            { word: "beverage", lesson: 2, pos: "noun", def: "A liquid used as a drink.", sentence: "Lemonade is my favorite cold [blank] to drink on a hot summer afternoon." },
+            { word: "bland", lesson: 2, pos: "adjective", def: "Lacking a strong flavor; not irritating or exciting.", sentence: "Because the chef forgot to add salt or spices, the soup tasted very [blank]." },
+            { word: "brittle", lesson: 2, pos: "adjective", def: "Easily broken; not flexible.", sentence: "The dry autumn leaves were so [blank] that they crumbled in my hand." },
+            { word: "cluster", lesson: 2, pos: "noun", def: "A number of similar things grouped together; also to gather in a group.", sentence: "A bright [blank] of purple grapes hung from the top of the garden vine." },
+            { word: "combine", lesson: 2, pos: "verb", def: "To join or bring together.", sentence: "If you [blank] red and yellow paint, you will create a bright orange." },
+            { word: "consume", lesson: 2, pos: "verb", def: "To use up, eat or drink, or destroy.", sentence: "A full-grown elephant can [blank] hundreds of pounds of plants in a single day." },
+            { word: "crave", lesson: 2, pos: "verb", def: "To have a strong desire for.", sentence: "After playing soccer in the heat, I always [blank] a giant bowl of cold watermelon." },
+            { word: "cultivate", lesson: 2, pos: "verb", def: "To prepare land for crops, to grow, or to encourage development.", sentence: "Farmers work hard every spring to [blank] the rich soil before planting corn." },
+            { word: "equivalent", lesson: 2, pos: "adjective", def: "Equal to; or something that is equal in value.", sentence: "Four quarters are [blank] in value to a single one-dollar bill." },
+            { word: "export", lesson: 2, pos: "verb", def: "To send goods to another country for sale.", sentence: "Brazil and Colombia [blank] millions of bags of coffee beans to other countries." },
+            { word: "extract", lesson: 2, pos: "verb", def: "To remove or take out, often with effort.", sentence: "The dentist had to carefully [blank] the loose baby tooth." },
+            { word: "introduce", lesson: 2, pos: "verb", def: "To make known by name, or to bring into use for the first time.", sentence: "Let me [blank] you to our new classmate who just moved here from Oregon." },
+            { word: "purchase", lesson: 2, pos: "verb", def: "To buy; also something that is bought.", sentence: "I saved my allowance for three months to [blank] a brand-new skateboard." },
+            { word: "tropical", lesson: 2, pos: "adjective", def: "Of or from regions near the equator; hot and moist.", sentence: "Parrots and monkeys thrive in the warm, rainy [blank] rainforest." },
+
+            // --- LESSON 3 (15 Words) ---
+            { word: "ancestor", lesson: 3, pos: "noun", def: "A person from whom one is descended, or an early kind of animal from which later ones developed.", sentence: "The small, dog-sized mesohippus was an early [blank] of the modern horse." },
+            { word: "carnivore", lesson: 3, pos: "noun", def: "A flesh-eating animal.", sentence: "Because a tiger eats only meat, scientists classify it as a [blank]." },
+            { word: "comprehend", lesson: 3, pos: "verb", def: "To understand.", sentence: "If you do not [blank] the directions, please raise your hand and ask." },
+            { word: "duration", lesson: 3, pos: "noun", def: "The time during which something lasts or continues.", sentence: "We played board games indoors for the entire [blank] of the thunderstorm." },
+            { word: "evident", lesson: 3, pos: "adjective", def: "Easy to see and understand; obvious, clear.", sentence: "From the big smile on her face, it was [blank] that she loved her birthday gift." },
+            { word: "extinct", lesson: 3, pos: "adjective", def: "No longer existing, living, or active.", sentence: "Dinosaurs have been [blank] for about sixty-five million years." },
+            { word: "ferocious", lesson: 3, pos: "adjective", def: "Savage; fierce.", sentence: "The [blank] grizzly bear roared loudly to warn hikers away from its cubs." },
+            { word: "gigantic", lesson: 3, pos: "adjective", def: "Very large; like a giant in size.", sentence: "A blue whale is a [blank] ocean mammal that can grow over ninety feet long." },
+            { word: "obscure", lesson: 3, pos: "verb", def: "To cover up or keep from being seen; also hard to see or understand.", sentence: "Thick gray fog rolled in to [blank] the top of the lighthouse from view." },
+            { word: "option", lesson: 3, pos: "noun", def: "Choice, or something that is available as a choice.", sentence: "For our art project, we have the [blank] of using clay or watercolors." },
+            { word: "premature", lesson: 3, pos: "adjective", def: "Too early; happening or arriving before the proper time.", sentence: "Cheering before crossing the finish line turned out to be a [blank] celebration." },
+            { word: "preserve", lesson: 3, pos: "verb", def: "To save; to keep from harm, rotting, or spoiling.", sentence: "National park laws help [blank] ancient forests for future generations." },
+            { word: "prey", lesson: 3, pos: "noun", def: "An animal hunted for food; also to hunt animals for food.", sentence: "Field mice and rabbits are the natural [blank] of hawks and owls." },
+            { word: "puny", lesson: 3, pos: "adjective", def: "Weak; lacking in size, strength, or power.", sentence: "My tiny pebble seemed [blank] next to the massive boulder on the trail." },
+            { word: "survive", lesson: 3, pos: "verb", def: "To stay alive or continue living through a threatening situation.", sentence: "Desert cactuses store water inside their stems so they can [blank] long droughts." }
+        ];
+
+        // Styling lookup for lesson badges
+        const LESSON_STYLES = {
+            1: { badge: "bg-sky-100 text-sky-700 border-sky-200", card: "bg-sky-50 border-sky-200 text-sky-800", bar: "bg-sky-500" },
+            2: { badge: "bg-emerald-100 text-emerald-700 border-emerald-200", card: "bg-emerald-50 border-emerald-200 text-emerald-800", bar: "bg-emerald-500" },
+            3: { badge: "bg-violet-100 text-violet-700 border-violet-200", card: "bg-violet-50 border-violet-200 text-violet-800", bar: "bg-violet-500" }
+        };
+
+        // =========================================================================
+        // STATE VARIABLES
+        // =========================================================================
+        let selectedLessons = new Set([1, 2, 3]);
+        let selectedMode = 'mix';      // 'mix' | 'context' | 'definition'
+        let selectedLength = 15;       // 15 | 30 | 45
+        let soundEnabled = true;
+
+        let quizQueue = [];
+        let currentIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let bestStreak = 0;
+        let isAnswered = false;
+        let missedWords = [];
+        let lessonStats = {};
+
+        // Web Audio Context (lazy initialized on user interaction)
+        let audioCtx = null;
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);       // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.36);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(175, now + 0.18);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                }
+            } catch (err) {
+                // Ignore audio errors on restricted devices
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        // =========================================================================
+        // SETUP SCREEN CONTROLS
+        // =========================================================================
+        function toggleLesson(num) {
+            const warning = document.getElementById('lesson-warning');
+            if (selectedLessons.has(num)) {
+                if (selectedLessons.size === 1) {
+                    warning.classList.remove('hidden');
+                    setTimeout(() => warning.classList.add('hidden'), 2000);
+                    return;
+                }
+                selectedLessons.delete(num);
+            } else {
+                selectedLessons.add(num);
+                warning.classList.add('hidden');
+            }
+            updateSetupUI();
+        }
+
+        function selectMode(mode) {
+            selectedMode = mode;
+            updateSetupUI();
+        }
+
+        function selectLength(len) {
+            selectedLength = len;
+            updateSetupUI();
+        }
+
+        function updateSetupUI() {
+            // Update lesson toggle cards
+            const colors = {
+                1: { active: 'border-sky-400 bg-sky-50', check: 'bg-sky-500 text-white' },
+                2: { active: 'border-emerald-400 bg-emerald-50', check: 'bg-emerald-500 text-white' },
+                3: { active: 'border-violet-400 bg-violet-50', check: 'bg-violet-500 text-white' }
+            };
+
+            [1, 2, 3].forEach(num => {
+                const btn = document.getElementById(`lesson-btn-${num}`);
+                const chk = document.getElementById(`lesson-check-${num}`);
+                if (selectedLessons.has(num)) {
+                    btn.className = `lesson-toggle p-4 rounded-2xl border-2 ${colors[num].active} text-left transition-all cursor-pointer`;
+                    chk.className = `w-6 h-6 rounded-full ${colors[num].check} flex items-center justify-center text-xs font-black`;
+                    chk.textContent = '✓';
+                } else {
+                    btn.className = 'lesson-toggle p-4 rounded-2xl border-2 border-slate-200 bg-white opacity-60 hover:opacity-100 text-left transition-all cursor-pointer';
+                    chk.className = 'w-6 h-6 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center text-xs font-black';
+                    chk.textContent = '';
+                }
+            });
+
+            // Update mode cards
+            ['mix', 'context', 'definition'].forEach(mode => {
+                const btn = document.getElementById(`mode-btn-${mode}`);
+                if (selectedMode === mode) {
+                    btn.className = 'p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-50 text-left transition-all cursor-pointer shadow-sm';
+                } else {
+                    btn.className = 'p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-left transition-all cursor-pointer';
+                }
+            });
+
+            // Update length buttons
+            [15, 30, 45].forEach(len => {
+                const btn = document.getElementById(`len-btn-${len}`);
+                if (selectedLength === len) {
+                    btn.className = 'py-3 px-4 rounded-xl border-2 border-indigo-500 bg-indigo-600 text-white font-extrabold text-sm sm:text-base transition-all cursor-pointer shadow-sm';
+                } else {
+                    btn.className = 'py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 font-extrabold text-sm sm:text-base transition-all cursor-pointer';
+                }
+            });
+        }
+
+        // =========================================================================
+        // QUIZ ENGINE
+        // =========================================================================
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /** Build balanced question queue from selected lessons (or custom subset) */
+        function startQuiz(customWordList = null) {
+            let pool = [];
+
+            if (customWordList && customWordList.length > 0) {
+                pool = shuffle(customWordList);
+            } else {
+                const lessonsArr = Array.from(selectedLessons).sort();
+                const maxAvailable = lessonsArr.length * 15;
+                const targetCount = Math.min(selectedLength, maxAvailable);
+
+                // Pull evenly from each selected lesson so the mix is always balanced
+                const perLesson = Math.floor(targetCount / lessonsArr.length);
+                let remainder = targetCount % lessonsArr.length;
+
+                lessonsArr.forEach(lessonNum => {
+                    const lessonWords = shuffle(ALL_WORDS.filter(w => w.lesson === lessonNum));
+                    const take = perLesson + (remainder > 0 ? 1 : 0);
+                    if (remainder > 0) remainder--;
+                    pool.push(...lessonWords.slice(0, take));
+                });
+
+                pool = shuffle(pool);
+            }
+
+            // Assign a question format (context vs definition) to each item
+            quizQueue = pool.map((item, idx) => {
+                let qType = selectedMode;
+                if (selectedMode === 'mix') {
+                    qType = idx % 2 === 0 ? 'context' : 'definition';
+                }
+                return { ...item, qType };
+            });
+
+            // Reset stats
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            bestStreak = 0;
+            missedWords = [];
+            lessonStats = {
+                1: { correct: 0, total: 0 },
+                2: { correct: 0, total: 0 },
+                3: { correct: 0, total: 0 }
+            };
+
+            // Update header subtitle
+            const lessonsLabel = customWordList
+                ? 'Missed Words Review'
+                : `Lessons ${Array.from(selectedLessons).sort().join(', ')}`;
+            const modeLabel = selectedMode === 'mix' ? 'Mega Mix' : (selectedMode === 'context' ? 'Context Clues' : 'Definition Dash');
+            document.getElementById('active-mode-label').textContent = `${lessonsLabel} • ${modeLabel}`;
+
+            document.getElementById('score-count').textContent = '0';
+            document.getElementById('streak-count').textContent = '0';
+            document.getElementById('total-count').textContent = quizQueue.length;
+
+            // Switch screens
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.add('hidden');
+            const gameScreen = document.getElementById('game-screen');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('flex');
+
+            renderQuestion();
+        }
+
+        /** Pick 3 smart distractors (preferring same part of speech across selected lessons) */
+        function getDistractors(targetItem) {
+            const activePool = ALL_WORDS.filter(w => w.word !== targetItem.word && selectedLessons.has(w.lesson));
+            const fallbackPool = ALL_WORDS.filter(w => w.word !== targetItem.word);
+            const searchPool = activePool.length >= 3 ? activePool : fallbackPool;
+
+            // Prefer same part of speech so context clues are genuinely challenging
+            const samePos = shuffle(searchPool.filter(w => w.pos === targetItem.pos));
+            const otherPos = shuffle(searchPool.filter(w => w.pos !== targetItem.pos));
+
+            const picks = [...samePos.slice(0, 3)];
+            while (picks.length < 3 && otherPos.length > 0) {
+                picks.push(otherPos.shift());
+            }
+            return picks.map(p => p.word);
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            const current = quizQueue[currentIndex];
+
+            // Progress bar
+            const pct = Math.round((currentIndex / quizQueue.length) * 100);
+            document.getElementById('progress-label').textContent = `Question ${currentIndex + 1} of ${quizQueue.length}`;
+            document.getElementById('progress-percent').textContent = `${pct}%`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            // Reset Hint & Feedback
+            const hintBtn = document.getElementById('hint-btn');
+            const hintBox = document.getElementById('hint-box');
+            hintBtn.classList.remove('hidden');
+            hintBox.classList.add('hidden');
+            document.getElementById('feedback-panel').classList.add('hidden');
+
+            // Animate question card
+            const qCard = document.getElementById('question-card');
+            qCard.classList.remove('animate-slide-up');
+            void qCard.offsetWidth;
+            qCard.classList.add('animate-slide-up');
+
+            // Question type badge & prompt
+            const typeBadge = document.getElementById('question-type-badge');
+            const promptEl = document.getElementById('question-prompt');
+
+            if (current.qType === 'context') {
+                typeBadge.innerHTML = '📖 Context Clue';
+                typeBadge.className = 'inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 text-xs font-extrabold uppercase tracking-wider px-3.5 py-1.5 rounded-full border border-indigo-100';
+                const parts = current.sentence.split('[blank]');
+                promptEl.innerHTML = `${parts[0]}<span id="active-blank" class="blank-pill">_____</span>${parts[1]}`;
+            } else {
+                typeBadge.innerHTML = '💡 Definition Match';
+                typeBadge.className = 'inline-flex items-center gap-1.5 bg-teal-50 text-teal-700 text-xs font-extrabold uppercase tracking-wider px-3.5 py-1.5 rounded-full border border-teal-100';
+                promptEl.innerHTML = `<span class="block text-sm font-extrabold text-slate-400 uppercase tracking-widest mb-2">Which vocabulary word means:</span>“${current.def}”`;
+            }
+
+            // Build 4 shuffled answer buttons
+            const options = shuffle([current.word, ...getDistractors(current)]);
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            options.forEach(optWord => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'choice-btn bg-white border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-slate-800 font-extrabold text-xl sm:text-2xl py-5 px-6 rounded-2xl text-center cursor-pointer display-font';
+                btn.textContent = optWord;
+                btn.dataset.word = optWord;
+                btn.onclick = () => submitAnswer(optWord, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function revealHint() {
+            const current = quizQueue[currentIndex];
+            const style = LESSON_STYLES[current.lesson];
+            const hintBox = document.getElementById('hint-box');
+            const firstLetter = current.word.charAt(0).toUpperCase();
+
+            hintBox.innerHTML = `
+                <span class="px-2.5 py-0.5 rounded-full border text-xs font-extrabold uppercase ${style.badge}">Lesson ${current.lesson}</span>
+                <span>Part of Speech: <strong class="capitalize">${current.pos}</strong></span>
+                <span class="text-amber-300">•</span>
+                <span>Starts with <strong>"${firstLetter}"</strong></span>
+            `;
+            hintBox.classList.remove('hidden');
+            document.getElementById('hint-btn').classList.add('hidden');
+        }
+
+        function submitAnswer(chosenWord, clickedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const current = quizQueue[currentIndex];
+            const isCorrect = chosenWord === current.word;
+            const allBtns = document.querySelectorAll('#options-grid button');
+
+            // Record lesson stats
+            lessonStats[current.lesson].total++;
+
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.word === current.word) {
+                    btn.classList.add('choice-correct');
+                }
+            });
+
+            // Fill in blank if it's a context clue question
+            const blankEl = document.getElementById('active-blank');
+            if (blankEl) {
+                blankEl.textContent = current.word;
+                blankEl.classList.add(isCorrect ? 'filled-correct' : 'filled-wrong');
+            }
+
+            const feedbackPanel = document.getElementById('feedback-panel');
+            const feedbackStatus = document.getElementById('feedback-status');
+            const feedbackLessonPill = document.getElementById('feedback-lesson-pill');
+            const feedbackDef = document.getElementById('feedback-definition');
+            const style = LESSON_STYLES[current.lesson];
+
+            feedbackLessonPill.textContent = `Lesson ${current.lesson} • ${current.pos}`;
+            feedbackLessonPill.className = `text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${style.badge}`;
+            feedbackDef.innerHTML = `<strong class="capitalize">${current.word}:</strong> ${current.def}`;
+
+            if (isCorrect) {
+                playTone('correct');
+                clickedBtn.classList.add('animate-pop');
+                score++;
+                streak++;
+                if (streak > bestStreak) bestStreak = streak;
+                lessonStats[current.lesson].correct++;
+
+                document.getElementById('score-count').textContent = score;
+                document.getElementById('streak-count').textContent = streak;
+
+                feedbackPanel.className = 'rounded-3xl p-5 sm:p-6 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop';
+                feedbackStatus.textContent = streak >= 3 ? `Awesome! 🔥 ${streak} in a row!` : 'Correct! Nice job!';
+            } else {
+                playTone('wrong');
+                clickedBtn.classList.add('choice-wrong', 'animate-shake');
+                streak = 0;
+                document.getElementById('streak-count').textContent = '0';
+                missedWords.push(current);
+
+                feedbackPanel.className = 'rounded-3xl p-5 sm:p-6 border-2 border-rose-300 bg-rose-50 text-rose-900 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop';
+                feedbackStatus.textContent = `Not quite — the word is "${current.word}"`;
+            }
+
+            // Update Next button text on final question
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.innerHTML = currentIndex === quizQueue.length - 1
+                ? 'See My Results 🏆'
+                : `Next Question <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>`;
+
+            feedbackPanel.classList.remove('hidden');
+            document.getElementById('hint-btn').classList.add('hidden');
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < quizQueue.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('flex');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            const total = quizQueue.length;
+            const accuracy = Math.round((score / total) * 100);
+
+            document.getElementById('final-score').textContent = `${score}/${total}`;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('final-streak').textContent = `🔥 ${bestStreak}`;
+
+            // Personalized celebration message
+            const emojiEl = document.getElementById('result-emoji');
+            const titleEl = document.getElementById('result-title');
+            const subEl = document.getElementById('result-subtitle');
+
+            if (accuracy === 100) {
+                emojiEl.textContent = '👑';
+                titleEl.textContent = 'Perfect Vocab Master!';
+                subEl.textContent = 'You got every single word right across the mix!';
+            } else if (accuracy >= 80) {
+                emojiEl.textContent = '🏆';
+                titleEl.textContent = 'Awesome Work!';
+                subEl.textContent = 'You have a strong command of your Lesson 1–3 words!';
+            } else if (accuracy >= 60) {
+                emojiEl.textContent = '🌟';
+                titleEl.textContent = 'Great Practice!';
+                subEl.textContent = 'Review the missed words below and try another round!';
+            } else {
+                emojiEl.textContent = '💪';
+                titleEl.textContent = 'Keep Building!';
+                subEl.textContent = 'Practice the missed words below to level up fast!';
+            }
+
+            // Render Lesson-by-Lesson Breakdown
+            const breakdownEl = document.getElementById('lesson-breakdown');
+            breakdownEl.innerHTML = '';
+            [1, 2, 3].forEach(num => {
+                const stat = lessonStats[num];
+                if (stat.total === 0) return;
+                const pct = Math.round((stat.correct / stat.total) * 100);
+                const style = LESSON_STYLES[num];
+
+                const card = document.createElement('div');
+                card.className = `rounded-xl border p-3.5 text-left ${style.card}`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-extrabold display-font">Lesson ${num}</span>
+                        <span class="font-black text-sm">${stat.correct}/${stat.total}</span>
+                    </div>
+                    <div class="w-full bg-white/80 rounded-full h-2 overflow-hidden">
+                        <div class="${style.bar} h-full rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                breakdownEl.appendChild(card);
+            });
+
+            // Render Missed Words Review
+            const missedSection = document.getElementById('missed-section');
+            const missedList = document.getElementById('missed-list');
+            const retryMissedBtn = document.getElementById('retry-missed-btn');
+
+            if (missedWords.length > 0) {
+                missedSection.classList.remove('hidden');
+                retryMissedBtn.classList.remove('hidden');
+                document.getElementById('missed-count-badge').textContent = `${missedWords.length} word${missedWords.length === 1 ? '' : 's'}`;
+                missedList.innerHTML = '';
+
+                missedWords.forEach(item => {
+                    const style = LESSON_STYLES[item.lesson];
+                    const row = document.createElement('div');
+                    row.className = 'bg-white rounded-xl p-3 border border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5';
+                    row.innerHTML = `
+                        <div>
+                            <span class="font-extrabold text-slate-800 text-base capitalize">${item.word}</span>
+                            <span class="text-xs font-bold text-slate-400 italic ml-1">(${item.pos})</span>
+                            <p class="text-sm text-slate-600">${item.def}</p>
+                        </div>
+                        <span class="self-start sm:self-center shrink-0 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${style.badge}">Lesson ${item.lesson}</span>
+                    `;
+                    missedList.appendChild(row);
+                });
+            } else {
+                missedSection.classList.add('hidden');
+                retryMissedBtn.classList.add('hidden');
+            }
+        }
+
+        function practiceMissedWords() {
+            if (missedWords.length === 0) return;
+            const toRetry = [...missedWords];
+            startQuiz(toRetry);
+        }
+
+        function returnToSetup() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('flex');
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+        }
+
+        // Keyboard shortcut: press Enter to advance after answering
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && isAnswered && !document.getElementById('game-screen').classList.contains('hidden')) {
+                nextQuestion();
+            }
+        });
+    </script>
+</body>
+</html>
