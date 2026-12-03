@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theme Bucket Sort • Lessons 1–3</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            background-image:
+                radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 88% 20%, rgba(16, 185, 129, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 88%, rgba(245, 158, 11, 0.12) 0%, transparent 45%);
+            color: #1e293b;
+        }
+
+        h1, h2, h3, .display-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.92); }
+            55% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.38s ease-in-out;
+        }
+
+        /* Draggable Word Tiles */
+        .word-tile {
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: grab;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            box-shadow: 0 3px 0 0 rgba(15, 23, 42, 0.08);
+        }
+        .word-tile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 0 0 rgba(15, 23, 42, 0.12);
+        }
+        .word-tile:active {
+            cursor: grabbing;
+            transform: scale(0.97);
+        }
+        .word-tile.dragging {
+            opacity: 0.45;
+            transform: scale(0.95);
+        }
+        .word-tile.selected {
+            border-color: #4f46e5 !important;
+            background-color: #eef2ff !important;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25);
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        /* Drop Zone Buckets */
+        .bucket-zone {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+        }
+        .bucket-zone.drag-over {
+            transform: scale(1.02);
+            box-shadow: 0 12px 24px -6px rgba(79, 70, 241, 0.22);
+            border-style: solid !important;
+        }
+        .bucket-zone.tap-ready {
+            cursor: pointer;
+        }
+        .bucket-zone.tap-ready:hover {
+            transform: translateY(-2px);
+        }
+        .bucket-zone.wrong-drop {
+            border-color: #f43f5e !important;
+            background-color: #fff1f2 !important;
+        }
+        .bucket-zone.bucket-complete {
+            box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.25);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-5 px-4 pb-14">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="w-full max-w-6xl bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-6 mb-5">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 text-center sm:text-left">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center text-3xl shadow-md shrink-0">
+                    🪣
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight leading-tight">Theme Bucket Sort</h1>
+                    <p class="text-xs sm:text-sm font-extrabold text-indigo-500 uppercase tracking-wider">Wordly Wise Book 5 • Lessons 1, 2 &amp; 3 (All 45 Words)</p>
+                </div>
+            </div>
+
+            <!-- Controls & Stats -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <div class="bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl text-center">
+                    <span class="text-[10px] font-extrabold text-emerald-500 uppercase tracking-widest block">Sorted</span>
+                    <div class="text-lg font-black text-emerald-700 leading-none"><span id="total-sorted">0</span><span class="text-sm text-emerald-400">/45</span></div>
+                </div>
+
+                <div class="bg-indigo-50 border border-indigo-200 px-3.5 py-2 rounded-xl text-center">
+                    <span class="text-[10px] font-extrabold text-indigo-400 uppercase tracking-widest block">Accuracy</span>
+                    <div class="text-lg font-black text-indigo-700 leading-none" id="accuracy-display">100%</div>
+                </div>
+
+                <button type="button" id="clue-toggle-btn" onclick="toggleClues()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer">
+                    💡 Clues: OFF
+                </button>
+
+                <button type="button" id="sound-btn" onclick="toggleSound()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2.5 rounded-xl transition-colors cursor-pointer" title="Toggle Sound">
+                    🔊
+                </button>
+
+                <button type="button" onclick="restartAll()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer">
+                    🔄 Restart
+                </button>
+            </div>
+        </div>
+
+        <!-- Round Switcher & Progress Bar -->
+        <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex flex-wrap justify-center gap-2" id="round-tabs">
+                <button type="button" onclick="switchRound(0)" id="tab-0" class="px-4 py-2 rounded-xl font-extrabold text-sm transition-all cursor-pointer">Round 1</button>
+                <button type="button" onclick="switchRound(1)" id="tab-1" class="px-4 py-2 rounded-xl font-extrabold text-sm transition-all cursor-pointer">Round 2</button>
+                <button type="button" onclick="switchRound(2)" id="tab-2" class="px-4 py-2 rounded-xl font-extrabold text-sm transition-all cursor-pointer">Round 3</button>
+            </div>
+
+            <div class="w-full sm:w-64">
+                <div class="flex justify-between text-[11px] font-extrabold text-slate-400 uppercase tracking-wider mb-1">
+                    <span id="round-progress-label">Round 1 Progress</span>
+                    <span id="round-progress-count">0 / 15</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                    <div id="round-progress-bar" class="bg-gradient-to-r from-sky-500 via-emerald-500 to-indigo-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN GAME AREA ==================== -->
+    <main class="w-full max-w-6xl flex flex-col gap-5">
+
+        <!-- Instructions + Live Feedback Banner -->
+        <div id="feedback-bar" class="bg-white rounded-2xl shadow-sm border-l-4 border-indigo-500 px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 transition-all">
+            <p id="feedback-text" class="text-sm sm:text-base font-bold text-slate-700 text-center sm:text-left">
+                <strong>How to play:</strong> Drag a word into its matching Theme Bucket — or <strong>tap a word</strong> and then <strong>tap a bucket</strong>!
+            </p>
+            <span id="lesson-legend" class="flex items-center gap-1.5 shrink-0 text-[11px] font-extrabold">
+                <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 border border-sky-200">L1</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">L2</span>
+                <span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 border border-violet-200">L3</span>
+            </span>
+        </div>
+
+        <!-- Word Bank (Remaining Words to Sort) -->
+        <section class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-extrabold text-slate-400 uppercase tracking-widest">
+                    Word Bank — <span id="round-title-label" class="text-indigo-600">Round 1: Nature, Food &amp; Strength</span>
+                </h2>
+                <span id="remaining-badge" class="text-xs font-extrabold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">15 left</span>
+            </div>
+
+            <div id="word-bank" class="flex flex-wrap gap-2.5 min-h-[68px] items-center">
+                <!-- Draggable word tiles injected via JS -->
+            </div>
+
+            <!-- Round Complete Banner (Hidden until all 15 words in round are sorted) -->
+            <div id="round-complete-banner" class="hidden mt-2 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                    <span class="text-3xl">🎉</span>
+                    <div>
+                        <h3 class="font-bold text-emerald-800 text-lg">Round Complete!</h3>
+                        <p class="text-sm font-semibold text-emerald-700" id="round-complete-msg">You sorted all 15 words in this round!</p>
+                    </div>
+                </div>
+                <button type="button" id="next-round-btn" onclick="goToNextRound()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-3 rounded-xl shadow-md transition-all active:scale-95 cursor-pointer">
+                    Next Round →
+                </button>
+            </div>
+        </section>
+
+        <!-- Theme Buckets Grid -->
+        <section id="buckets-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Theme buckets injected via JS -->
+        </section>
+
+    </main>
+
+    <!-- ==================== ALL-DONE CELEBRATION MODAL ==================== -->
+    <div id="victory-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div id="victory-card" class="bg-white rounded-[2rem] shadow-2xl p-8 max-w-lg w-full text-center border-4 border-emerald-200 transform scale-95 transition-transform duration-300">
+            <div class="w-24 h-24 rounded-full bg-emerald-100 text-5xl flex items-center justify-center mx-auto mb-4 shadow-inner animate-pop">
+                🏆
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">Bucket Sort Master!</h2>
+            <p class="text-base sm:text-lg text-slate-600 font-semibold mb-6">
+                You sorted all <strong>45 words</strong> from Lessons 1, 2, and 3 into their right theme buckets!
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 mb-7">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <div class="text-xs font-extrabold text-emerald-500 uppercase tracking-wider">Words Sorted</div>
+                    <div class="text-3xl font-black text-emerald-700">45 / 45</div>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+                    <div class="text-xs font-extrabold text-indigo-400 uppercase tracking-wider">Final Accuracy</div>
+                    <div class="text-3xl font-black text-indigo-700" id="modal-accuracy">100%</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button type="button" onclick="closeVictoryModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold py-3.5 px-5 rounded-xl transition-colors cursor-pointer">
+                    Review Buckets
+                </button>
+                <button type="button" onclick="restartAll()" class="flex-1 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-extrabold py-3.5 px-5 rounded-xl shadow-lg transition-all active:scale-95 cursor-pointer">
+                    Play Again 🔄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // ROUNDS & THEME BUCKETS DATA (All 45 Words from Wordly Wise Book 5, L1–L3)
+        // =========================================================================
+        const ROUNDS = [
+            {
+                title: "Round 1: Nature, Food & Strength",
+                buckets: [
+                    {
+                        id: "r1-nature",
+                        name: "Wild Nature & Plants",
+                        emoji: "🦁",
+                        desc: "Animals, ecosystems, and growing crops",
+                        theme: "emerald",
+                        targetCount: 5
+                    },
+                    {
+                        id: "r1-food",
+                        name: "Food, Drinks & Cravings",
+                        emoji: "🍽️",
+                        desc: "Smells, tastes, eating, and wanting food",
+                        theme: "amber",
+                        targetCount: 5
+                    },
+                    {
+                        id: "r1-strength",
+                        name: "Size, Strength & Toughness",
+                        emoji: "💪",
+                        desc: "Big, weak, fierce, or easily broken",
+                        theme: "rose",
+                        targetCount: 5
+                    }
+                ],
+                words: [
+                    // Wild Nature & Plants (5)
+                    { word: "carnivore", lesson: 3, bucket: "r1-nature", clue: "flesh-eating animal", def: "A flesh-eating animal." },
+                    { word: "extinct", lesson: 3, bucket: "r1-nature", clue: "no longer living", def: "No longer existing, living, or active." },
+                    { word: "prey", lesson: 3, bucket: "r1-nature", clue: "hunted for food", def: "An animal hunted for food, or to hunt for food." },
+                    { word: "cultivate", lesson: 2, bucket: "r1-nature", clue: "grow crops in soil", def: "To prepare land and grow crops." },
+                    { word: "tropical", lesson: 2, bucket: "r1-nature", clue: "hot, rainy equator", def: "From hot, moist regions near the equator." },
+                    // Food, Drinks & Cravings (5)
+                    { word: "aroma", lesson: 2, bucket: "r1-food", clue: "pleasant smell", def: "A smell or odor, especially a pleasant one." },
+                    { word: "beverage", lesson: 2, bucket: "r1-food", clue: "a drink", def: "A liquid used as a drink." },
+                    { word: "bland", lesson: 2, bucket: "r1-food", clue: "lacking flavor", def: "Lacking a strong flavor; plain." },
+                    { word: "consume", lesson: 2, bucket: "r1-food", clue: "eat, drink, or use up", def: "To eat, drink, or use up completely." },
+                    { word: "crave", lesson: 2, bucket: "r1-food", clue: "strongly want", def: "To have a strong desire for something." },
+                    // Size, Strength & Toughness (5)
+                    { word: "burly", lesson: 1, bucket: "r1-strength", clue: "big and muscular", def: "Big and strongly built." },
+                    { word: "gigantic", lesson: 3, bucket: "r1-strength", clue: "giant in size", def: "Very large; like a giant in size." },
+                    { word: "puny", lesson: 3, bucket: "r1-strength", clue: "small and weak", def: "Weak; lacking in size, strength, or power." },
+                    { word: "brittle", lesson: 2, bucket: "r1-strength", clue: "easily broken", def: "Easily broken; not flexible." },
+                    { word: "ferocious", lesson: 3, bucket: "r1-strength", clue: "savage and fierce", def: "Savage; fierce." }
+                ]
+            },
+            {
+                title: "Round 2: People, Safety & Action",
+                buckets: [
+                    {
+                        id: "r2-people",
+                        name: "People & Relationships",
+                        emoji: "👥",
+                        desc: "Family, friends, walkers, and meeting people",
+                        theme: "sky",
+                        targetCount: 5
+                    },
+                    {
+                        id: "r2-safety",
+                        name: "Safety, Protection & Traits",
+                        emoji: "🛡️",
+                        desc: "Staying safe, protecting, and good habits",
+                        theme: "teal",
+                        targetCount: 5
+                    },
+                    {
+                        id: "r2-action",
+                        name: "Push, Pull & Block",
+                        emoji: "🚧",
+                        desc: "Moving, shoving, pulling out, or getting in the way",
+                        theme: "orange",
+                        targetCount: 5
+                    }
+                ],
+                words: [
+                    // People & Relationships (5)
+                    { word: "ancestor", lesson: 3, bucket: "r2-people", clue: "past family member", def: "A person from whom one is descended." },
+                    { word: "companion", lesson: 1, bucket: "r2-people", clue: "friend or partner", def: "One who spends time with another." },
+                    { word: "pedestrian", lesson: 1, bucket: "r2-people", clue: "person walking", def: "A person traveling on foot." },
+                    { word: "compatible", lesson: 1, bucket: "r2-people", clue: "getting along well", def: "Getting along well together." },
+                    { word: "introduce", lesson: 2, bucket: "r2-people", clue: "make known by name", def: "To make known by name for the first time." },
+                    // Safety, Protection & Traits (5)
+                    { word: "alert", lesson: 1, bucket: "r2-safety", clue: "watchful, wide-awake", def: "Watchful and wide-awake; to warn." },
+                    { word: "obedient", lesson: 1, bucket: "r2-safety", clue: "follows directions", def: "Doing what one is asked or told." },
+                    { word: "patient", lesson: 1, bucket: "r2-safety", clue: "waits calmly", def: "Willing to wait without complaining." },
+                    { word: "preserve", lesson: 3, bucket: "r2-safety", clue: "save and protect", def: "To save and keep from harm or spoiling." },
+                    { word: "survive", lesson: 3, bucket: "r2-safety", clue: "stay alive", def: "To stay alive through a threatening situation." },
+                    // Push, Pull & Block (5)
+                    { word: "budge", lesson: 1, bucket: "r2-action", clue: "move or shift", def: "To move or shift slightly." },
+                    { word: "jostle", lesson: 1, bucket: "r2-action", clue: "push or shove", def: "To push or shove in a crowd." },
+                    { word: "obstacle", lesson: 1, bucket: "r2-action", clue: "blocks the way", def: "Something that prevents moving forward." },
+                    { word: "extract", lesson: 2, bucket: "r2-action", clue: "pull or take out", def: "To remove or take out with effort." },
+                    { word: "distract", lesson: 1, bucket: "r2-action", clue: "pull attention away", def: "To draw one's attention away." }
+                ]
+            },
+            {
+                title: "Round 3: Mind, Work, Time & Groups",
+                buckets: [
+                    {
+                        id: "r3-mind",
+                        name: "Brain, Clues & Seeing",
+                        emoji: "🧠",
+                        desc: "Ideas, understanding, obvious or hidden",
+                        theme: "violet",
+                        targetCount: 4
+                    },
+                    {
+                        id: "r3-work",
+                        name: "Jobs, Money & Choices",
+                        emoji: "💼",
+                        desc: "Work, buying, selling, and picking options",
+                        theme: "blue",
+                        targetCount: 5
+                    },
+                    {
+                        id: "r3-time",
+                        name: "Time & Routines",
+                        emoji: "⏰",
+                        desc: "How long things last, timing, and habits",
+                        theme: "pink",
+                        targetCount: 3
+                    },
+                    {
+                        id: "r3-group",
+                        name: "Grouping & Matching",
+                        emoji: "🧩",
+                        desc: "Putting together, bunches, and being equal",
+                        theme: "emerald",
+                        targetCount: 3
+                    }
+                ],
+                words: [
+                    // Brain, Clues & Seeing (4)
+                    { word: "comprehend", lesson: 3, bucket: "r3-mind", clue: "to understand", def: "To understand." },
+                    { word: "concept", lesson: 1, bucket: "r3-mind", clue: "a general idea", def: "A general idea or thought about something." },
+                    { word: "evident", lesson: 3, bucket: "r3-mind", clue: "obvious and clear", def: "Easy to see and understand; obvious." },
+                    { word: "obscure", lesson: 3, bucket: "r3-mind", clue: "hidden or unclear", def: "To cover up; hard to see or understand." },
+                    // Jobs, Money & Choices (5)
+                    { word: "assign", lesson: 1, bucket: "r3-work", clue: "give out a job/task", def: "To select for a position or give out work." },
+                    { word: "export", lesson: 2, bucket: "r3-work", clue: "sell to other countries", def: "To send goods to another country for sale." },
+                    { word: "purchase", lesson: 2, bucket: "r3-work", clue: "to buy", def: "To buy; something that is bought." },
+                    { word: "retire", lesson: 1, bucket: "r3-work", clue: "stop working / go to bed", def: "To stop working because of age." },
+                    { word: "option", lesson: 3, bucket: "r3-work", clue: "a choice", def: "Choice, or something available as a choice." },
+                    // Time & Routines (3)
+                    { word: "duration", lesson: 3, bucket: "r3-time", clue: "length of time", def: "The time during which something lasts." },
+                    { word: "premature", lesson: 3, bucket: "r3-time", clue: "too early", def: "Too early; happening before the proper time." },
+                    { word: "accustom", lesson: 1, bucket: "r3-time", clue: "get used to routine", def: "To make familiar; to get used to." },
+                    // Grouping & Matching (3)
+                    { word: "cluster", lesson: 2, bucket: "r3-group", clue: "bunch grouped together", def: "A number of similar things grouped together." },
+                    { word: "combine", lesson: 2, bucket: "r3-group", clue: "join together", def: "To join or bring together." },
+                    { word: "equivalent", lesson: 2, bucket: "r3-group", clue: "equal to", def: "Equal to in value or amount." }
+                ]
+            }
+        ];
+
+        // Theme color styles for buckets
+        const BUCKET_THEMES = {
+            emerald: { border: "border-emerald-300", bg: "bg-emerald-50/70", headerBg: "bg-emerald-100/80", title: "text-emerald-800", badge: "bg-emerald-200 text-emerald-800" },
+            amber:   { border: "border-amber-300",   bg: "bg-amber-50/70",   headerBg: "bg-amber-100/80",   title: "text-amber-800",   badge: "bg-amber-200 text-amber-800" },
+            rose:    { border: "border-rose-300",    bg: "bg-rose-50/70",    headerBg: "bg-rose-100/80",    title: "text-rose-800",    badge: "bg-rose-200 text-rose-800" },
+            sky:     { border: "border-sky-300",     bg: "bg-sky-50/70",     headerBg: "bg-sky-100/80",     title: "text-sky-800",     badge: "bg-sky-200 text-sky-800" },
+            teal:    { border: "border-teal-300",    bg: "bg-teal-50/70",    headerBg: "bg-teal-100/80",    title: "text-teal-800",    badge: "bg-teal-200 text-teal-800" },
+            orange:  { border: "border-orange-300",  bg: "bg-orange-50/70",  headerBg: "bg-orange-100/80",  title: "text-orange-800",  badge: "bg-orange-200 text-orange-800" },
+            violet:  { border: "border-violet-300",  bg: "bg-violet-50/70",  headerBg: "bg-violet-100/80",  title: "text-violet-800",  badge: "bg-violet-200 text-violet-800" },
+            blue:    { border: "border-blue-300",    bg: "bg-blue-50/70",    headerBg: "bg-blue-100/80",    title: "text-blue-800",    badge: "bg-blue-200 text-blue-800" },
+            pink:    { border: "border-pink-300",    bg: "bg-pink-50/70",    headerBg: "bg-pink-100/80",    title: "text-pink-800",    badge: "bg-pink-200 text-pink-800" }
+        };
+
+        const LESSON_PILLS = {
+            1: "bg-sky-100 text-sky-700 border-sky-200",
+            2: "bg-emerald-100 text-emerald-700 border-emerald-200",
+            3: "bg-violet-100 text-violet-700 border-violet-200"
+        };
+
+        // =========================================================================
+        // GAME STATE
+        // =========================================================================
+        let currentRoundIndex = 0;
+        let showClues = false;
+        let soundEnabled = true;
+        let selectedWordName = null;
+        let draggedWordName = null;
+
+        let totalAttempts = 0;
+        let totalCorrect = 0;
+        let victoryShown = false;
+
+        // Per-round state: shuffled bank order + placed words per bucket
+        let roundStates = [];
+
+        // Web Audio API (no external sound URLs needed)
+        let audioCtx = null;
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new Ctx();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.07);
+                    osc.frequency.setValueAtTime(783.99, now + 0.14);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.31);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(210, now);
+                    osc.frequency.linearRampToValueAtTime(165, now + 0.16);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.23);
+                } else if (type === 'win') {
+                    osc.type = 'triangle';
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                        osc.frequency.setValueAtTime(freq, now + i * 0.09);
+                    });
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                    osc.start(now);
+                    osc.stop(now + 0.56);
+                }
+            } catch (err) {
+                // Safely ignore audio restrictions
+            }
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // =========================================================================
+        // INITIALIZATION & CONTROLS
+        // =========================================================================
+        function initAllRounds() {
+            totalAttempts = 0;
+            totalCorrect = 0;
+            victoryShown = false;
+            currentRoundIndex = 0;
+            selectedWordName = null;
+            draggedWordName = null;
+
+            roundStates = ROUNDS.map(r => {
+                const placed = {};
+                r.buckets.forEach(b => placed[b.id] = []);
+                return {
+                    remaining: shuffle(r.words),
+                    placed
+                };
+            });
+
+            closeVictoryModal();
+            updateStatsUI();
+            renderRound();
+        }
+
+        function restartAll() {
+            initAllRounds();
+            setFeedback(
+                '<strong>Fresh start!</strong> Drag a word into its matching Theme Bucket — or <strong>tap a word</strong> and then <strong>tap a bucket</strong>!',
+                'indigo'
+            );
+        }
+
+        function switchRound(index) {
+            currentRoundIndex = index;
+            selectedWordName = null;
+            draggedWordName = null;
+            renderRound();
+        }
+
+        function goToNextRound() {
+            // Find the next incomplete round, or cycle to next
+            const nextIncomplete = roundStates.findIndex((st, idx) => idx > currentRoundIndex && st.remaining.length > 0);
+            if (nextIncomplete !== -1) {
+                switchRound(nextIncomplete);
+            } else {
+                const anyIncomplete = roundStates.findIndex(st => st.remaining.length > 0);
+                if (anyIncomplete !== -1) {
+                    switchRound(anyIncomplete);
+                } else {
+                    showVictoryModal();
+                }
+            }
+        }
+
+        function toggleClues() {
+            showClues = !showClues;
+            const btn = document.getElementById('clue-toggle-btn');
+            if (showClues) {
+                btn.textContent = '💡 Clues: ON';
+                btn.className = 'bg-amber-400 hover:bg-amber-500 text-amber-950 border border-amber-500 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer shadow-sm';
+            } else {
+                btn.textContent = '💡 Clues: OFF';
+                btn.className = 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer';
+            }
+            renderWordBank();
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        // =========================================================================
+        // RENDERING
+        // =========================================================================
+        function renderRound() {
+            const round = ROUNDS[currentRoundIndex];
+            const state = roundStates[currentRoundIndex];
+
+            // Update Round Tabs
+            ROUNDS.forEach((r, idx) => {
+                const tab = document.getElementById(`tab-${idx}`);
+                const isDone = roundStates[idx].remaining.length === 0;
+                const isActive = idx === currentRoundIndex;
+
+                tab.textContent = `Round ${idx + 1}${isDone ? ' ✓' : ''}`;
+                if (isActive) {
+                    tab.className = 'px-4 py-2 rounded-xl font-extrabold text-sm transition-all cursor-pointer bg-indigo-600 text-white shadow-sm';
+                } else if (isDone) {
+                    tab.className = 'px-4 py-2 rounded-xl font-extrabold text-sm transition-all cursor-pointer bg-emerald-100 text-emerald-700 border border-emerald-300 hover:bg-emerald-200';
+                } else {
+                    tab.className = 'px-4 py-2 rounded-xl font-extrabold text-sm transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200';
+                }
+            });
+
+            // Update Round Title & Progress
+            document.getElementById('round-title-label').textContent = round.title;
+            const sortedInRound = round.words.length - state.remaining.length;
+            const pct = Math.round((sortedInRound / round.words.length) * 100);
+            document.getElementById('round-progress-label').textContent = `Round ${currentRoundIndex + 1} Progress`;
+            document.getElementById('round-progress-count').textContent = `${sortedInRound} / ${round.words.length}`;
+            document.getElementById('round-progress-bar').style.width = `${pct}%`;
+
+            renderWordBank();
+            renderBuckets();
+        }
+
+        function renderWordBank() {
+            const state = roundStates[currentRoundIndex];
+            const bankEl = document.getElementById('word-bank');
+            const badgeEl = document.getElementById('remaining-badge');
+            const completeBanner = document.getElementById('round-complete-banner');
+
+            bankEl.innerHTML = '';
+            badgeEl.textContent = `${state.remaining.length} left`;
+
+            if (state.remaining.length === 0) {
+                bankEl.classList.add('hidden');
+                completeBanner.classList.remove('hidden');
+
+                const allDone = roundStates.every(s => s.remaining.length === 0);
+                const nextBtn = document.getElementById('next-round-btn');
+                const msgEl = document.getElementById('round-complete-msg');
+                if (allDone) {
+                    msgEl.textContent = 'Amazing! You have sorted all 45 words across all 3 rounds!';
+                    nextBtn.textContent = 'See Celebration 🏆';
+                } else {
+                    msgEl.textContent = `You sorted all ${ROUNDS[currentRoundIndex].words.length} words in Round ${currentRoundIndex + 1}!`;
+                    nextBtn.textContent = 'Next Round →';
+                }
+                return;
+            }
+
+            bankEl.classList.remove('hidden');
+            completeBanner.classList.add('hidden');
+
+            state.remaining.forEach(item => {
+                const tile = document.createElement('div');
+                const isSelected = selectedWordName === item.word;
+                tile.className = `word-tile bg-white border-2 border-slate-200 rounded-2xl px-4 py-2.5 flex flex-col items-center justify-center ${isSelected ? 'selected' : ''}`;
+                tile.draggable = true;
+                tile.dataset.word = item.word;
+
+                tile.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-slate-800 text-base sm:text-lg display-font">${item.word}</span>
+                        <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border ${LESSON_PILLS[item.lesson]}">L${item.lesson}</span>
+                    </div>
+                    ${showClues ? `<span class="text-[11px] font-bold text-amber-700 mt-0.5">${item.clue}</span>` : ''}
+                `;
+
+                // Drag Events (Desktop / Chromebook)
+                tile.addEventListener('dragstart', (e) => {
+                    draggedWordName = item.word;
+                    selectedWordName = item.word;
+                    tile.classList.add('dragging');
+                    e.dataTransfer.setData('text/plain', item.word);
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+
+                tile.addEventListener('dragend', () => {
+                    tile.classList.remove('dragging');
+                    draggedWordName = null;
+                });
+
+                // Tap/Click Select (iPad / Touchscreen / Accessibility)
+                tile.addEventListener('click', () => {
+                    selectedWordName = (selectedWordName === item.word) ? null : item.word;
+                    renderWordBank();
+                    renderBuckets();
+                });
+
+                bankEl.appendChild(tile);
+            });
+        }
+
+        function renderBuckets() {
+            const round = ROUNDS[currentRoundIndex];
+            const state = roundStates[currentRoundIndex];
+            const grid = document.getElementById('buckets-grid');
+
+            // Use 3 columns for 3 buckets, 2x2 grid for 4 buckets
+            grid.className = round.buckets.length === 4
+                ? 'grid grid-cols-1 md:grid-cols-2 gap-4'
+                : 'grid grid-cols-1 md:grid-cols-3 gap-4';
+
+            grid.innerHTML = '';
+
+            round.buckets.forEach(bucket => {
+                const t = BUCKET_THEMES[bucket.theme];
+                const placedList = state.placed[bucket.id];
+                const isFull = placedList.length >= bucket.targetCount;
+
+                const card = document.createElement('div');
+                card.id = `bucket-${bucket.id}`;
+                card.className = `bucket-zone rounded-3xl border-2 ${isFull ? 'border-solid bucket-complete' : 'border-dashed'} ${t.border} ${t.bg} flex flex-col overflow-hidden min-h-[230px] ${selectedWordName && !isFull ? 'tap-ready ring-2 ring-indigo-300/60' : ''}`;
+
+                // Header
+                const header = document.createElement('div');
+                header.className = `${t.headerBg} px-4 py-3.5 flex items-center justify-between gap-2 border-b ${t.border}`;
+                header.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-2xl">${bucket.emoji}</span>
+                        <div>
+                            <h3 class="font-bold text-base sm:text-lg leading-tight ${t.title}">${bucket.name}</h3>
+                            <p class="text-xs font-semibold text-slate-600">${bucket.desc}</p>
+                        </div>
+                    </div>
+                    <span class="shrink-0 text-xs font-black px-2.5 py-1 rounded-full ${isFull ? 'bg-emerald-500 text-white' : t.badge}">
+                        ${placedList.length}/${bucket.targetCount}${isFull ? ' ✓' : ''}
+                    </span>
+                `;
+                card.appendChild(header);
+
+                // Drop Area Body
+                const body = document.createElement('div');
+                body.className = 'p-4 flex-1 flex flex-wrap content-start gap-2';
+
+                if (placedList.length === 0) {
+                    body.innerHTML = `
+                        <div class="w-full h-full min-h-[110px] flex items-center justify-center text-center text-xs font-bold text-slate-400 px-4">
+                            ${selectedWordName ? 'Tap here to drop "' + selectedWordName + '"' : 'Drop matching words here'}
+                        </div>
+                    `;
+                } else {
+                    placedList.forEach(item => {
+                        const chip = document.createElement('div');
+                        chip.className = 'bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-sm flex items-center gap-1.5 animate-pop';
+                        chip.title = item.def;
+                        chip.innerHTML = `
+                            <span class="text-emerald-500 font-black text-xs">✓</span>
+                            <span class="font-extrabold text-slate-800 text-sm display-font">${item.word}</span>
+                            <span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full border ${LESSON_PILLS[item.lesson]}">L${item.lesson}</span>
+                        `;
+                        body.appendChild(chip);
+                    });
+                }
+                card.appendChild(body);
+
+                // Drag-over & Drop listeners
+                card.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    card.classList.add('drag-over');
+                });
+
+                card.addEventListener('dragleave', () => {
+                    card.classList.remove('drag-over');
+                });
+
+                card.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    card.classList.remove('drag-over');
+                    const wordName = e.dataTransfer.getData('text/plain') || draggedWordName;
+                    if (wordName) {
+                        attemptDrop(wordName, bucket.id);
+                    }
+                });
+
+                // Tap-to-Drop listener (when a word is selected)
+                card.addEventListener('click', () => {
+                    if (selectedWordName) {
+                        attemptDrop(selectedWordName, bucket.id);
+                    }
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        // =========================================================================
+        // DROP VALIDATION
+        // =========================================================================
+        function attemptDrop(wordName, bucketId) {
+            const state = roundStates[currentRoundIndex];
+            const wordIndex = state.remaining.findIndex(w => w.word === wordName);
+            if (wordIndex === -1) return;
+
+            const item = state.remaining[wordIndex];
+            totalAttempts++;
+
+            if (item.bucket === bucketId) {
+                // Correct bucket!
+                totalCorrect++;
+                state.remaining.splice(wordIndex, 1);
+                state.placed[bucketId].push(item);
+                selectedWordName = null;
+                draggedWordName = null;
+
+                updateStatsUI();
+                renderRound();
+
+                // Check if entire game is complete
+                const allDone = roundStates.every(s => s.remaining.length === 0);
+                if (allDone && !victoryShown) {
+                    victoryShown = true;
+                    playSound('win');
+                    setFeedback(`<strong>Awesome!</strong> "${item.word}" — ${item.def}`, 'emerald');
+                    setTimeout(showVictoryModal, 550);
+                } else {
+                    playSound('correct');
+                    setFeedback(`<strong>Nice match!</strong> <span class="capitalize">${item.word}</span> (Lesson ${item.lesson}): ${item.def}`, 'emerald');
+                }
+            } else {
+                // Wrong bucket — shake bucket and give a gentle hint
+                playSound('wrong');
+                updateStatsUI();
+
+                const bucketEl = document.getElementById(`bucket-${bucketId}`);
+                if (bucketEl) {
+                    bucketEl.classList.remove('animate-shake', 'wrong-drop');
+                    void bucketEl.offsetWidth;
+                    bucketEl.classList.add('animate-shake', 'wrong-drop');
+                    setTimeout(() => bucketEl.classList.remove('animate-shake', 'wrong-drop'), 500);
+                }
+
+                setFeedback(`<strong>Not quite!</strong> Hint: <em>"${item.word}"</em> means <strong>${item.clue}</strong>. Try a different bucket!`, 'rose');
+            }
+        }
+
+        function updateStatsUI() {
+            document.getElementById('total-sorted').textContent = totalCorrect;
+            const acc = totalAttempts === 0 ? 100 : Math.round((totalCorrect / totalAttempts) * 100);
+            document.getElementById('accuracy-display').textContent = `${acc}%`;
+            document.getElementById('modal-accuracy').textContent = `${acc}%`;
+        }
+
+        function setFeedback(html, color) {
+            const bar = document.getElementById('feedback-bar');
+            const text = document.getElementById('feedback-text');
+
+            const styles = {
+                indigo:  'bg-white border-indigo-500 text-slate-700',
+                emerald: 'bg-emerald-50 border-emerald-500 text-emerald-900',
+                rose:    'bg-rose-50 border-rose-500 text-rose-900'
+            };
+
+            bar.className = `rounded-2xl shadow-sm border-l-4 px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 transition-all ${styles[color]}`;
+            text.innerHTML = html;
+        }
+
+        function showVictoryModal() {
+            const modal = document.getElementById('victory-modal');
+            const card = document.getElementById('victory-card');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                card.classList.remove('scale-95');
+                card.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeVictoryModal() {
+            const modal = document.getElementById('victory-modal');
+            const card = document.getElementById('victory-card');
+            card.classList.remove('scale-100');
+            card.classList.add('scale-95');
+            modal.classList.add('hidden');
+        }
+
+        // Start on page load
+        window.onload = initAllRounds;
+    </script>
+</body>
+</html>
