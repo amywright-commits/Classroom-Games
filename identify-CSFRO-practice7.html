@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Punctuate the Run-On! — Drag End Marks to Fix Spillovers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Warm, bright bakery background */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fffbf2;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(251, 191, 36, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 14%, rgba(244, 63, 94, 0.10), transparent 36%),
+                radial-gradient(circle at 78% 88%, rgba(16, 185, 129, 0.10), transparent 40%);
+            color: #292524;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .font-mono-badge {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Subtle wood-grain baking board surface */
+        .baking-board {
+            background-color: #fef3c7;
+            background-image:
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(180, 83, 9, 0.03) 0px,
+                    rgba(180, 83, 9, 0.03) 18px,
+                    transparent 18px,
+                    transparent 36px
+                );
+            box-shadow:
+                inset 0 2px 6px rgba(146, 64, 14, 0.12),
+                0 6px 0 #d97706,
+                0 10px 20px -6px rgba(120, 53, 15, 0.22);
+        }
+
+        /* Draggable / Tappable Punctuation Stamp Tiles */
+        .mark-tile {
+            touch-action: manipulation;
+            user-select: none;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+
+        .mark-tile:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px -6px rgba(120, 53, 15, 0.22);
+        }
+
+        .mark-tile:active:not(:disabled) {
+            cursor: grabbing;
+            transform: scale(0.96);
+        }
+
+        .mark-tile.tile-selected {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.28);
+        }
+
+        /* Interactive drop gaps between words & at the end of the sentence */
+        .drop-gap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 18px;
+            height: 2.35rem;
+            padding: 0 3px;
+            margin: 2px 1px;
+            border-radius: 10px;
+            vertical-align: middle;
+            transition: all 0.16s ease;
+            user-select: none;
+        }
+
+        /* Make gaps slightly wider & inviting while dragging or when a mark is selected */
+        .board-inviting .drop-gap:not(.has-mark):not(.gap-locked) {
+            min-width: 24px;
+            background-color: rgba(255, 255, 255, 0.45);
+            border: 1.5px dashed rgba(180, 83, 9, 0.28);
+        }
+
+        /* End-of-sentence slot is always visibly invited until filled */
+        .drop-gap.end-slot:not(.has-mark):not(.gap-locked) {
+            min-width: 34px;
+            margin-left: 5px;
+            background-color: rgba(255, 255, 255, 0.72);
+            border: 2px dashed rgba(180, 83, 9, 0.45);
+        }
+
+        .drop-gap:hover:not(.gap-locked),
+        .drop-gap.drag-over:not(.gap-locked) {
+            min-width: 34px;
+            background-color: #e0f2fe !important;
+            border: 2px dashed #0284c7 !important;
+            transform: scale(1.08);
+        }
+
+        /* Placed punctuation mark chip inside a gap */
+        .drop-gap.has-mark {
+            min-width: 34px;
+            margin: 2px 4px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 1.35rem;
+            line-height: 1;
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        .drop-gap.mark-period {
+            background-color: #ecfdf5;
+            border: 2px solid #10b981;
+            color: #065f46;
+        }
+
+        .drop-gap.mark-question {
+            background-color: #f0f9ff;
+            border: 2px solid #0ea5e9;
+            color: #075985;
+        }
+
+        .drop-gap.mark-exclaim {
+            background-color: #fff1f2;
+            border: 2px solid #f43f5e;
+            color: #9f1239;
+        }
+
+        /* Checked states */
+        .drop-gap.check-correct {
+            min-width: 38px;
+            margin: 2px 5px;
+            background-color: #d1fae5;
+            border: 2px solid #059669;
+            color: #065f46;
+        }
+
+        .drop-gap.check-wrong-mark {
+            min-width: 44px;
+            margin: 2px 5px;
+            background-color: #fef3c7;
+            border: 2px solid #d97706;
+            color: #92400e;
+        }
+
+        .drop-gap.check-wrong-spot {
+            min-width: 38px;
+            margin: 2px 5px;
+            background-color: #ffe4e6;
+            border: 2px solid #e11d48;
+            color: #9f1239;
+        }
+
+        .drop-gap.check-missed {
+            min-width: 38px;
+            margin: 2px 5px;
+            background-color: #ecfdf5;
+            border: 2px dashed #059669;
+            color: #047857;
+        }
+
+        /* Word token styling */
+        .word-token {
+            display: inline-block;
+            padding: 3px 2px;
+            line-height: 1.5;
+            user-select: none;
+        }
+
+        @keyframes stampPop {
+            0% { transform: scale(0.6); opacity: 0.4; }
+            65% { transform: scale(1.16); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-stamp {
+            animation: stampPop 0.18s ease-out;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-pop {
+            animation: popIn 0.24s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-6 md:p-8 selection:bg-amber-200 selection:text-amber-950">
+
+    <!-- Inline SVG Symbols: Neat Muffin (CS) & Messy Spilled Tray (RO) -->
+    <svg class="hidden" aria-hidden="true">
+        <!-- Neat Whole Muffin = Complete Sentence (CS) -->
+        <symbol id="icon-muffin" viewBox="0 0 64 64">
+            <path d="M16 34 L20 56 C20.5 58 22 59 24 59 L40 59 C42 59 43.5 58 44 56 L48 34 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="25" y1="36" x2="26.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="32" y1="36" x2="32" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="39" y1="36" x2="37.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 34 C10 25 16 14 24 12 C27 8 37 8 40 12 C48 14 54 25 52 34 C51 37 47 38 43 37 C39 39 35 39 32 37 C29 39 25 39 21 37 C17 38 13 37 12 34 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M22 17 C26 14 34 14 39 17" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="23" cy="24" r="3" fill="#4338ca"/>
+            <circle cx="35" cy="20" r="3" fill="#4338ca"/>
+            <circle cx="42" cy="28" r="2.8" fill="#4338ca"/>
+            <circle cx="29" cy="30" r="2.6" fill="#4338ca"/>
+            <circle cx="19" cy="31" r="2.2" fill="#4338ca"/>
+        </symbol>
+
+        <!-- Messy Cupcake Tray with Spilled-Over Muffins = Run-On (RO) -->
+        <symbol id="icon-messy-tray" viewBox="0 0 88 64">
+            <path d="M6 37 L82 37 L76 55 C75 57.5 73 59 70 59 L18 59 C15 59 13 57.5 12 55 Z" fill="#94a3b8" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="4" y="33" width="80" height="7" rx="3.5" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+            <ellipse cx="22" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <ellipse cx="44" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <ellipse cx="66" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <path d="M8 35 C6 25 13 15 22 15 C27 15 30 18 33 19 C36 12 42 9 47 11 C52 12 55 17 57 18 C62 13 71 14 76 20 C81 25 82 31 79 36 C77 39 73 39 71 42 C70 45 66 45 65 41 C63 38 59 38 56 40 C53 42 49 48 46 47 C43 46 43 40 39 39 C35 38 31 41 27 40 C23 39 21 44 18 43 C15 42 16 38 12 38 C9 38 8 36.5 8 35 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M46 46 C46 51 49 52 50 47" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="48" cy="54.5" r="2.2" fill="#f59e0b" stroke="#92400e" stroke-width="1.6"/>
+            <path d="M67 42 C67 46 70 46 70 42" fill="#fbbf24" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="20" cy="27" r="2.7" fill="#4338ca"/>
+            <circle cx="32" cy="29" r="2.6" fill="#4338ca"/>
+            <circle cx="44" cy="22" r="2.9" fill="#4338ca"/>
+            <circle cx="54" cy="30" r="2.5" fill="#4338ca"/>
+            <circle cx="66" cy="26" r="2.8" fill="#4338ca"/>
+        </symbol>
+    </svg>
+
+    <!-- Header Section -->
+    <header class="w-full max-w-4xl text-center mb-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300/80 text-amber-900 text-xs font-mono-badge uppercase tracking-wider mb-2.5">
+            <span>End Punctuation Builder</span>
+            <span>•</span>
+            <span>24 Brand-New 6th-Grade Trays</span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-stone-800 mb-2 flex items-center justify-center flex-wrap gap-3">
+            <svg class="w-12 h-10 sm:w-14 sm:h-11 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+            <span>Punctuate the Run-On!</span>
+            <svg class="w-10 h-10 sm:w-11 sm:h-11 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+        </h1>
+
+        <p class="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto">
+            Drag a <strong>period (.)</strong>, <strong>question mark (?)</strong>, or <strong>exclamation point (!)</strong> into the right spots to separate each spilled-over <strong>Run-On (RO)</strong> into neat <strong>Complete Sentences (CS)</strong>!
+        </p>
+
+        <!-- Compact Classroom Reminder Bar -->
+        <div class="mt-4 flex flex-wrap justify-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 bg-white border border-rose-200 px-3.5 py-1.5 rounded-full shadow-sm">
+                <svg class="w-6 h-5" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+                <span class="text-stone-700"><strong class="text-rose-800">Run-On (RO):</strong> two or more complete thoughts joined incorrectly</span>
+            </div>
+            <div class="flex items-center gap-2 bg-white border border-emerald-200 px-3.5 py-1.5 rounded-full shadow-sm">
+                <svg class="w-5 h-5" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                <span class="text-stone-700"><strong class="text-emerald-800">Complete Sentence (CS):</strong> one complete thought with end punctuation</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN PUNCTUATION WORKSPACE (Loads Immediately) -->
+    <main id="practice-screen" class="w-full max-w-4xl">
+        <div class="bg-white border-2 border-stone-200 rounded-3xl p-4 sm:p-7 shadow-xl shadow-amber-900/5">
+
+            <!-- Top HUD -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+                <div class="flex items-center flex-wrap gap-2.5">
+                    <span id="progress-text" class="font-display text-lg sm:text-xl font-bold text-rose-700">Tray 1 of 24</span>
+                    <span id="tier-badge" class="text-xs font-mono-badge bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full font-bold">Tier 1: Warm-Up</span>
+                    <span id="best-badge" class="hidden text-xs font-mono-badge bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold"></span>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="bg-stone-50 border border-stone-200 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm text-stone-700">
+                        Clean Trays: <span id="live-score" class="text-emerald-700 font-bold">0</span>
+                    </div>
+                    <div id="streak-badge" class="hidden bg-amber-100 border border-amber-300 text-amber-800 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm font-bold">
+                        🔥 <span id="streak-count">0</span>
+                    </div>
+                    <button type="button" onclick="restartPractice()" class="text-xs sm:text-sm text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-xl font-semibold transition-colors">
+                        Restart
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden mb-5 border border-stone-200/70">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-rose-400 via-amber-400 to-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+
+            <!-- DRAGGABLE / TAPPABLE END PUNCTUATION TRAY -->
+            <div class="bg-stone-50 border-2 border-stone-200 rounded-2xl p-3.5 sm:p-4 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="font-display text-sm sm:text-base font-bold text-stone-700">
+                        End Punctuation Tray — Drag a mark onto the board (or tap a mark, then tap a spot!)
+                    </span>
+                    <span class="text-xs font-mono-badge text-stone-400 hidden sm:inline">Keys: [1] . &nbsp; [2] ? &nbsp; [3] !</span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                    <!-- Period Tile -->
+                    <button type="button" id="tile-period" draggable="true"
+                            ondragstart="handleTileDragStart(event, '.')"
+                            ondragend="handleTileDragEnd()"
+                            onclick="selectMark('.')"
+                            class="mark-tile bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-400 rounded-2xl p-2.5 sm:p-3.5 flex items-center justify-center gap-2.5 sm:gap-3.5 cursor-grab disabled:opacity-45 disabled:cursor-not-allowed">
+                        <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white border-2 border-emerald-400 font-display text-3xl font-bold text-emerald-800 flex items-center justify-center shadow-sm leading-none pb-2">.</span>
+                        <div class="text-left">
+                            <div class="font-display text-sm sm:text-base font-bold text-emerald-900 leading-tight">Period</div>
+                            <div class="text-[11px] sm:text-xs text-emerald-700 font-medium">Statement</div>
+                        </div>
+                    </button>
+
+                    <!-- Question Mark Tile -->
+                    <button type="button" id="tile-question" draggable="true"
+                            ondragstart="handleTileDragStart(event, '?')"
+                            ondragend="handleTileDragEnd()"
+                            onclick="selectMark('?')"
+                            class="mark-tile bg-sky-50 hover:bg-sky-100 border-2 border-sky-400 rounded-2xl p-2.5 sm:p-3.5 flex items-center justify-center gap-2.5 sm:gap-3.5 cursor-grab disabled:opacity-45 disabled:cursor-not-allowed">
+                        <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white border-2 border-sky-400 font-display text-3xl font-bold text-sky-800 flex items-center justify-center shadow-sm leading-none">?</span>
+                        <div class="text-left">
+                            <div class="font-display text-sm sm:text-base font-bold text-sky-900 leading-tight">Question</div>
+                            <div class="text-[11px] sm:text-xs text-sky-700 font-medium">Asks something</div>
+                        </div>
+                    </button>
+
+                    <!-- Exclamation Point Tile -->
+                    <button type="button" id="tile-exclaim" draggable="true"
+                            ondragstart="handleTileDragStart(event, '!')"
+                            ondragend="handleTileDragEnd()"
+                            onclick="selectMark('!')"
+                            class="mark-tile bg-rose-50 hover:bg-rose-100 border-2 border-rose-400 rounded-2xl p-2.5 sm:p-3.5 flex items-center justify-center gap-2.5 sm:gap-3.5 cursor-grab disabled:opacity-45 disabled:cursor-not-allowed">
+                        <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white border-2 border-rose-400 font-display text-3xl font-bold text-rose-800 flex items-center justify-center shadow-sm leading-none">!</span>
+                        <div class="text-left">
+                            <div class="font-display text-sm sm:text-base font-bold text-rose-900 leading-tight">Exclaim</div>
+                            <div class="text-[11px] sm:text-xs text-rose-700 font-medium">Strong feeling</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BAKING BOARD (Sentence with Drop Gaps + Final End-Mark Slot) -->
+            <div class="mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <span class="font-display text-base sm:text-lg font-bold text-amber-900">
+                        Run-On Baking Board — Drop end punctuation between thoughts &amp; at the end!
+                    </span>
+                    <div class="flex items-center gap-3">
+                        <span id="mark-counter" class="text-xs font-mono-badge font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full">
+                            Marks Placed: 0
+                        </span>
+                        <button type="button" id="clear-marks-btn" onclick="clearAllMarks()" class="hidden text-xs font-semibold text-rose-700 hover:text-rose-900 underline">
+                            Clear Marks
+                        </button>
+                    </div>
+                </div>
+
+                <div id="baking-board" class="baking-board border-2 border-amber-400 rounded-2xl p-5 sm:p-7">
+                    <div id="sentence-tokens" class="text-xl sm:text-2xl md:text-[1.68rem] font-semibold text-stone-800 leading-loose flex flex-wrap items-center">
+                        Loading tray...
+                    </div>
+                </div>
+
+                <p class="mt-3 text-xs text-stone-500 flex items-center justify-between flex-wrap gap-2">
+                    <span>Tip: Click a placed mark to remove it. Don't forget the punctuation mark at the very end!</span>
+                    <span id="board-legend" class="hidden font-mono-badge text-[11px] flex items-center flex-wrap gap-3">
+                        <span class="text-emerald-700 font-bold">✓ Spot &amp; Mark Right</span>
+                        <span class="text-amber-700 font-bold">~ Right Spot, Wrong Mark</span>
+                        <span class="text-rose-700 font-bold">✗ Wrong Spot</span>
+                        <span class="text-emerald-700 font-bold">┆ Missed Mark</span>
+                    </span>
+                </p>
+            </div>
+
+            <!-- LIVE NEAT MUFFINS PREVIEW -->
+            <div class="bg-stone-50/90 border-2 border-stone-200 rounded-2xl p-4 sm:p-5 mb-5">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-mono-badge uppercase tracking-wider font-bold text-stone-500">
+                        Your Separated Muffins Preview (Read Each Out Loud)
+                    </span>
+                    <span id="muffin-count-pill" class="text-xs font-mono-badge font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">
+                        1 Spilled Blob
+                    </span>
+                </div>
+                <div id="preview-muffins" class="space-y-2.5"></div>
+            </div>
+
+            <!-- ACTION FOOTER -->
+            <div id="action-footer" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-stone-100">
+                <p id="helper-status" class="text-sm text-stone-500 font-medium">
+                    Drag or tap <strong>.</strong>, <strong>?</strong>, or <strong>!</strong> to place end marks between complete thoughts and at the end.
+                </p>
+                <button type="button" id="check-btn" onclick="checkMarks()" disabled
+                        class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-display text-lg font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed shadow-md transition-all transform active:scale-95">
+                    Check My Punctuation ✓
+                </button>
+            </div>
+
+            <!-- FEEDBACK PANEL (Shown after checking) -->
+            <div id="feedback-panel" class="hidden mt-4 rounded-2xl p-5 border-2 animate-pop">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-2 flex-1">
+                        <div id="feedback-title" class="font-display text-lg sm:text-xl font-bold flex items-center gap-2"></div>
+                        <p id="feedback-explanation" class="text-sm text-stone-700 leading-relaxed"></p>
+                        <div class="mt-2 pt-2.5 border-t border-stone-200/80 space-y-1.5">
+                            <div class="font-mono-badge text-xs uppercase font-bold text-emerald-700">Neat Complete Sentences (CS):</div>
+                            <div id="feedback-model-list" class="space-y-1"></div>
+                        </div>
+                    </div>
+                    <button type="button" id="next-btn" onclick="nextTray()" class="shrink-0 bg-stone-800 hover:bg-stone-900 text-white px-6 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 shadow-sm">
+                        Next Tray →
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FINAL RESULTS SCREEN -->
+    <section id="final-screen" class="hidden w-full max-w-3xl animate-pop">
+        <div class="bg-white border-2 border-stone-200 p-6 sm:p-10 rounded-3xl shadow-xl text-center">
+            <div id="final-emoji" class="text-5xl sm:text-6xl mb-3">🧁</div>
+            <h2 id="final-heading" class="font-display text-3xl sm:text-4xl font-bold text-stone-800 mb-2">All Trays Punctuated!</h2>
+            <p class="text-stone-600 mb-6">Great job matching every complete thought with the right end punctuation.</p>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto mb-8">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-emerald-700 uppercase mb-1">Score</div>
+                    <div id="final-score" class="font-display text-2xl sm:text-3xl font-bold text-emerald-800">0/24</div>
+                </div>
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-sky-700 uppercase mb-1">Accuracy</div>
+                    <div id="final-accuracy" class="font-display text-2xl sm:text-3xl font-bold text-sky-800">0%</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-amber-700 uppercase mb-1">Rank</div>
+                    <div id="final-rank" class="font-display text-lg sm:text-xl font-bold text-amber-800 mt-1">Head Baker</div>
+                </div>
+            </div>
+
+            <!-- Missed Items Review -->
+            <div id="review-section" class="hidden text-left mb-8">
+                <h3 class="text-xs font-mono-badge uppercase tracking-wider text-rose-700 font-bold mb-3">Trays to Review</h3>
+                <div id="review-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+
+            <button type="button" onclick="restartPractice()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-9 py-3.5 rounded-full font-display font-bold text-lg shadow-md transition-all transform active:scale-95">
+                Punctuate a Fresh Batch (Shuffle All 24) 🧁
+            </button>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * 24 Brand-New 6th-Grade Fused Run-On Trays Organized Into 3 Progressive Tiers:
+         * - Tier 1 (8 trays): Easier Warm-Up — shorter, super clear 2-thought fused run-ons mixing . ? !
+         * - Tier 2 (8 trays): Getting Trickier — longer 2-thought 6th-grade run-ons (+ intro commas)
+         * - Tier 3 (8 trays): Challenge — 3 complete thoughts fused together mixing . ? !
+         * Each thought has `text` (no end punctuation) and `mark` ('.', '?', or '!').
+         */
+        const trays = [
+            // --- TIER 1: Warm-Up (8 clear, shorter 2-thought fused run-ons) ---
+            {
+                id: 1,
+                tier: 1,
+                thoughts: [
+                    { text: "Did you remember your science notebook", mark: "?" },
+                    { text: "Mr. Patel is checking lab graphs today", mark: "." }
+                ],
+                explanation: "The first thought asks a question (?), and the second is a statement (.)."
+            },
+            {
+                id: 2,
+                tier: 1,
+                thoughts: [
+                    { text: "Watch out for that wet paint on the bench", mark: "!" },
+                    { text: "the custodian just finished brushing it", mark: "." }
+                ],
+                explanation: "'Watch out...' is an urgent warning (!), followed by a statement (.)."
+            },
+            {
+                id: 3,
+                tier: 1,
+                thoughts: [
+                    { text: "Our bus driver took a shortcut past the park", mark: "." },
+                    { text: "we reached school five minutes early", mark: "." }
+                ],
+                explanation: "Both complete thoughts are statements, so each one ends with a period (.)."
+            },
+            {
+                id: 4,
+                tier: 1,
+                thoughts: [
+                    { text: "I cannot find my locker combination anywhere", mark: "." },
+                    { text: "can you help me check my backpack", mark: "?" }
+                ],
+                explanation: "The first thought is a statement (.), and the second asks a question (?)."
+            },
+            {
+                id: 5,
+                tier: 1,
+                thoughts: [
+                    { text: "Hooray, our relay team broke the school record", mark: "!" },
+                    { text: "did you see the timer on the scoreboard", mark: "?" }
+                ],
+                explanation: "The first thought bursts with excitement (!), and the second asks a question (?)."
+            },
+            {
+                id: 6,
+                tier: 1,
+                thoughts: [
+                    { text: "Where did you leave the extra dry-erase markers", mark: "?" },
+                    { text: "the green one in the tray is completely dry", mark: "." }
+                ],
+                explanation: "'Where did...' asks a question (?), and the second thought is a statement (.)."
+            },
+            {
+                id: 7,
+                tier: 1,
+                thoughts: [
+                    { text: "The library printer jammed twice during homeroom", mark: "." },
+                    { text: "Ms. Rivera had to open the side panel", mark: "." }
+                ],
+                explanation: "Two complete statements fused together—place a period (.) after 'homeroom' and after 'panel'."
+            },
+            {
+                id: 8,
+                tier: 1,
+                thoughts: [
+                    { text: "Stop that runaway basketball before it hits the window", mark: "!" },
+                    { text: "that was way too close", mark: "!" }
+                ],
+                explanation: "Both thoughts show urgent, strong feeling, so both end with an exclamation point (!)."
+            },
+
+            // --- TIER 2: Getting Trickier (8 longer 6th-grade 2-thought run-ons + intro commas) ---
+            {
+                id: 9,
+                tier: 2,
+                thoughts: [
+                    { text: "After the choir rehearsal ended, did anyone pick up a blue water bottle", mark: "?" },
+                    { text: "mine has a silver mountain sticker on the side", mark: "." }
+                ],
+                explanation: "Don't punctuate at the introductory comma! The first thought asks a question (?) after 'bottle', and the second ends with a period (.)."
+            },
+            {
+                id: 10,
+                tier: 2,
+                thoughts: [
+                    { text: "When the championship buzzer sounded, our whole bleacher section erupted in cheers", mark: "!" },
+                    { text: "we had never beaten Oakridge Middle before", mark: "." }
+                ],
+                explanation: "Keep 'When the championship buzzer sounded,' attached to the first thought (!), then end the second statement with a period (.)."
+            },
+            {
+                id: 11,
+                tier: 2,
+                thoughts: [
+                    { text: "Because the gymnasium floor was freshly waxed, we held gym class on the track", mark: "." },
+                    { text: "would you rather run laps or play ultimate frisbee", mark: "?" }
+                ],
+                explanation: "The first thought is a statement (.) ending after 'track', and the second asks a question (?)."
+            },
+            {
+                id: 12,
+                tier: 2,
+                thoughts: [
+                    { text: "Why does the vending machine by the auditorium keep rejecting crinkled dollar bills", mark: "?" },
+                    { text: "everyone in sixth grade has to flatten theirs on a desk", mark: "." }
+                ],
+                explanation: "The first thought asks 'Why...' (?) ending after 'bills', followed by a statement (.)."
+            },
+            {
+                id: 13,
+                tier: 2,
+                thoughts: [
+                    { text: "Watch your step near the top of the bleachers", mark: "!" },
+                    { text: "someone spilled an entire cup of icy slushie on that metal rail", mark: "." }
+                ],
+                explanation: "'Watch your step...' is an urgent exclamation (!), and the second thought is a statement (.)."
+            },
+            {
+                id: 14,
+                tier: 2,
+                thoughts: [
+                    { text: "Although the coding puzzle stumped our whole group yesterday, Marcus cracked it this morning", mark: "." },
+                    { text: "how did he spot that hidden loop so fast", mark: "?" }
+                ],
+                explanation: "Don't split at the comma after 'yesterday'! End the first statement (.) after 'morning', and end the 'how did...' question with (?)."
+            },
+            {
+                id: 15,
+                tier: 2,
+                thoughts: [
+                    { text: "Before the art show opens tonight, we need to hang twelve more watercolor paintings", mark: "." },
+                    { text: "the hallway gallery already looks incredible", mark: "!" }
+                ],
+                explanation: "The first thought is a statement (.) ending after 'paintings', and the second expresses excitement (!)."
+            },
+            {
+                id: 16,
+                tier: 2,
+                thoughts: [
+                    { text: "Can our history group borrow the globe from the front bookshelf", mark: "?" },
+                    { text: "we are tracing the route of the ancient silk traders", mark: "." }
+                ],
+                explanation: "The first thought asks a question (?) ending after 'bookshelf', and the second is a statement (.)."
+            },
+
+            // --- TIER 3: Challenge (8 triple-thought fused run-ons mixing . ? !) ---
+            {
+                id: 17,
+                tier: 3,
+                thoughts: [
+                    { text: "Did you hear that sudden thunderclap over the soccer fields", mark: "?" },
+                    { text: "the referee immediately waved both teams off the grass", mark: "." },
+                    { text: "grab your duffel bag and run for the pavilion", mark: "!" }
+                ],
+                explanation: "Triple spillover! Thought 1 is a question (?), Thought 2 is a statement (.), and Thought 3 is an urgent command (!)."
+            },
+            {
+                id: 18,
+                tier: 3,
+                thoughts: [
+                    { text: "Our robotics rover finally crossed the cardboard obstacle course", mark: "." },
+                    { text: "it even picked up the foam block without tipping over", mark: "." },
+                    { text: "we are actually heading to the regional finals", mark: "!" }
+                ],
+                explanation: "Three complete thoughts! Two statements (.) followed by an excited celebration (!)."
+            },
+            {
+                id: 19,
+                tier: 3,
+                thoughts: [
+                    { text: "Wait, stop the elevator doors before they close", mark: "!" },
+                    { text: "is this the one going up to the planetarium dome", mark: "?" },
+                    { text: "our field trip group leaves in two minutes", mark: "." }
+                ],
+                explanation: "Triple spillover! Urgent exclamation (!) after 'close', question (?) after 'dome', and statement (.) at the end."
+            },
+            {
+                id: 20,
+                tier: 3,
+                thoughts: [
+                    { text: "During sixth period, a chipmunk somehow scurried through the open courtyard door", mark: "." },
+                    { text: "who left the door propped open with a dictionary", mark: "?" },
+                    { text: "it zoomed straight under the teacher's podium", mark: "!" }
+                ],
+                explanation: "Keep 'During sixth period,' with the first statement (.), ask the 'who...' question (?), and end the wild finale with (!)."
+            },
+            {
+                id: 21,
+                tier: 3,
+                thoughts: [
+                    { text: "Have you ever tried making homemade dumplings from scratch", mark: "?" },
+                    { text: "my cousin taught me how to pinch the edges neatly", mark: "." },
+                    { text: "the first batch tasted way better than restaurant takeout", mark: "." }
+                ],
+                explanation: "Thought 1 asks a question (?) after 'scratch', followed by two statements (.) after 'neatly' and 'takeout'."
+            },
+            {
+                id: 22,
+                tier: 3,
+                thoughts: [
+                    { text: "Whoa, look at the giant snowy owl perched on the flagpole", mark: "!" },
+                    { text: "why is it sitting so close to the school entrance", mark: "?" },
+                    { text: "everyone on the sidewalk froze to take a photo", mark: "." }
+                ],
+                explanation: "Triple spillover! Exclamation (!) after 'flagpole', question (?) after 'entrance', and statement (.) at the end."
+            },
+            {
+                id: 23,
+                tier: 3,
+                thoughts: [
+                    { text: "My skateboard wheel wobbled loose near the bottom of the ramp", mark: "." },
+                    { text: "do you have a hex wrench in your backpack", mark: "?" },
+                    { text: "I really do not want to carry this board all the way home", mark: "." }
+                ],
+                explanation: "Statement (.) after 'ramp', question (?) after 'backpack', and statement (.) after 'home'."
+            },
+            {
+                id: 24,
+                tier: 3,
+                thoughts: [
+                    { text: "After the winter concert ended, the audience gave our orchestra a standing ovation", mark: "!" },
+                    { text: "did you hear how clean the cello solo sounded", mark: "?" },
+                    { text: "all those early morning rehearsals really paid off", mark: "." }
+                ],
+                explanation: "Don't punctuate after 'ended,'! Place (!) after 'ovation', (?) after 'sounded', and (.) at the end."
+            }
+        ];
+
+        // Application State
+        let activeDeck = [];
+        let currentIndex = 0;
+        let currentWords = [];      // Array of word strings for the active tray
+        let correctMarks = {};      // Map { gapIdx: '.' | '?' | '!' }
+        let userMarks = {};         // Map { gapIdx: '.' | '?' | '!' }
+        let selectedMark = null;    // Currently tapped mark in tray ('.', '?', '!', or null)
+        let draggingMark = null;    // Currently dragged mark ('.', '?', '!', or null)
+        let isChecked = false;
+        let score = 0;
+        let streak = 0;
+        let missedTrays = [];
+        let bestScore = null;
+
+        // Safely load best score from localStorage
+        try {
+            const saved = localStorage.getItem('punctuate_the_runon_best_v1');
+            if (saved !== null) bestScore = parseInt(saved, 10);
+        } catch (err) {
+            bestScore = null;
+        }
+
+        // Fisher-Yates shuffle
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Format a word chunk with capitalization and its chosen punctuation mark
+        function formatChunk(wordsChunk, endMark) {
+            if (!wordsChunk || wordsChunk.length === 0) return '';
+            let joined = wordsChunk.join(' ').trim();
+            joined = joined.charAt(0).toUpperCase() + joined.slice(1);
+            return endMark ? `${joined}${endMark}` : joined;
+        }
+
+        // Build words array and exact target map { gapIdx: expectedMark }
+        function parseTray(tray) {
+            const words = [];
+            const marks = {};
+            tray.thoughts.forEach((thought) => {
+                const thoughtWords = thought.text.trim().split(/\s+/);
+                thoughtWords.forEach((w) => words.push(w));
+                marks[words.length - 1] = thought.mark;
+            });
+            return { words, marks };
+        }
+
+        function getMarkClass(mark) {
+            if (mark === '.') return 'mark-period';
+            if (mark === '?') return 'mark-question';
+            return 'mark-exclaim';
+        }
+
+        function getMarkName(mark) {
+            if (mark === '.') return 'period (.)';
+            if (mark === '?') return 'question mark (?)';
+            return 'exclamation point (!)';
+        }
+
+        // Start or restart all 24 trays (shuffled within each progressive difficulty tier)
+        function restartPractice() {
+            const tier1 = shuffleArray(trays.filter((t) => t.tier === 1));
+            const tier2 = shuffleArray(trays.filter((t) => t.tier === 2));
+            const tier3 = shuffleArray(trays.filter((t) => t.tier === 3));
+            activeDeck = [...tier1, ...tier2, ...tier3];
+
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            missedTrays = [];
+
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('practice-screen').classList.remove('hidden');
+
+            updateBestBadge();
+            loadTray();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateBestBadge() {
+            const badge = document.getElementById('best-badge');
+            if (bestScore !== null && !Number.isNaN(bestScore)) {
+                badge.textContent = `Best: ${bestScore}/${trays.length}`;
+                badge.classList.remove('hidden');
+            }
+        }
+
+        // Load the active tray onto the baking board
+        function loadTray() {
+            if (currentIndex >= activeDeck.length) {
+                showFinalResults();
+                return;
+            }
+
+            const tray = activeDeck[currentIndex];
+            const parsed = parseTray(tray);
+            currentWords = parsed.words;
+            correctMarks = parsed.marks;
+            userMarks = {};
+            selectedMark = null;
+            draggingMark = null;
+            isChecked = false;
+
+            // Update HUD
+            document.getElementById('progress-text').textContent = `Tray ${currentIndex + 1} of ${activeDeck.length}`;
+            document.getElementById('live-score').textContent = score;
+            document.getElementById('progress-bar').style.width = `${(currentIndex / activeDeck.length) * 100}%`;
+
+            // Update progressive tier badge
+            const tierBadge = document.getElementById('tier-badge');
+            if (tray.tier === 1) {
+                tierBadge.textContent = 'Tier 1: Warm-Up';
+                tierBadge.className = 'text-xs font-mono-badge bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full font-bold';
+            } else if (tray.tier === 2) {
+                tierBadge.textContent = 'Tier 2: Getting Trickier';
+                tierBadge.className = 'text-xs font-mono-badge bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full font-bold';
+            } else {
+                tierBadge.textContent = 'Tier 3: Challenge';
+                tierBadge.className = 'text-xs font-mono-badge bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-0.5 rounded-full font-bold';
+            }
+
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                document.getElementById('streak-count').textContent = streak;
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+
+            // Reset UI state
+            document.getElementById('board-legend').classList.add('hidden');
+            document.getElementById('feedback-panel').classList.add('hidden');
+            document.getElementById('action-footer').classList.remove('hidden');
+
+            setTrayTilesDisabled(false);
+            updateTileSelectionUI();
+            renderBoard();
+        }
+
+        function setTrayTilesDisabled(disabled) {
+            ['tile-period', 'tile-question', 'tile-exclaim'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.disabled = disabled;
+                    el.draggable = !disabled;
+                }
+            });
+        }
+
+        // Select/deselect a punctuation stamp for tap-to-place
+        function selectMark(mark) {
+            if (isChecked) return;
+            selectedMark = selectedMark === mark ? null : mark;
+            updateTileSelectionUI();
+            updateBoardInviteState();
+            updateHelperText();
+        }
+
+        function updateTileSelectionUI() {
+            const map = { '.': 'tile-period', '?': 'tile-question', '!': 'tile-exclaim' };
+            Object.entries(map).forEach(([mark, id]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (selectedMark === mark && !isChecked) {
+                    el.classList.add('tile-selected');
+                } else {
+                    el.classList.remove('tile-selected');
+                }
+            });
+        }
+
+        function updateBoardInviteState() {
+            const board = document.getElementById('baking-board');
+            if (!isChecked && (selectedMark || draggingMark)) {
+                board.classList.add('board-inviting');
+            } else {
+                board.classList.remove('board-inviting');
+            }
+        }
+
+        // Drag handlers for the 3 punctuation tiles
+        function handleTileDragStart(e, mark) {
+            if (isChecked) return;
+            draggingMark = mark;
+            selectedMark = null;
+            updateTileSelectionUI();
+            e.dataTransfer.effectAllowed = 'copy';
+            e.dataTransfer.setData('text/plain', mark);
+            // Slight delay so browser drag image captures cleanly before inviting gaps appear
+            requestAnimationFrame(() => updateBoardInviteState());
+        }
+
+        function handleTileDragEnd() {
+            draggingMark = null;
+            updateBoardInviteState();
+            document.querySelectorAll('.drop-gap.drag-over').forEach((el) => el.classList.remove('drag-over'));
+        }
+
+        // Place or toggle a mark at a specific gap index
+        function placeMarkAt(gapIdx, mark) {
+            if (isChecked || !mark) return;
+            userMarks[gapIdx] = mark;
+            renderBoard();
+        }
+
+        function handleGapClick(gapIdx) {
+            if (isChecked) return;
+            if (selectedMark) {
+                // If same mark already here, remove it; otherwise place/replace it
+                if (userMarks[gapIdx] === selectedMark) {
+                    delete userMarks[gapIdx];
+                } else {
+                    userMarks[gapIdx] = selectedMark;
+                }
+                renderBoard();
+            } else if (userMarks[gapIdx]) {
+                // Clicking an existing mark with nothing selected removes it
+                delete userMarks[gapIdx];
+                renderBoard();
+            }
+        }
+
+        function clearAllMarks() {
+            if (isChecked) return;
+            userMarks = {};
+            renderBoard();
+        }
+
+        // Render interactive word tokens and drop gaps (including the final end-of-sentence slot!)
+        function renderBoard() {
+            const container = document.getElementById('sentence-tokens');
+            container.innerHTML = '';
+
+            currentWords.forEach((word, idx) => {
+                const wordSpan = document.createElement('span');
+                wordSpan.className = 'word-token';
+                wordSpan.textContent = word;
+                container.appendChild(wordSpan);
+
+                const isEndSlot = idx === currentWords.length - 1;
+                const placed = userMarks[idx] || null;
+                const expected = correctMarks[idx] || null;
+
+                const gap = document.createElement('button');
+                gap.type = 'button';
+                gap.setAttribute(
+                    'aria-label',
+                    isEndSlot
+                        ? `Place end punctuation after ${word}`
+                        : `Place punctuation between ${word} and ${currentWords[idx + 1]}`
+                );
+
+                if (!isChecked) {
+                    let classes = `drop-gap ${isEndSlot ? 'end-slot' : ''}`;
+                    if (placed) {
+                        classes += ` has-mark ${getMarkClass(placed)} animate-stamp`;
+                        gap.textContent = placed;
+                    } else if (isEndSlot) {
+                        gap.innerHTML = '<span class="text-xs font-mono-badge text-amber-700/65 font-bold">?</span>'.replace('?', '•');
+                        gap.innerHTML = '<span class="text-[11px] font-mono-badge text-amber-800/60 font-bold">END</span>';
+                    }
+                    gap.className = classes;
+
+                    // Click/Tap handler
+                    gap.onclick = () => handleGapClick(idx);
+
+                    // Drag-and-drop handlers
+                    gap.ondragover = (e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'copy';
+                        gap.classList.add('drag-over');
+                    };
+                    gap.ondragleave = () => {
+                        gap.classList.remove('drag-over');
+                    };
+                    gap.ondrop = (e) => {
+                        e.preventDefault();
+                        gap.classList.remove('drag-over');
+                        const mark = e.dataTransfer.getData('text/plain') || draggingMark;
+                        if (mark === '.' || mark === '?' || mark === '!') {
+                            placeMarkAt(idx, mark);
+                        }
+                    };
+                } else {
+                    gap.disabled = true;
+                    if (placed && expected && placed === expected) {
+                        gap.className = 'drop-gap gap-locked has-mark check-correct';
+                        gap.innerHTML = `<span>${placed}</span><span class="text-[10px] font-mono-badge ml-0.5">✓</span>`;
+                    } else if (placed && expected && placed !== expected) {
+                        gap.className = 'drop-gap gap-locked has-mark check-wrong-mark';
+                        gap.innerHTML = `<span class="line-through opacity-55 mr-0.5">${placed}</span><span class="text-emerald-700">${expected}</span>`;
+                    } else if (placed && !expected) {
+                        gap.className = 'drop-gap gap-locked has-mark check-wrong-spot';
+                        gap.innerHTML = `<span>${placed}</span><span class="text-[10px] font-mono-badge ml-0.5">✗</span>`;
+                    } else if (!placed && expected) {
+                        gap.className = 'drop-gap gap-locked has-mark check-missed';
+                        gap.innerHTML = `<span class="text-xs font-mono-badge mr-0.5">┆</span><span>${expected}</span>`;
+                    } else {
+                        gap.className = 'drop-gap gap-locked';
+                    }
+                }
+
+                container.appendChild(gap);
+            });
+
+            // Update counters & buttons
+            const markCount = Object.keys(userMarks).length;
+            document.getElementById('mark-counter').textContent = `Marks Placed: ${markCount}`;
+
+            const clearBtn = document.getElementById('clear-marks-btn');
+            if (!isChecked && markCount > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            document.getElementById('check-btn').disabled = isChecked || markCount === 0;
+
+            updateBoardInviteState();
+            updateHelperText();
+            renderPreview();
+        }
+
+        function updateHelperText() {
+            const helperStatus = document.getElementById('helper-status');
+            if (isChecked) return;
+
+            const markCount = Object.keys(userMarks).length;
+            const hasEndMark = Boolean(userMarks[currentWords.length - 1]);
+
+            if (selectedMark) {
+                helperStatus.innerHTML = `<span class="text-sky-700 font-bold">Selected ${getMarkName(selectedMark)}!</span> Tap between two complete thoughts (or the <strong>END</strong> box) to stamp it in.`;
+            } else if (markCount === 0) {
+                helperStatus.innerHTML = 'Drag or tap <strong>.</strong>, <strong>?</strong>, or <strong>!</strong> to place end marks between complete thoughts and at the end.';
+            } else if (!hasEndMark) {
+                helperStatus.innerHTML = `<span class="text-amber-700 font-bold">Don't forget the final mark!</span> Place a <strong>.</strong>, <strong>?</strong>, or <strong>!</strong> in the <strong>END</strong> box too.`;
+            } else {
+                helperStatus.innerHTML = `<span class="text-emerald-700 font-bold">${markCount} ${markCount === 1 ? 'mark' : 'marks'} placed!</span> Read your muffins below, then click <strong>Check My Punctuation</strong>.`;
+            }
+        }
+
+        // Render live preview cards showing separated Complete Sentences
+        function renderPreview() {
+            const previewContainer = document.getElementById('preview-muffins');
+            const pill = document.getElementById('muffin-count-pill');
+            previewContainer.innerHTML = '';
+
+            const sortedIndices = Object.keys(userMarks).map(Number).sort((a, b) => a - b);
+            const chunks = [];
+            let start = 0;
+
+            sortedIndices.forEach((idx) => {
+                chunks.push({
+                    words: currentWords.slice(start, idx + 1),
+                    mark: userMarks[idx]
+                });
+                start = idx + 1;
+            });
+
+            // Trailing words with no final end mark yet
+            if (start < currentWords.length) {
+                chunks.push({
+                    words: currentWords.slice(start),
+                    mark: null
+                });
+            }
+
+            const hasSplit = sortedIndices.some((i) => i < currentWords.length - 1);
+            if (!hasSplit) {
+                pill.textContent = '1 Spilled Blob';
+                pill.className = 'text-xs font-mono-badge font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+            } else {
+                pill.textContent = `${chunks.length} Separate Pieces`;
+                pill.className = 'text-xs font-mono-badge font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+            }
+
+            chunks.forEach((chunk, idx) => {
+                const formatted = formatChunk(chunk.words, chunk.mark);
+                const card = document.createElement('div');
+                const isBlob = !hasSplit;
+                const iconId = isBlob ? '#icon-messy-tray' : '#icon-muffin';
+                const iconClass = isBlob ? 'w-8 h-6 shrink-0' : 'w-6 h-6 shrink-0';
+                const missingEndBadge = !chunk.mark
+                    ? '<span class="ml-2 text-[11px] font-mono-badge bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full">Needs end mark</span>'
+                    : '';
+
+                card.className = 'bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 flex items-start gap-2.5 shadow-sm';
+                card.innerHTML = `
+                    <svg class="${iconClass} mt-0.5" aria-hidden="true"><use href="${iconId}"></use></svg>
+                    <div class="text-sm sm:text-base font-medium text-stone-800 leading-snug">
+                        <span class="font-mono-badge text-xs text-stone-400 mr-1.5">#${idx + 1}</span>${formatted}${missingEndBadge}
+                    </div>
+                `;
+                previewContainer.appendChild(card);
+            });
+        }
+
+        // Grade the student's placed punctuation marks against exact spots & marks
+        function checkMarks() {
+            if (isChecked || Object.keys(userMarks).length === 0) return;
+            isChecked = true;
+            selectedMark = null;
+            draggingMark = null;
+
+            setTrayTilesDisabled(true);
+            updateTileSelectionUI();
+
+            const tray = activeDeck[currentIndex];
+            const userKeys = Object.keys(userMarks).map(Number).sort((a, b) => a - b);
+            const correctKeys = Object.keys(correctMarks).map(Number).sort((a, b) => a - b);
+
+            const sameSpots =
+                userKeys.length === correctKeys.length &&
+                userKeys.every((val, i) => val === correctKeys[i]);
+
+            const isExactMatch =
+                sameSpots &&
+                correctKeys.every((k) => userMarks[k] === correctMarks[k]);
+
+            const modelSentences = tray.thoughts.map((t) => formatChunk(t.text.trim().split(/\s+/), t.mark));
+
+            if (isExactMatch) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+                missedTrays.push({
+                    original: currentWords.join(' '),
+                    sentences: modelSentences,
+                    explanation: tray.explanation
+                });
+            }
+
+            // Update score & streak HUD
+            document.getElementById('live-score').textContent = score;
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                document.getElementById('streak-count').textContent = streak;
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+
+            document.getElementById('board-legend').classList.remove('hidden');
+            document.getElementById('action-footer').classList.add('hidden');
+
+            // Populate feedback panel
+            const panel = document.getElementById('feedback-panel');
+            const titleEl = document.getElementById('feedback-title');
+            const expEl = document.getElementById('feedback-explanation');
+            const modelList = document.getElementById('feedback-model-list');
+            const nextBtn = document.getElementById('next-btn');
+
+            panel.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300', 'bg-amber-50', 'border-amber-300');
+
+            if (isExactMatch) {
+                panel.classList.add('bg-emerald-50', 'border-emerald-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-emerald-800 flex items-center gap-2';
+                titleEl.innerHTML = `<svg class="w-6 h-6" aria-hidden="true"><use href="#icon-muffin"></use></svg> Spot-On Punctuation! ${modelSentences.length} Neat Complete Sentences (CS)!`;
+                expEl.textContent = tray.explanation;
+            } else if (sameSpots) {
+                panel.classList.add('bg-amber-50', 'border-amber-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-amber-900 flex items-center gap-2';
+                titleEl.innerHTML = `✨ Right Spots, Different End Mark!`;
+                expEl.textContent = `You separated the thoughts in the exact right places—check the highlighted end mark! ${tray.explanation}`;
+            } else {
+                panel.classList.add('bg-rose-50', 'border-rose-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-rose-800 flex items-center gap-2';
+
+                const wrongSpotCount = userKeys.filter((k) => !correctMarks[k]).length;
+                const missedSpotCount = correctKeys.filter((k) => !userMarks[k]).length;
+                let hint = tray.explanation;
+
+                if (wrongSpotCount > 0 && missedSpotCount === 0) {
+                    hint = `Careful—you placed a mark in the middle of a thought (creating a Fragment!). ${tray.explanation}`;
+                } else if (missedSpotCount > 0 && wrongSpotCount === 0) {
+                    hint = `You missed ${missedSpotCount === 1 ? 'an end mark' : `${missedSpotCount} end marks`}—look for the dashed green mark on the board! ${tray.explanation}`;
+                }
+
+                titleEl.innerHTML = `<svg class="w-7 h-5" aria-hidden="true"><use href="#icon-messy-tray"></use></svg> Not Quite Clean Yet!`;
+                expEl.textContent = hint;
+            }
+
+            modelList.innerHTML = '';
+            modelSentences.forEach((sent, idx) => {
+                const row = document.createElement('div');
+                row.className = 'text-sm text-stone-900 font-semibold flex items-start gap-2';
+                row.innerHTML = `<span class="text-emerald-700 font-mono-badge text-xs mt-0.5">${idx + 1}.</span><span>${sent}</span>`;
+                modelList.appendChild(row);
+            });
+
+            nextBtn.textContent = currentIndex === activeDeck.length - 1 ? 'See Final Results →' : 'Next Tray →';
+
+            renderBoard();
+        }
+
+        function nextTray() {
+            if (!isChecked) return;
+            currentIndex++;
+            loadTray();
+        }
+
+        function showFinalResults() {
+            const total = activeDeck.length;
+            const accuracy = Math.round((score / total) * 100);
+
+            if (bestScore === null || score > bestScore) {
+                bestScore = score;
+                try {
+                    localStorage.setItem('punctuate_the_runon_best_v1', String(bestScore));
+                } catch (err) {
+                    // Ignore storage restrictions
+                }
+            }
+
+            document.getElementById('practice-screen').classList.add('hidden');
+            document.getElementById('final-screen').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = `${score}/${total}`;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            let rank = 'Apprentice';
+            let emoji = '✏️';
+            let heading = 'Nice Punctuating!';
+
+            if (accuracy === 100) {
+                rank = 'Master Baker';
+                emoji = '🏆';
+                heading = 'Every Single Tray Punctuated Cleanly!';
+            } else if (accuracy >= 80) {
+                rank = 'Head Baker';
+                emoji = '🧁';
+                heading = 'Super Clean Sentences!';
+            } else if (accuracy >= 60) {
+                rank = 'Pastry Chef';
+                emoji = '🥐';
+                heading = 'Getting Sharper!';
+            }
+
+            document.getElementById('final-emoji').textContent = emoji;
+            document.getElementById('final-heading').textContent = heading;
+            document.getElementById('final-rank').textContent = rank;
+
+            const reviewSection = document.getElementById('review-section');
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            if (missedTrays.length > 0) {
+                reviewSection.classList.remove('hidden');
+                missedTrays.forEach((item) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-stone-50 border border-stone-200 rounded-xl p-4 text-sm';
+                    const fixedHtml = item.sentences.map((s) => `<div class="text-emerald-800 font-semibold">✓ ${s}</div>`).join('');
+                    card.innerHTML = `
+                        <div class="text-xs font-mono-badge text-rose-700 font-bold mb-1">Run-On (RO): "${item.original}"</div>
+                        <div class="space-y-0.5 mb-1.5">${fixedHtml}</div>
+                        <div class="text-xs text-stone-600">${item.explanation}</div>
+                    `;
+                    reviewList.appendChild(card);
+                });
+            } else {
+                reviewSection.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Keyboard shortcuts: 1 (.), 2 (?), 3 (!) to select marks; Enter to Check / Next Tray
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('practice-screen').classList.contains('hidden')) return;
+
+            if (!isChecked) {
+                if (e.key === '1' || e.key === '.') selectMark('.');
+                if (e.key === '2' || e.key === '?') selectMark('?');
+                if (e.key === '3' || e.key === '!') selectMark('!');
+            }
+
+            if (e.key === 'Enter') {
+                if (!isChecked && Object.keys(userMarks).length > 0) {
+                    e.preventDefault();
+                    checkMarks();
+                } else if (isChecked) {
+                    e.preventDefault();
+                    nextTray();
+                }
+            }
+        });
+
+        // Launch immediately on load
+        restartPractice();
+    </script>
+</body>
+</html>
