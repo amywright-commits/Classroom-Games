@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bakery Disaster</title>
+  <style>
+    /* ==========================================================================
+       Bakery Disaster Design System (Self-Contained, No External Assets)
+       ========================================================================== */
+    :root {
+      --bg-top: #fffbeb;
+      --bg-mid: #fef3c7;
+      --bg-bottom: #fff7ed;
+      --surface: #ffffff;
+      --surface-soft: #fffbeb;
+      --border: #e7e5e4;
+      --text-main: #1c1917;
+      --text-muted: #57534e;
+
+      --party-purple: #b45309;
+      --party-purple-dark: #92400e;
+      --party-purple-soft: #fef3c7;
+      --party-pink: #c2410c;
+      --party-gold: #d97706;
+      --party-gold-bg: #fef3c7;
+      --party-gold-border: #f59e0b;
+
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+
+      --info: #0284c7;
+      --info-bg: #f0f9ff;
+      --info-border: #7dd3fc;
+
+      --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.06);
+      --shadow-md: 0 12px 28px rgba(146, 64, 14, 0.11);
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --radius-sm: 11px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(245, 158, 11, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(234, 88, 12, 0.13), transparent 40%),
+        linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 16px 44px;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 860px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       Header & Top Controls
+       ========================================================================== */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #d97706, #ea580c);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      font-weight: 900;
+      box-shadow: 0 7px 16px rgba(180, 83, 9, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 3.2vw, 1.68rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .score-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sound-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .sound-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text-main);
+    }
+
+    .sound-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       Bakery Disaster Scene Strip & Chart Reference Guide
+       ========================================================================== */
+    .party-banner {
+      display: grid;
+      grid-template-columns: 118px 1fr 126px;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1.5px solid #fde68a;
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .bouncer-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+      border-radius: var(--radius-md);
+      padding: 6px;
+    }
+
+    .bouncer-caption {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--party-purple);
+      text-align: center;
+    }
+
+    .party-status-center {
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    .party-title-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--party-pink);
+      background: #ffedd5;
+      border: 1px solid #fdba74;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .party-status-line {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .party-room-art {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    @keyframes discoSpin {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    .disco-group {
+      transform-origin: 63px 2px;
+      animation: discoSpin 3.6s ease-in-out infinite;
+    }
+
+    .chart-guide-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-guide-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 2px 0;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--party-purple-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .chart-guide-panel {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #e7e5e4;
+    }
+
+    .chart-guide-panel.open {
+      display: block;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .chart-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.85rem;
+    }
+
+    .chart-card-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .chart-card-def {
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .chart-card-ex {
+      font-style: italic;
+      color: var(--party-purple-dark);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 640px) {
+      .party-banner {
+        grid-template-columns: 96px 1fr;
+      }
+      .party-room-art {
+        display: none;
+      }
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       Progress Bar & Tier Badge
+       ========================================================================== */
+    .progress-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tier-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--party-purple-soft);
+      color: var(--party-purple);
+      border: 1px solid #fcd34d;
+    }
+
+    .tier-badge.tier-levelup {
+      background: #ffedd5;
+      color: #c2410c;
+      border-color: #fdba74;
+    }
+
+    .tier-badge.tier-challenge {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: #e7e5e4;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 4%;
+      background: linear-gradient(90deg, #d97706, #ea580c);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       Main Workspace Card
+       ========================================================================== */
+    .workspace-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 4vw, 34px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--party-purple-soft);
+      color: var(--party-purple-dark);
+      border: 1px solid #fcd34d;
+      margin-bottom: 12px;
+    }
+
+    .phase-pill.fix-phase {
+      background: #ffedd5;
+      color: var(--party-pink);
+      border-color: #fdba74;
+    }
+
+    .instruction-tip {
+      margin: 0 0 18px;
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+    }
+
+    .sentence-card {
+      background: #fffdf7;
+      border: 2px solid #e7e5e4;
+      border-radius: var(--radius-md);
+      padding: clamp(22px, 4vw, 34px) clamp(18px, 3vw, 28px);
+      font-size: clamp(1.22rem, 2.7vw, 1.62rem);
+      line-height: 1.88;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-bottom: 22px;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .sentence-card.solved {
+      border-color: var(--success-border);
+      background: #f6fef9;
+    }
+
+    /* Interactive Comma & Run-On Split Drop Zones */
+    .drop-zone {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      height: 44px;
+      padding: 0 10px;
+      margin: 0 3px;
+      position: relative;
+      top: -2px;
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #b45309;
+      background: var(--party-gold-bg);
+      border: 2.5px dashed var(--party-gold-border);
+      border-radius: 10px;
+      cursor: pointer;
+      vertical-align: baseline;
+      transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .drop-zone.split-zone {
+      background: #ffedd5;
+      border-color: #ea580c;
+      color: #c2410c;
+      font-size: 1.05rem;
+      padding: 0 9px;
+    }
+
+    .drop-zone.locked-preview {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .drop-zone:not(:disabled):hover,
+    .drop-zone.ready-target {
+      background: #fde68a;
+      border-color: #d97706;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.24);
+    }
+
+    .drop-zone.drag-over {
+      background: #ffedd5;
+      border-color: #ea580c;
+      border-style: solid;
+      color: #c2410c;
+      transform: scale(1.12);
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.2);
+    }
+
+    .drop-zone.solved-slot {
+      background: var(--success);
+      border: 2px solid var(--success);
+      color: #ffffff;
+      font-size: 1.35rem;
+      cursor: default;
+      transform: none;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+      animation: popIn 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .drop-zone.solved-slot:hover {
+      transform: none;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+    }
+
+    .drop-zone.kept-comma {
+      min-width: auto;
+      height: auto;
+      padding: 0;
+      margin: 0;
+      top: 0;
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+      opacity: 1;
+    }
+
+    .drop-zone.kept-comma:hover {
+      background: transparent;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .drop-zone.shake {
+      animation: shakeX 0.42s ease;
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #b91c1c;
+    }
+
+    /* Newly Capitalized Letter Highlight */
+    .cap-letter {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 0 1px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .cap-letter.capitalized-pop {
+      background: #d1fae5;
+      color: #065f46;
+      font-weight: 800;
+      padding: 0 4px;
+      box-shadow: 0 0 0 2px #6ee7b7;
+      animation: capPulse 0.65s ease;
+    }
+
+    /* ==========================================================================
+       Pure Sentence Work Identification (F • RO • Splice • CS)
+       ========================================================================== */
+    .party-check-section {
+      margin-bottom: 20px;
+    }
+
+    .party-check-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .party-check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .party-choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      text-align: left;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 2px solid #d6d3d1;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 0 #d6d3d1;
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .party-choice-btn:hover:not(:disabled) {
+      border-color: var(--party-gold);
+      background: var(--party-purple-soft);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #fcd34d;
+    }
+
+    .party-choice-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 #fcd34d;
+    }
+
+    .party-choice-btn.correct-choice {
+      border-color: var(--success);
+      background: var(--success-bg);
+      box-shadow: 0 4px 0 var(--success-border);
+    }
+
+    .party-choice-btn.wrong-choice {
+      border-color: #ef4444;
+      background: #fef2f2;
+      animation: shakeX 0.4s ease;
+    }
+
+    .party-choice-btn:disabled:not(.correct-choice) {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .choice-heading {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .choice-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    .party-check-section.hidden {
+      display: none;
+    }
+
+    /* ==========================================================================
+       Feedback Box & Action Bar
+       ========================================================================== */
+    .feedback-box {
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid transparent;
+      margin-bottom: 18px;
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .feedback-box.visible {
+      display: flex;
+    }
+
+    .feedback-box.success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #065f46;
+    }
+
+    .feedback-box.hint {
+      background: var(--party-gold-bg);
+      border-color: var(--party-gold-border);
+      color: #92400e;
+    }
+
+    .feedback-box.info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: #075985;
+    }
+
+    .feedback-icon {
+      font-size: 1.4rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .feedback-content strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 2px;
+    }
+
+    .feedback-content p {
+      margin: 0;
+      font-size: 0.94rem;
+    }
+
+    .cap-rule-note {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: #065f46;
+      border: 1px solid var(--success-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .cap-rule-note.hidden {
+      display: none;
+    }
+
+    .action-bar {
+      display: flex;
+      justify-content: flex-end;
+      min-height: 48px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--party-purple);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(180, 83, 9, 0.28);
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--party-purple-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary.hidden {
+      display: none;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text-main);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+      border-color: #d6d3d1;
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       Celebration Summary Screen
+       ========================================================================== */
+    .summary-screen {
+      display: none;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(28px, 5vw, 46px) clamp(20px, 4vw, 36px);
+      box-shadow: var(--shadow-md);
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .summary-screen.active {
+      display: block;
+    }
+
+    .trophy-badge {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 16px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 2px solid #f59e0b;
+      display: grid;
+      place-items: center;
+      font-size: 2.6rem;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.25);
+    }
+
+    .summary-screen h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .summary-score {
+      display: inline-block;
+      margin: 12px 0 14px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: var(--party-purple-soft);
+      border: 1.5px solid #fcd34d;
+      color: var(--party-purple-dark);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .summary-message {
+      max-width: 560px;
+      margin: 0 auto 26px;
+      font-size: 1.02rem;
+      color: var(--text-muted);
+    }
+
+    .summary-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Confetti Layer */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      opacity: 0.9;
+      animation: confettiFall linear forwards;
+    }
+
+    /* ==========================================================================
+       Animations & Responsive Adjustments
+       ========================================================================== */
+    @keyframes popIn {
+      0% { transform: scale(0.75); }
+      70% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes capPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(540deg);
+        opacity: 0.15;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .party-check-grid {
+        grid-template-columns: 1fr;
+      }
+      .tiles-row {
+        gap: 10px;
+      }
+      .tile {
+        padding: 14px 8px;
+      }
+      .tile-symbol {
+        font-size: 1.9rem;
+      }
+      .tile-hint {
+        display: none;
+      }
+      .action-bar {
+        justify-content: stretch;
+      }
+      .btn-primary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🧁</div>
+        <div class="brand-text">
+          <h1>Bakery Disaster</h1>
+          <p>Spot Fragments (F), Run-Ons (RO), Comma Splices (Splice), and Complete Sentences (CS)!</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div id="score-display" class="score-pill" aria-live="polite">Score: 0 / 28</div>
+        <button id="sound-toggle" class="sound-btn" type="button" aria-pressed="true">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+          <span id="sound-label">Sound On</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bakery Scene Strip -->
+    <section class="party-banner" aria-label="Bakery kitchen scene">
+      <div class="bouncer-stage">
+        <svg id="bouncer-svg" width="78" height="58" viewBox="0 0 92 70" role="img" aria-label="Bakery inspection mascot">
+          <g transform="translate(8, 6)">
+            <path d="M16 10 C8 10 4 16 4 23 C4 29 9 33 15 33 C17 33 19 32 20 31 C20 39 15 46 7 50 L11 55 C22 49 27 38 27 23 C27 15 22 10 16 10 Z" fill="#1c1917"/>
+            <circle cx="12" cy="20" r="2.3" fill="#ffffff"/>
+            <circle cx="20" cy="20" r="2.3" fill="#ffffff"/>
+            <path id="comma-mouth" d="M12 27 Q16 24 20 27" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+          <path d="M46 22 C42 22 40 18 42 15 C44 12 48 13 49 11 C51 8 56 8 58 11 C59 13 63 12 65 15 C67 18 65 22 61 22 Z" fill="#ffffff" stroke="#a8a29e" stroke-width="1.8"/>
+          <rect x="47" y="22" width="13" height="7" rx="2" fill="#ffffff" stroke="#a8a29e" stroke-width="1.6"/>
+          <path d="M43 32 L64 32 L67 60 L40 60 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.8"/>
+        </svg>
+        <span id="bouncer-caption" class="bouncer-caption">Kitchen Check</span>
+      </div>
+
+      <div id="party-status-center" class="party-status-center">
+        <span class="party-title-tag">Bakery Disaster</span>
+        <p id="party-status-line" class="party-status-line">
+          Inspect each bakery line and identify whether it is a Fragment (F), Run-On (RO), Comma Splice (Splice), or Complete Sentence (CS).
+        </p>
+      </div>
+
+      <div class="party-room-art" aria-hidden="true">
+        <svg width="112" height="62" viewBox="0 0 130 72">
+          <g class="disco-group">
+            <line x1="63" y1="0" x2="63" y2="11" stroke="#78716c" stroke-width="2"/>
+            <circle cx="63" cy="21" r="11" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+            <line x1="52" y1="21" x2="74" y2="21" stroke="#d97706" stroke-width="1"/>
+            <line x1="63" y1="10" x2="63" y2="32" stroke="#d97706" stroke-width="1"/>
+          </g>
+          <path d="M36 46 L94 46 L88 64 L42 64 Z" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+          <circle cx="52" cy="40" r="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+          <circle cx="65" cy="39" r="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+          <circle cx="78" cy="40" r="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Collapsible Sentence Work Reference Guide -->
+    <section class="chart-guide-box" aria-label="Sentence work reference guide">
+      <button type="button" id="chart-guide-toggle" class="chart-guide-toggle" aria-expanded="false" aria-controls="chart-guide-panel">
+        <span>📋 Sentence Work Guide: Fragment (F) • Run-On (RO) • Comma Splice (Splice) • Complete Sentence (CS)</span>
+        <span id="chart-guide-chevron" aria-hidden="true">▼</span>
+      </button>
+      <div id="chart-guide-panel" class="chart-guide-panel">
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-card-head">🧱 Fragment (F)</div>
+            <div class="chart-card-def">An incomplete thought (missing a complete subject + predicate/thought).</div>
+            <div class="chart-card-ex">Example: Frosted with chocolate glaze.</div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-head">🧁 Run-On (RO)</div>
+            <div class="chart-card-def">Two or more complete thoughts joined together incorrectly (including comma splices).</div>
+            <div class="chart-card-ex">Example: The oven beeped loudly the croissants burned.</div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-head">🚨 Comma Splice (Splice)</div>
+            <div class="chart-card-def">A type of RO: two complete thoughts joined incorrectly <strong>with a comma</strong>.</div>
+            <div class="chart-card-ex">Example: The batter spilled, nobody panicked.</div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-head">✅ Complete Sentence (CS)</div>
+            <div class="chart-card-def">A complete thought with a subject and verb (predicate).</div>
+            <div class="chart-card-ex">Example: The baker whisked the eggs smoothly.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progress Bar -->
+    <section id="progress-container" class="progress-section" aria-label="Activity progress">
+      <div class="progress-meta">
+        <div class="progress-left">
+          <span id="progress-label">Order 1 of 28</span>
+          <span id="tier-badge" class="tier-badge">Warm-Up</span>
+        </div>
+        <span id="progress-percent">4%</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4" id="progress-bar-role">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Workspace -->
+    <section id="workspace" class="workspace-card" aria-label="Sentence practice">
+      <div id="phase-pill" class="phase-pill">Sentence Identification</div>
+
+      <p id="instruction-tip" class="instruction-tip">
+        Is this a <strong>Fragment (F)</strong>, a <strong>Run-On (RO)</strong>, a <strong>Comma Splice (Splice)</strong>, or a <strong>Complete Sentence (CS)</strong>?
+      </p>
+
+      <div id="sentence-card" class="sentence-card" aria-live="polite"></div>
+
+      <!-- Feedback Banner -->
+      <div id="feedback-box" class="feedback-box" role="status" aria-live="polite">
+        <div id="feedback-icon" class="feedback-icon" aria-hidden="true"></div>
+        <div class="feedback-content">
+          <strong id="feedback-title"></strong>
+          <p id="feedback-text"></p>
+        </div>
+      </div>
+
+      <!-- Four Sentence Work Choices (F, RO, Splice, CS) -->
+      <div id="party-check-section" class="party-check-section">
+        <div class="party-check-label">Choose the Sentence Work Label</div>
+        <div class="party-check-grid">
+          <button type="button" class="party-choice-btn" id="btn-cs" data-choice="CS">
+            <span class="choice-heading">✅ Complete Sentence (CS)</span>
+            <span class="choice-desc">One complete thought with subject &amp; verb; any commas are used properly.</span>
+          </button>
+          <button type="button" class="party-choice-btn" id="btn-splice" data-choice="SPLICE">
+            <span class="choice-heading">🚨 Comma Splice (Splice)</span>
+            <span class="choice-desc">Two complete thoughts joined incorrectly with a comma.</span>
+          </button>
+          <button type="button" class="party-choice-btn" id="btn-ro" data-choice="RO">
+            <span class="choice-heading">🧁 Run-On (RO)</span>
+            <span class="choice-desc">Two or more complete thoughts fused together with no comma or joiner.</span>
+          </button>
+          <button type="button" class="party-choice-btn" id="btn-f" data-choice="F">
+            <span class="choice-heading">🧱 Fragment (F)</span>
+            <span class="choice-desc">An incomplete thought—missing a full subject, verb, or complete idea.</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Next Button -->
+      <div class="action-bar">
+        <button id="next-btn" type="button" class="btn-primary hidden">
+          <span id="next-btn-text">Next Order</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Final Celebration Screen -->
+    <section id="summary-screen" class="summary-screen" aria-label="Bakery disaster complete">
+      <div class="trophy-badge" aria-hidden="true">🧁</div>
+      <h2>Bakery Disaster Resolved!</h2>
+      <div id="summary-score" class="summary-score">First-Try Score: 28 / 28</div>
+      <p id="summary-message" class="summary-message"></p>
+      <div class="summary-actions">
+        <button id="play-again-btn" type="button" class="btn-primary">Play Again</button>
+        <button id="play-shuffled-btn" type="button" class="btn-secondary">Shuffle &amp; Play Again</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       28 Bakery Disaster Sentences: Fragment (F), Run-On (RO),
+       Comma Splice (Splice), and Complete Sentence (CS)
+       Includes introductory phrases, lists, direct address, and appositives
+       ========================================================================== */
+    const SENTENCE_BANK = [
+      // --- WARM-UP ---
+      {
+        tier: "Warm-Up",
+        tierClass: "",
+        type: "SPLICE",
+        segments: [
+          "The timer on the deck oven chimed",
+          "fresh sourdough loaves were golden brown."
+        ],
+        commas: [{ isSplice: true }],
+        answer: ".",
+        wrongChoiceHint: "Two complete sentences ('The timer on the deck oven chimed' and 'fresh sourdough loaves were golden brown') are joined with a comma—that's a Comma Splice (Splice)!",
+        successMsg: "Splice fixed! A period separates the two complete thoughts and capitalizes the next sentence.",
+        hints: {
+          "!": "The first part is a straightforward statement—try a period (.).",
+          "?": "Does 'The timer on the deck oven chimed' ask a question? Try a period (.)."
+        }
+      },
+      {
+        tier: "Warm-Up",
+        tierClass: "",
+        type: "CS",
+        segments: [
+          "Toby",
+          "the cinnamon rolls cooled on the wire rack."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma sets off 'Toby' in direct address inside one complete sentence—it belongs right there!"
+          }
+        ],
+        wrongChoiceHint: "This has a subject and verb forming one complete thought, and the comma after 'Toby' is direct address—Complete Sentence (CS)!",
+        successMsg: "All clear! That's a Complete Sentence (CS) with a direct-address comma."
+      },
+      {
+        tier: "Warm-Up",
+        tierClass: "",
+        type: "F",
+        segments: [
+          "Swirling vanilla buttercream onto warm cupcakes, before the rush."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma sets off a phrase, but the whole line still lacks a complete subject + main verb thought."
+          }
+        ],
+        wrongChoiceHint: "Who is swirling the frosting? 'Swirling vanilla buttercream onto warm cupcakes, before the rush' is an incomplete thought—a Fragment (F)!",
+        successMsg: "Spot on! That's a Fragment (F)—an incomplete thought."
+      },
+      {
+        tier: "Warm-Up",
+        tierClass: "",
+        type: "RO",
+        segments: [
+          "The stand mixer splattered flour everywhere ",
+          "nobody had put on the splash guard."
+        ],
+        commas: [{ isSplice: false, isSplit: true }],
+        answer: ".",
+        wrongChoiceHint: "Two complete thoughts are fused together with no comma or connecting word—that's a Run-On (RO)!",
+        successMsg: "Run-On repaired! You placed a period at the break and capitalized the next sentence."
+      },
+      {
+        tier: "Warm-Up",
+        tierClass: "",
+        type: "CS",
+        segments: [
+          "Flaky croissants",
+          "blueberry muffins",
+          "and lemon tarts filled the pastry case."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma separates items in a list ('Flaky croissants, blueberry muffins, and lemon tarts') inside one complete sentence."
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma finishes the list in one complete sentence—keep it!"
+          }
+        ],
+        wrongChoiceHint: "This is one complete sentence with list commas separating pastries—Complete Sentence (CS)!",
+        successMsg: "Nice work! That's a Complete Sentence (CS) with valid list commas."
+      },
+      {
+        tier: "Warm-Up",
+        tierClass: "",
+        type: "SPLICE",
+        segments: [
+          "Did you pack the boxes of macarons",
+          "the delivery driver is waiting at the counter."
+        ],
+        commas: [{ isSplice: true }],
+        answer: "?",
+        wrongChoiceHint: "A full question and a full statement are joined by a comma—that's a Comma Splice (Splice)!",
+        successMsg: "Great catch! The first complete thought is a question, so a question mark (?) fixes the splice."
+      },
+
+      // --- LEVEL UP ---
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "CS",
+        segments: [
+          "After pulling the tray from the oven",
+          "the baker brushed melted butter on top."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'After pulling the tray from the oven' is an introductory phrase—that comma is completely correct!"
+          }
+        ],
+        wrongChoiceHint: "'After pulling the tray from the oven' is an introductory phrase followed by one complete sentence—Complete Sentence (CS)!",
+        successMsg: "All commas are correct! That's a Complete Sentence (CS) with an introductory phrase comma."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "F",
+        segments: [
+          "Beneath the sagging shelves of powdered sugar, bags."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma splits a phrase, but there is no complete subject + verb statement here."
+          }
+        ],
+        wrongChoiceHint: "What happened beneath the shelves? Without a complete thought, this is a Fragment (F)!",
+        successMsg: "Well spotted! That's a Fragment (F)—an incomplete thought."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "CS",
+        segments: [
+          "Priya",
+          "our pastry chef",
+          "piped delicate rosettes onto the cake."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma opens the appositive ('our pastry chef') renaming Priya—it is completely correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma closes the appositive ('our pastry chef') inside one complete sentence—keep it!"
+          }
+        ],
+        wrongChoiceHint: "The commas around 'our pastry chef' set off an appositive inside one complete sentence—Complete Sentence (CS)!",
+        successMsg: "Nice catch! Both appositive commas are correct in that Complete Sentence (CS)."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "SPLICE",
+        segments: [
+          "When the yeast finally rose",
+          "the dough doubled in the bowl",
+          "everyone cheered in relief."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'When the yeast finally rose' is an introductory clause—that comma is correct! Check the second comma."
+          },
+          { isSplice: true }
+        ],
+        answer: ".",
+        wrongChoiceHint: "After the opening clause, two complete sentences are joined with a comma—that's a Comma Splice (Splice)!",
+        successMsg: "Sharp eye! You kept the introductory comma and swapped the sneaky splice comma for a period."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "RO",
+        segments: [
+          "The sugar glaze dripped down the cooling rack ",
+          "it pooled all over the counter"
+        ],
+        commas: [{ isSplice: false, isSplit: true }],
+        answer: ".",
+        wrongChoiceHint: "Two complete thoughts are run together with no punctuation between them—that's a Run-On (RO)!",
+        successMsg: "Run-On fixed! A period splits the two complete thoughts cleanly."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "CS",
+        segments: [
+          "Nora",
+          "did you label the gluten-free brownies?"
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma sets off 'Nora' in direct address—it is completely correct!"
+          }
+        ],
+        wrongChoiceHint: "That's one complete question using a direct-address comma after 'Nora'—Complete Sentence (CS)!",
+        successMsg: "All commas are correct! That's a Complete Sentence (CS) with direct address."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "SPLICE",
+        segments: [
+          "Before the bakery opens",
+          "did you wipe down the espresso machine",
+          "customers line up early for coffee."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'Before the bakery opens' is an introductory clause—that comma is correct!"
+          },
+          { isSplice: true }
+        ],
+        answer: "?",
+        wrongChoiceHint: "Past the opening clause, a question and a statement are joined by a comma—a Comma Splice (Splice)!",
+        successMsg: "Awesome! You kept the introductory comma and fixed the splice with a question mark (?)."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "F",
+        segments: [
+          "Because the chocolate melted too fast, in the pan."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "Even with a comma, 'Because...' leaves us waiting to hear what happened next!"
+          }
+        ],
+        wrongChoiceHint: "Because the chocolate melted too fast... what happened? That's an incomplete thought—a Fragment (F)!",
+        successMsg: "Great catch! That's a Fragment (F)—an incomplete thought."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "CS",
+        segments: [
+          "We stocked cinnamon",
+          "nutmeg",
+          "and cardamom on the spice rack."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma separates 'cinnamon' and 'nutmeg' in a list—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma finishes the spice list ('cinnamon, nutmeg, and cardamom')—keep it!"
+          }
+        ],
+        wrongChoiceHint: "Those commas separate items in a list inside one complete sentence—Complete Sentence (CS)!",
+        successMsg: "Spot on! Both list commas belong in that Complete Sentence (CS)."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "SPLICE",
+        segments: [
+          "Right after opening the oven door",
+          "watch out for that hot blast of steam",
+          "it can sting your hands."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'Right after opening the oven door' is an introductory phrase—keep that comma!"
+          },
+          { isSplice: true }
+        ],
+        answer: "!",
+        wrongChoiceHint: "After the opening phrase, two complete thoughts are joined with a comma—a Comma Splice (Splice)!",
+        successMsg: "Nice save! The opening comma stayed, and an exclamation point (!) fixed the splice."
+      },
+
+      // --- CHALLENGE ---
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "Owen kneaded the dough",
+          "shaped the rolls",
+          "and dusted them with flour",
+          "he slid the sheet pan onto the top rack."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma separates verbs in a list and is correct! Look further down."
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma is part of the action list ('kneaded, shaped, and dusted') and is correct."
+          },
+          { isSplice: true }
+        ],
+        answer: ".",
+        wrongChoiceHint: "The first two commas separate a list properly, but the third comma joins two complete sentences—Comma Splice (Splice)!",
+        successMsg: "Great detective work! You kept the list commas and fixed the splice with a period."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "CS",
+        segments: [
+          "Our manager",
+          "Elena",
+          "greeted every customer at the pastry counter."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma opens the appositive ('Elena') renaming 'Our manager'—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma closes the appositive ('Elena') inside one complete sentence—keep it!"
+          }
+        ],
+        wrongChoiceHint: "The two commas around 'Elena' set off an appositive inside one complete sentence—Complete Sentence (CS)!",
+        successMsg: "Sharp eye! Both appositive commas are correct in that Complete Sentence (CS)."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "RO",
+        segments: [
+          "The icing bag slipped out of Leo's hand ",
+          "sprinkles bounced across the floor ",
+          "the whole crew started laughing"
+        ],
+        commas: [
+          { isSplice: false, isSplit: true },
+          { isSplice: false, isSplit: false }
+        ],
+        answer: ".",
+        wrongChoiceHint: "Multiple complete thoughts are fused together with no commas or joiners—that's a Run-On (RO)!",
+        successMsg: "Run-On tamed! A period fixes the first break and capitalizes the next complete thought."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "Our manager",
+          "Elena",
+          "unlocked the display case",
+          "customers crowded around the donuts."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma opens the appositive ('Elena') and is correct. Keep it!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma closes the appositive ('Elena') and is correct. Look after 'display case'!"
+          },
+          { isSplice: true }
+        ],
+        answer: ".",
+        wrongChoiceHint: "Two commas set off 'Elena' correctly, and a third comma joins two complete sentences—Comma Splice (Splice)!",
+        successMsg: "Nicely done! Both appositive commas stayed, and the splice comma got replaced with a period."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "F",
+        segments: [
+          "A tray of burnt blueberry muffins, sitting on the stove."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma separates a descriptive phrase, but there is still no verb showing what the muffins did."
+          }
+        ],
+        wrongChoiceHint: "What happened to the tray of burnt blueberry muffins? Without a predicate/complete thought, it's a Fragment (F)!",
+        successMsg: "Good catch! That's a Fragment (F)—an incomplete thought."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "Sam",
+          "grab the extra cake boxes from the back",
+          "a huge wedding order just arrived."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That first comma is direct address ('Sam, grab...') and is correct! Check the second comma."
+          },
+          { isSplice: true }
+        ],
+        answer: "!",
+        wrongChoiceHint: "The first comma sets off 'Sam' in direct address, while the second comma joins two complete sentences—Comma Splice (Splice)!",
+        successMsg: "Great catch! You kept the direct-address comma and fixed the splice with an exclamation point (!)."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "CS",
+        segments: [
+          "On the top shelf",
+          "we stacked chocolate",
+          "strawberry",
+          "and pistachio macarons."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'On the top shelf' is an introductory phrase—that comma is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma separates 'chocolate' and 'strawberry' in the flavor list—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma is part of the flavor list ('chocolate, strawberry, and pistachio')—it is correct!"
+          }
+        ],
+        wrongChoiceHint: "Opening phrase comma plus list commas inside one complete sentence—Complete Sentence (CS)!",
+        successMsg: "All three commas are correct! That's a Complete Sentence (CS)."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "The bakery phone rang nonstop",
+          "baristas steamed milk",
+          "frosted",
+          "and boxed pastries."
+        ],
+        commas: [
+          { isSplice: true },
+          {
+            isSplice: false,
+            distractorHint: "That comma separates verbs in a list ('steamed, frosted, and boxed') and is correct. Look earlier!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma is part of the action list at the end and is correct. Check the first comma!"
+          }
+        ],
+        answer: ".",
+        wrongChoiceHint: "The first comma joins two complete sentences, while the later commas separate a list correctly—Comma Splice (Splice)!",
+        successMsg: "Tricky splice caught! It snuck in early, while the list commas later in the sentence stayed."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "CS",
+        segments: [
+          "After measuring flour",
+          "sugar",
+          "and cocoa",
+          "Devon",
+          "sifted the dry ingredients."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma separates 'flour' and 'sugar' in the ingredient list—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma is part of the ingredient list ('flour, sugar, and cocoa')—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma finishes the introductory phrase—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma sets off 'Devon' in direct address—it is correct!"
+          }
+        ],
+        wrongChoiceHint: "List commas, introductory phrase comma, and direct-address comma all inside one complete sentence—Complete Sentence (CS)!",
+        successMsg: "Impressive! All four commas belong in that Complete Sentence (CS)."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "When the bell rings",
+          "can you bring out the warm pretzels",
+          "the morning crowd is hungry",
+          "Tessa."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'When the bell rings' is an introductory clause—that comma is correct!"
+          },
+          { isSplice: true },
+          {
+            isSplice: false,
+            distractorHint: "That comma sets off 'Tessa' in direct address at the end and is correct. Check the middle comma!"
+          }
+        ],
+        answer: "?",
+        wrongChoiceHint: "One comma introduces the clause, one sets off 'Tessa' in direct address, and the middle comma joins two complete thoughts—Comma Splice (Splice)!",
+        successMsg: "Bakery pro! You kept the introductory and direct-address commas and fixed the splice with a question mark (?)."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "CS",
+        segments: [
+          "Chloe",
+          "our head decorator",
+          "mixed icing",
+          "sprinkles",
+          "and edible gold dust for the display."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma opens the appositive ('our head decorator') renaming Chloe—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma closes the appositive ('our head decorator')—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That list comma separates 'icing' and 'sprinkles'—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That list comma finishes 'icing, sprinkles, and edible gold dust'—it is correct!"
+          }
+        ],
+        wrongChoiceHint: "Two commas set off 'our head decorator' as an appositive, and two commas separate the list in one complete sentence—Complete Sentence (CS)!",
+        successMsg: "Nailed it! All four commas are correct in that Complete Sentence (CS)."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "Nadia",
+          "our delivery lead",
+          "packed tarts",
+          "cookies",
+          "and bagels",
+          "we will load the van in five minutes."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma opens the appositive ('our delivery lead') renaming Nadia—keep it!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma closes the appositive ('our delivery lead')—keep it!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That list comma separates 'tarts' and 'cookies'—keep it!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That list comma finishes 'tarts, cookies, and bagels'—keep it!"
+          },
+          { isSplice: true }
+        ],
+        answer: ".",
+        wrongChoiceHint: "The appositive and list commas are all right, while the last comma joins two complete sentences—Comma Splice (Splice)!",
+        successMsg: "Super sharp! You kept the appositive and list commas and replaced the splice comma with a period."
+      }
+    ];
+
+    /* ==========================================================================
+       Application State & DOM References
+       ========================================================================== */
+    let activeSentences = [];
+    let currentIndex = 0;
+    let firstTryScore = 0;
+    let hadMistakeOnCurrent = false;
+    let isSolved = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    const scoreDisplay = document.getElementById("score-display");
+    const soundToggle = document.getElementById("sound-toggle");
+    const soundIcon = document.getElementById("sound-icon");
+    const soundLabel = document.getElementById("sound-label");
+
+    const chartGuideToggle = document.getElementById("chart-guide-toggle");
+    const chartGuidePanel = document.getElementById("chart-guide-panel");
+    const chartGuideChevron = document.getElementById("chart-guide-chevron");
+
+    const partyStatusLine = document.getElementById("party-status-line");
+    const bouncerCaption = document.getElementById("bouncer-caption");
+    const commaMouth = document.getElementById("comma-mouth");
+
+    const progressContainer = document.getElementById("progress-container");
+    const progressLabel = document.getElementById("progress-label");
+    const tierBadge = document.getElementById("tier-badge");
+    const progressPercent = document.getElementById("progress-percent");
+    const progressFill = document.getElementById("progress-fill");
+    const progressBarRole = document.getElementById("progress-bar-role");
+
+    const workspace = document.getElementById("workspace");
+    const phasePill = document.getElementById("phase-pill");
+    const instructionTip = document.getElementById("instruction-tip");
+    const sentenceCard = document.getElementById("sentence-card");
+
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackIcon = document.getElementById("feedback-icon");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackText = document.getElementById("feedback-text");
+    const capRuleNote = document.getElementById("cap-rule-note");
+
+    const partyCheckSection = document.getElementById("party-check-section");
+    const btnCs = document.getElementById("btn-cs");
+    const btnSplice = document.getElementById("btn-splice");
+    const btnRo = document.getElementById("btn-ro");
+    const btnF = document.getElementById("btn-f");
+    const choiceButtons = [btnCs, btnSplice, btnRo, btnF];
+
+    const nextBtn = document.getElementById("next-btn");
+    const nextBtnText = document.getElementById("next-btn-text");
+
+    const summaryScreen = document.getElementById("summary-screen");
+    const summaryScore = document.getElementById("summary-score");
+    const summaryMessage = document.getElementById("summary-message");
+    const playAgainBtn = document.getElementById("play-again-btn");
+    const playShuffledBtn = document.getElementById("play-shuffled-btn");
+    const confettiLayer = document.getElementById("confetti-layer");
+
+    /* ==========================================================================
+       Gentle Web Audio Feedback (Zero External Audio Files)
+       ========================================================================== */
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+
+        if (type === "success") {
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.001, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.11, now + i * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.24);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.25);
+          });
+        } else if (type === "hint") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } else if (type === "celebrate") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+            gain.gain.setValueAtTime(0.001, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.1 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.36);
+          });
+        }
+      } catch (err) {
+        // Ignore audio errors when restricted by browser settings
+      }
+    }
+
+    /* ==========================================================================
+       Utility & UI State Helpers
+       ========================================================================== */
+    function shuffleArray(list) {
+      const arr = list.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+      }
+      return arr;
+    }
+
+    function setBouncerMood(mood) {
+      if (mood === "happy") {
+        bouncerCaption.textContent = "Order Saved!";
+        commaMouth.setAttribute("d", "M12 26 Q16 31 20 26");
+      } else if (mood === "alert") {
+        bouncerCaption.textContent = "Disaster Alert!";
+        commaMouth.setAttribute("d", "M12 28 Q16 24 20 28");
+      } else {
+        bouncerCaption.textContent = "Kitchen Check";
+        commaMouth.setAttribute("d", "M12 27 Q16 24 20 27");
+      }
+    }
+
+    function updateProgressUI() {
+      const total = activeSentences.length;
+      const num = currentIndex + 1;
+      const percent = Math.round((num / total) * 100);
+      const item = activeSentences[currentIndex];
+
+      progressLabel.textContent = `Order ${num} of ${total}`;
+      tierBadge.textContent = item.tier;
+      tierBadge.className = `tier-badge ${item.tierClass || ""}`.trim();
+      progressPercent.textContent = `${percent}%`;
+      progressFill.style.width = `${percent}%`;
+      progressBarRole.setAttribute("aria-valuenow", String(percent));
+      scoreDisplay.textContent = `Score: ${firstTryScore} / ${total}`;
+    }
+
+    function clearFeedback() {
+      feedbackBox.className = "feedback-box";
+      feedbackIcon.textContent = "";
+      feedbackTitle.textContent = "";
+      feedbackText.textContent = "";
+    }
+
+    function showFeedback(variant, icon, title, text) {
+      feedbackBox.className = `feedback-box visible ${variant}`;
+      feedbackIcon.textContent = icon;
+      feedbackTitle.textContent = title;
+      feedbackText.textContent = text;
+    }
+
+    function resetChoiceButtons() {
+      choiceButtons.forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove("correct-choice", "wrong-choice");
+      });
+    }
+
+    function setChoiceButtonsDisabled(disabled) {
+      choiceButtons.forEach((btn) => {
+        btn.disabled = disabled;
+      });
+    }
+
+    /* ==========================================================================
+       Sentence Rendering & Pure Identification Logic
+       ========================================================================== */
+    function renderCurrentSentence() {
+      const item = activeSentences[currentIndex];
+      hadMistakeOnCurrent = false;
+      isSolved = false;
+      clearFeedback();
+      resetChoiceButtons();
+      setBouncerMood("neutral");
+
+      partyCheckSection.classList.remove("hidden");
+      phasePill.textContent = "Sentence Identification";
+      phasePill.classList.remove("fix-phase");
+
+      partyStatusLine.textContent =
+        "Inspect the bakery line: is it a Fragment (F), Run-On (RO), Comma Splice (Splice), or Complete Sentence (CS)?";
+
+      instructionTip.innerHTML =
+        "Pick <strong>CS</strong> (complete thought), <strong>Splice</strong> (two complete thoughts joined by a comma), <strong>RO</strong> (fused complete thoughts), or <strong>F</strong> (incomplete thought).";
+
+      sentenceCard.classList.remove("solved");
+      sentenceCard.innerHTML = "";
+
+      if (item.commas && item.commas.length > 0) {
+        item.segments.forEach((segment, idx) => {
+          const segSpan = document.createElement("span");
+          segSpan.textContent = segment;
+          sentenceCard.appendChild(segSpan);
+
+          if (idx < item.commas.length) {
+            const cMeta = item.commas[idx];
+            if (cMeta.isSplit) {
+              const splitSpan = document.createElement("span");
+              splitSpan.className = "drop-zone split-zone locked-preview";
+              splitSpan.textContent = "⬓";
+              splitSpan.setAttribute("aria-label", `Split point ${idx + 1}`);
+              sentenceCard.appendChild(splitSpan);
+              sentenceCard.appendChild(document.createTextNode(" "));
+            } else {
+              const commaSpan = document.createElement("span");
+              commaSpan.textContent = ",";
+              sentenceCard.appendChild(commaSpan);
+              sentenceCard.appendChild(document.createTextNode(" "));
+            }
+          }
+        });
+      } else {
+        const plainSpan = document.createElement("span");
+        plainSpan.textContent = item.segments[0];
+        sentenceCard.appendChild(plainSpan);
+      }
+
+      nextBtn.classList.add("hidden");
+      nextBtnText.textContent =
+        currentIndex === activeSentences.length - 1 ? "See Bakery Report" : "Next Order";
+
+      updateProgressUI();
+    }
+
+    function handlePartyChoice(chosenType, clickedBtn) {
+      if (isSolved) return;
+      const item = activeSentences[currentIndex];
+
+      if (chosenType === item.type) {
+        clickedBtn.classList.add("correct-choice");
+        setChoiceButtonsDisabled(true);
+        isSolved = true;
+        setBouncerMood("happy");
+        if (!hadMistakeOnCurrent) {
+          firstTryScore += 1;
+        }
+        updateProgressUI();
+        sentenceCard.classList.add("solved");
+        playTone("success");
+
+        const statusByType = {
+          CS: "Complete Sentence (CS) confirmed! All commas are in place.",
+          SPLICE: "Comma Splice (Splice) identified! Two complete thoughts are joined with a comma.",
+          RO: "Run-On (RO) identified! Complete thoughts are fused together without proper punctuation.",
+          F: "Fragment (F) identified! This line is an incomplete thought."
+        };
+        const iconByType = {
+          CS: "✅",
+          SPLICE: "🚨",
+          RO: "🧁",
+          F: "🧱"
+        };
+        const labelByType = {
+          CS: "Complete Sentence (CS)!",
+          SPLICE: "Comma Splice (Splice)!",
+          RO: "Run-On (RO)!",
+          F: "Fragment (F)!"
+        };
+        const fallbackMsg = {
+          CS: "That's a Complete Sentence (CS) with a complete thought and proper commas.",
+          SPLICE: "That's a Comma Splice (Splice)—two complete thoughts joined with a comma.",
+          RO: "That's a Run-On (RO)—complete thoughts joined together incorrectly.",
+          F: "That's a Fragment (F)—an incomplete thought."
+        };
+
+        partyStatusLine.textContent = statusByType[item.type];
+        showFeedback(
+          "success",
+          iconByType[item.type],
+          labelByType[item.type],
+          item.successMsg || fallbackMsg[item.type]
+        );
+
+        nextBtn.classList.remove("hidden");
+        nextBtn.focus({ preventScroll: true });
+      } else {
+        hadMistakeOnCurrent = true;
+        clickedBtn.classList.add("wrong-choice");
+        setTimeout(() => clickedBtn.classList.remove("wrong-choice"), 450);
+        setBouncerMood("alert");
+        playTone("hint");
+        showFeedback("hint", "💡", "Check the Sentence Work guide!", item.wrongChoiceHint);
+      }
+    }
+
+    /* ==========================================================================
+       Summary Screen & Confetti Celebration
+       ========================================================================== */
+    function launchConfetti() {
+      confettiLayer.innerHTML = "";
+      const colors = ["#7c3aed", "#db2777", "#10b981", "#f59e0b", "#06b6d4", "#6366f1"];
+      const count = 56;
+
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        confettiLayer.appendChild(piece);
+      }
+
+      setTimeout(() => {
+        confettiLayer.innerHTML = "";
+      }, 4800);
+    }
+
+    function showSummary() {
+      const total = activeSentences.length;
+      workspace.style.display = "none";
+      progressContainer.style.display = "none";
+      document.querySelector(".party-banner").style.display = "none";
+      summaryScreen.classList.add("active");
+
+      summaryScore.textContent = `First-Try Score: ${firstTryScore} / ${total}`;
+
+      if (firstTryScore === total) {
+        summaryMessage.textContent =
+          "Master Baker! You classified every Fragment, Run-On, Comma Splice, and Complete Sentence on your first try.";
+      } else if (firstTryScore >= Math.ceil(total * 0.75)) {
+        summaryMessage.textContent =
+          "Great job in the kitchen! You spotted almost every sentence type and noticed how commas work.";
+      } else {
+        summaryMessage.textContent =
+          "Nice work pushing through all 28 bakery orders! Check the Sentence Work Guide and try another round.";
+      }
+
+      playTone("celebrate");
+      launchConfetti();
+    }
+
+    function startNewSession(shouldShuffle = false) {
+      if (shouldShuffle) {
+        const warmup = shuffleArray(SENTENCE_BANK.filter((s) => s.tier === "Warm-Up"));
+        const levelUp = shuffleArray(SENTENCE_BANK.filter((s) => s.tier === "Level Up"));
+        const challenge = shuffleArray(SENTENCE_BANK.filter((s) => s.tier === "Challenge"));
+        activeSentences = [...warmup, ...levelUp, ...challenge];
+      } else {
+        activeSentences = SENTENCE_BANK.slice();
+      }
+      currentIndex = 0;
+      firstTryScore = 0;
+      summaryScreen.classList.remove("active");
+      confettiLayer.innerHTML = "";
+      document.querySelector(".party-banner").style.display = "grid";
+      workspace.style.display = "block";
+      progressContainer.style.display = "block";
+      renderCurrentSentence();
+    }
+
+    /* ==========================================================================
+       Event Listeners (Sentence Work Identification, Guide, Sound, Keyboard)
+       ========================================================================== */
+    chartGuideToggle.addEventListener("click", () => {
+      const isOpen = chartGuidePanel.classList.toggle("open");
+      chartGuideToggle.setAttribute("aria-expanded", String(isOpen));
+      chartGuideChevron.textContent = isOpen ? "▲" : "▼";
+    });
+
+    btnCs.addEventListener("click", () => handlePartyChoice("CS", btnCs));
+    btnSplice.addEventListener("click", () => handlePartyChoice("SPLICE", btnSplice));
+    btnRo.addEventListener("click", () => handlePartyChoice("RO", btnRo));
+    btnF.addEventListener("click", () => handlePartyChoice("F", btnF));
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < activeSentences.length - 1) {
+        currentIndex += 1;
+        renderCurrentSentence();
+      } else {
+        showSummary();
+      }
+    });
+
+    playAgainBtn.addEventListener("click", () => startNewSession(false));
+    playShuffledBtn.addEventListener("click", () => startNewSession(true));
+
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+      soundIcon.textContent = soundEnabled ? "🔊" : "🔇";
+      soundLabel.textContent = soundEnabled ? "Sound On" : "Sound Off";
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (summaryScreen.classList.contains("active")) return;
+
+      if (isSolved && e.key === "Enter" && document.activeElement !== nextBtn) {
+        e.preventDefault();
+        nextBtn.click();
+      }
+    });
+
+    // Initialize Activity on Load
+    startNewSession(false);
+  </script>
+</body>
+</html>
