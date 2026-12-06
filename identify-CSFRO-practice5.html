@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slice the Run-On! — Baking Knife Sentence Cutter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Warm, bright bakery background */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fffbf2;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(251, 191, 36, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 14%, rgba(244, 63, 94, 0.10), transparent 36%),
+                radial-gradient(circle at 78% 88%, rgba(16, 185, 129, 0.10), transparent 40%);
+            color: #292524;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .font-mono-badge {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Custom Baking Knife Cursor over the Cutting Board (URL-encoded SVG, no base64) */
+        .knife-zone,
+        .knife-zone * {
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M4 31 L19 14 L24 19 L9 32 C7 33.5 5 33 4 31 Z' fill='%23e2e8f0' stroke='%23334155' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M6 30 L19.5 15.5' stroke='%23ffffff' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M19 14 L27 6 C28.5 4.5 31 4.5 32.5 6 C34 7.5 34 10 32.5 11.5 L24 19 Z' fill='%23b45309' stroke='%23451a03' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='25.5' cy='12.5' r='1.3' fill='%23fcd34d'/%3E%3Ccircle cx='29.5' cy='8.5' r='1.3' fill='%23fcd34d'/%3E%3C/svg%3E") 3 31, crosshair;
+        }
+
+        .knife-zone.locked,
+        .knife-zone.locked * {
+            cursor: default;
+        }
+
+        /* Subtle wood-grain cutting board surface */
+        .cutting-board {
+            background-color: #fef3c7;
+            background-image:
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(180, 83, 9, 0.03) 0px,
+                    rgba(180, 83, 9, 0.03) 18px,
+                    transparent 18px,
+                    transparent 36px
+                );
+            box-shadow:
+                inset 0 2px 6px rgba(146, 64, 14, 0.12),
+                0 6px 0 #d97706,
+                0 10px 20px -6px rgba(120, 53, 15, 0.22);
+        }
+
+        /* Interactive slice gap between words */
+        .slice-gap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 16px;
+            height: 2.35rem;
+            padding: 0 3px;
+            margin: 2px 0;
+            border-radius: 8px;
+            vertical-align: middle;
+            transition: all 0.16s ease;
+            user-select: none;
+        }
+
+        .slice-gap:hover:not(.gap-locked) {
+            min-width: 28px;
+            background-color: rgba(244, 63, 94, 0.12);
+        }
+
+        .slice-gap .gap-line {
+            width: 2px;
+            height: 70%;
+            border-radius: 999px;
+            background-color: transparent;
+            transition: all 0.16s ease;
+        }
+
+        .slice-gap:hover:not(.gap-locked) .gap-line {
+            width: 3px;
+            height: 92%;
+            background-image: linear-gradient(to bottom, #f43f5e 55%, transparent 55%);
+            background-size: 3px 7px;
+        }
+
+        /* Active user slice */
+        .slice-gap.sliced {
+            min-width: 34px;
+            margin: 2px 4px;
+            background-color: #ffe4e6;
+            border: 2px solid #f43f5e;
+        }
+
+        .slice-gap.sliced .gap-line {
+            width: 3px;
+            height: 85%;
+            background-color: #e11d48;
+            background-image: none;
+        }
+
+        /* Checked states for gaps */
+        .slice-gap.cut-correct {
+            min-width: 36px;
+            margin: 2px 5px;
+            background-color: #d1fae5;
+            border: 2px solid #10b981;
+        }
+
+        .slice-gap.cut-wrong {
+            min-width: 36px;
+            margin: 2px 5px;
+            background-color: #ffe4e6;
+            border: 2px solid #e11d48;
+        }
+
+        .slice-gap.cut-missed {
+            min-width: 36px;
+            margin: 2px 5px;
+            background-color: #fef3c7;
+            border: 2px dashed #059669;
+        }
+
+        /* Word token styling */
+        .word-token {
+            display: inline-block;
+            padding: 3px 2px;
+            line-height: 1.5;
+            user-select: none;
+        }
+
+        /* Slice flash animation */
+        @keyframes slicePop {
+            0% { transform: scaleY(0.4); opacity: 0.3; }
+            60% { transform: scaleY(1.12); opacity: 1; }
+            100% { transform: scaleY(1); opacity: 1; }
+        }
+
+        .animate-slice {
+            animation: slicePop 0.18s ease-out;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-pop {
+            animation: popIn 0.24s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-6 md:p-8 selection:bg-amber-200 selection:text-amber-950">
+
+    <!-- Inline SVG Symbols: Neat Muffin (CS), Messy Spilled Tray (RO), and Baking Knife -->
+    <svg class="hidden" aria-hidden="true">
+        <!-- Neat Whole Muffin = Complete Sentence (CS) -->
+        <symbol id="icon-muffin" viewBox="0 0 64 64">
+            <path d="M16 34 L20 56 C20.5 58 22 59 24 59 L40 59 C42 59 43.5 58 44 56 L48 34 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="25" y1="36" x2="26.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="32" y1="36" x2="32" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="39" y1="36" x2="37.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 34 C10 25 16 14 24 12 C27 8 37 8 40 12 C48 14 54 25 52 34 C51 37 47 38 43 37 C39 39 35 39 32 37 C29 39 25 39 21 37 C17 38 13 37 12 34 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M22 17 C26 14 34 14 39 17" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="23" cy="24" r="3" fill="#4338ca"/>
+            <circle cx="35" cy="20" r="3" fill="#4338ca"/>
+            <circle cx="42" cy="28" r="2.8" fill="#4338ca"/>
+            <circle cx="29" cy="30" r="2.6" fill="#4338ca"/>
+            <circle cx="19" cy="31" r="2.2" fill="#4338ca"/>
+        </symbol>
+
+        <!-- Messy Cupcake Tray with Spilled-Over Muffins = Run-On (RO) -->
+        <symbol id="icon-messy-tray" viewBox="0 0 88 64">
+            <path d="M6 37 L82 37 L76 55 C75 57.5 73 59 70 59 L18 59 C15 59 13 57.5 12 55 Z" fill="#94a3b8" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="4" y="33" width="80" height="7" rx="3.5" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+            <ellipse cx="22" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <ellipse cx="44" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <ellipse cx="66" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <path d="M8 35 C6 25 13 15 22 15 C27 15 30 18 33 19 C36 12 42 9 47 11 C52 12 55 17 57 18 C62 13 71 14 76 20 C81 25 82 31 79 36 C77 39 73 39 71 42 C70 45 66 45 65 41 C63 38 59 38 56 40 C53 42 49 48 46 47 C43 46 43 40 39 39 C35 38 31 41 27 40 C23 39 21 44 18 43 C15 42 16 38 12 38 C9 38 8 36.5 8 35 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M46 46 C46 51 49 52 50 47" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="48" cy="54.5" r="2.2" fill="#f59e0b" stroke="#92400e" stroke-width="1.6"/>
+            <path d="M67 42 C67 46 70 46 70 42" fill="#fbbf24" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="20" cy="27" r="2.7" fill="#4338ca"/>
+            <circle cx="32" cy="29" r="2.6" fill="#4338ca"/>
+            <circle cx="44" cy="22" r="2.9" fill="#4338ca"/>
+            <circle cx="54" cy="30" r="2.5" fill="#4338ca"/>
+            <circle cx="66" cy="26" r="2.8" fill="#4338ca"/>
+        </symbol>
+
+        <!-- Baking Knife Icon -->
+        <symbol id="icon-knife" viewBox="0 0 48 48">
+            <path d="M6 41 L26 18 L32 24 L12 42 C9.5 44 7 43.5 6 41 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M9 39 L26.5 20" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M26 18 L36 8 C38 6 41 6 43 8 C45 10 45 13 43 15 L32 24 Z" fill="#b45309" stroke="#451a03" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="34" cy="16" r="1.6" fill="#fcd34d"/>
+            <circle cx="39" cy="11" r="1.6" fill="#fcd34d"/>
+        </symbol>
+    </svg>
+
+    <!-- Header Section -->
+    <header class="w-full max-w-4xl text-center mb-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-100 border border-rose-300/80 text-rose-800 text-xs font-mono-badge uppercase tracking-wider mb-2.5">
+            <span>Baking Knife Slicer</span>
+            <span>•</span>
+            <span>24 Brand-New Run-On Trays</span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-stone-800 mb-2 flex items-center justify-center flex-wrap gap-3">
+            <svg class="w-12 h-10 sm:w-14 sm:h-11 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+            <span>Slice the Run-On!</span>
+            <svg class="w-10 h-10 sm:w-11 sm:h-11 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+        </h1>
+
+        <p class="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto">
+            Use your <strong>baking knife</strong> to cut between words and separate each spilled-over <strong>Run-On (RO)</strong> into neat <strong>Complete Sentences (CS)</strong>. Watch out—some trays have <strong>3 thoughts</strong> stuck together!
+        </p>
+
+        <!-- Compact Classroom Reminder Bar -->
+        <div class="mt-4 flex flex-wrap justify-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 bg-white border border-rose-200 px-3.5 py-1.5 rounded-full shadow-sm">
+                <svg class="w-6 h-5" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+                <span class="text-stone-700"><strong class="text-rose-800">Run-On (RO):</strong> two or more complete thoughts joined incorrectly</span>
+            </div>
+            <div class="flex items-center gap-2 bg-white border border-emerald-200 px-3.5 py-1.5 rounded-full shadow-sm">
+                <svg class="w-5 h-5" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                <span class="text-stone-700"><strong class="text-emerald-800">Complete Sentence (CS):</strong> one complete thought with a subject &amp; verb</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN SLICING WORKSPACE (Loads Immediately) -->
+    <main id="practice-screen" class="w-full max-w-4xl">
+        <div class="bg-white border-2 border-stone-200 rounded-3xl p-4 sm:p-7 shadow-xl shadow-amber-900/5">
+
+            <!-- Top HUD -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+                <div class="flex items-center gap-3">
+                    <span id="progress-text" class="font-display text-lg sm:text-xl font-bold text-rose-700">Tray 1 of 24</span>
+                    <span id="tier-badge" class="text-xs font-mono-badge bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full font-bold">Tier 1: Warm-Up</span>
+                    <span id="best-badge" class="hidden text-xs font-mono-badge bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold"></span>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="bg-stone-50 border border-stone-200 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm text-stone-700">
+                        Clean Trays: <span id="live-score" class="text-emerald-700 font-bold">0</span>
+                    </div>
+                    <div id="streak-badge" class="hidden bg-amber-100 border border-amber-300 text-amber-800 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm font-bold">
+                        🔥 <span id="streak-count">0</span>
+                    </div>
+                    <button type="button" onclick="restartPractice()" class="text-xs sm:text-sm text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-xl font-semibold transition-colors">
+                        Restart
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden mb-6 border border-stone-200/70">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-rose-400 via-amber-400 to-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+
+            <!-- BAKING CUTTING BOARD (Custom Knife Cursor Active Here) -->
+            <div class="mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-6 h-6" aria-hidden="true"><use href="#icon-knife"></use></svg>
+                        <span class="font-display text-base sm:text-lg font-bold text-amber-900">
+                            Cutting Board — Click between words to slice!
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="cut-counter" class="text-xs font-mono-badge font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full">
+                            Slices: 0
+                        </span>
+                        <button type="button" id="clear-cuts-btn" onclick="clearAllCuts()" class="hidden text-xs font-semibold text-rose-700 hover:text-rose-900 underline">
+                            Clear Slices
+                        </button>
+                    </div>
+                </div>
+
+                <div id="cutting-board" class="knife-zone cutting-board border-2 border-amber-400 rounded-2xl p-5 sm:p-7">
+                    <!-- Interactive words and sliceable gaps render here -->
+                    <div id="sentence-tokens" class="text-xl sm:text-2xl md:text-[1.7rem] font-semibold text-stone-800 leading-loose flex flex-wrap items-center">
+                        Loading tray...
+                    </div>
+                </div>
+
+                <p class="mt-3 text-xs text-stone-500 flex items-center justify-between flex-wrap gap-2">
+                    <span>Tip: Click a slice again to undo it. Watch out for introductory phrases—only slice between complete thoughts!</span>
+                    <span id="board-legend" class="hidden font-mono-badge text-[11px] flex items-center gap-3">
+                        <span class="text-emerald-700 font-bold">✓ Good Cut</span>
+                        <span class="text-rose-700 font-bold">✗ Wrong Cut</span>
+                        <span class="text-amber-800 font-bold">┆ Missed Cut</span>
+                    </span>
+                </p>
+            </div>
+
+            <!-- LIVE NEAT MUFFINS PREVIEW -->
+            <div class="bg-stone-50/90 border-2 border-stone-200 rounded-2xl p-4 sm:p-5 mb-5">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-mono-badge uppercase tracking-wider font-bold text-stone-500">
+                        Your Separated Muffins Preview (Read Each Out Loud)
+                    </span>
+                    <span id="muffin-count-pill" class="text-xs font-mono-badge font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">
+                        1 Spilled Blob
+                    </span>
+                </div>
+                <div id="preview-muffins" class="space-y-2.5">
+                    <!-- Live separated sentences render here -->
+                </div>
+            </div>
+
+            <!-- ACTION FOOTER -->
+            <div id="action-footer" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-stone-100">
+                <p id="helper-status" class="text-sm text-stone-500 font-medium">
+                    Click between two complete thoughts on the cutting board to make your first slice.
+                </p>
+                <button type="button" id="check-btn" onclick="checkSlices()" disabled
+                        class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-display text-lg font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed shadow-md transition-all transform active:scale-95">
+                    Check My Slices ✓
+                </button>
+            </div>
+
+            <!-- FEEDBACK PANEL (Shown after checking) -->
+            <div id="feedback-panel" class="hidden mt-4 rounded-2xl p-5 border-2 animate-pop">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-2 flex-1">
+                        <div id="feedback-title" class="font-display text-lg sm:text-xl font-bold flex items-center gap-2"></div>
+                        <p id="feedback-explanation" class="text-sm text-stone-700 leading-relaxed"></p>
+                        <div id="feedback-model-box" class="mt-2 pt-2.5 border-t border-stone-200/80 space-y-1.5">
+                            <div class="font-mono-badge text-xs uppercase font-bold text-emerald-700">Neat Complete Sentences (CS):</div>
+                            <div id="feedback-model-list" class="space-y-1"></div>
+                        </div>
+                    </div>
+                    <button type="button" id="next-btn" onclick="nextTray()" class="shrink-0 bg-stone-800 hover:bg-stone-900 text-white px-6 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 shadow-sm">
+                        Next Tray →
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FINAL RESULTS SCREEN -->
+    <section id="final-screen" class="hidden w-full max-w-3xl animate-pop">
+        <div class="bg-white border-2 border-stone-200 p-6 sm:p-10 rounded-3xl shadow-xl text-center">
+            <div id="final-emoji" class="text-5xl sm:text-6xl mb-3">🧁</div>
+            <h2 id="final-heading" class="font-display text-3xl sm:text-4xl font-bold text-stone-800 mb-2">All Trays Sliced!</h2>
+            <p class="text-stone-600 mb-6">Great job separating spilled-over Run-Ons into neat Complete Sentences.</p>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto mb-8">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-emerald-700 uppercase mb-1">Score</div>
+                    <div id="final-score" class="font-display text-2xl sm:text-3xl font-bold text-emerald-800">0/24</div>
+                </div>
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-sky-700 uppercase mb-1">Accuracy</div>
+                    <div id="final-accuracy" class="font-display text-2xl sm:text-3xl font-bold text-sky-800">0%</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-amber-700 uppercase mb-1">Rank</div>
+                    <div id="final-rank" class="font-display text-lg sm:text-xl font-bold text-amber-800 mt-1">Head Baker</div>
+                </div>
+            </div>
+
+            <!-- Missed Items Review -->
+            <div id="review-section" class="hidden text-left mb-8">
+                <h3 class="text-xs font-mono-badge uppercase tracking-wider text-rose-700 font-bold mb-3">Trays to Review</h3>
+                <div id="review-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+
+            <button type="button" onclick="restartPractice()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-9 py-3.5 rounded-full font-display font-bold text-lg shadow-md transition-all transform active:scale-95">
+                Slice a Fresh Batch (Shuffle All 24) 🔪🧁
+            </button>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * 24 6th-Grade Fused Run-On Trays Organized Into 3 Progressive Tiers:
+         * - Tier 1 (8 trays): Easier Warm-Up — shorter, clear 2-thought fused run-ons with no tricky commas.
+         * - Tier 2 (8 trays): Getting Trickier — longer 2-thought 6th-grade run-ons, including introductory phrases/clauses.
+         * - Tier 3 (8 trays): Triple Spillovers — 3 complete thoughts fused together.
+         * No comma splices—every spillover is a pure fused run-on.
+         */
+        const trays = [
+            // --- TIER 1: Easier Warm-Up (8 clear, shorter 2-thought fused run-ons) ---
+            {
+                id: 1,
+                tier: 1,
+                thoughts: [
+                    "My phone battery hit one percent",
+                    "the screen went completely black."
+                ],
+                explanation: "Slice between 'percent' and 'the' to separate the 2 complete thoughts."
+            },
+            {
+                id: 2,
+                tier: 1,
+                thoughts: [
+                    "Our class won the hallway door contest",
+                    "the principal brought us donuts on Friday."
+                ],
+                explanation: "Slice between 'contest' and 'the' so each complete thought gets its own sentence."
+            },
+            {
+                id: 3,
+                tier: 1,
+                thoughts: [
+                    "Jordan forgot his gym shorts in his locker",
+                    "he had to borrow a spare pair from Coach Lee."
+                ],
+                explanation: "There are 2 complete thoughts here—slice between 'locker' and 'he'."
+            },
+            {
+                id: 4,
+                tier: 1,
+                thoughts: [
+                    "The snow fell heavily all night",
+                    "our district called a snow day before sunrise."
+                ],
+                explanation: "Slice between 'night' and 'our' to create 2 neat Complete Sentences."
+            },
+            {
+                id: 5,
+                tier: 1,
+                thoughts: [
+                    "Devon dropped his Chromebook on the tile floor",
+                    "everyone at the lab table gasped."
+                ],
+                explanation: "Slice between 'floor' and 'everyone' to separate both complete thoughts."
+            },
+            {
+                id: 6,
+                tier: 1,
+                thoughts: [
+                    "The lunch bell rang early",
+                    "sixth graders streamed into the cafeteria."
+                ],
+                explanation: "Two complete thoughts run together between 'early' and 'sixth'."
+            },
+            {
+                id: 7,
+                tier: 1,
+                thoughts: [
+                    "My older sister lent me her skateboard",
+                    "I practiced balancing in the driveway."
+                ],
+                explanation: "Slice between 'skateboard' and 'I' to separate the 2 complete thoughts."
+            },
+            {
+                id: 8,
+                tier: 1,
+                thoughts: [
+                    "The vending machine ate my dollar bill",
+                    "no bag of pretzels ever dropped down."
+                ],
+                explanation: "There are 2 complete thoughts fused together—slice between 'bill' and 'no'."
+            },
+
+            // --- TIER 2: Getting Trickier (8 longer 6th-grade 2-thought run-ons + intro commas) ---
+            {
+                id: 9,
+                tier: 2,
+                thoughts: [
+                    "Before the science fair even started, Maya realized her volcano model had cracked",
+                    "she raced to the art room to borrow hot glue."
+                ],
+                explanation: "Don't slice at the introductory comma! The 2 complete thoughts meet between 'cracked' and 'she'."
+            },
+            {
+                id: 10,
+                tier: 2,
+                thoughts: [
+                    "The sixth-grade percussion section practiced that tricky rhythm for three weeks",
+                    "their hard work finally paid off during the winter concert."
+                ],
+                explanation: "Slice between 'weeks' and 'their' to separate the 2 complete thoughts."
+            },
+            {
+                id: 11,
+                tier: 2,
+                thoughts: [
+                    "Our robotics club spent all afternoon debugging the steering code",
+                    "the rover still kept spinning in tiny circles."
+                ],
+                explanation: "There are 2 complete thoughts here—slice between 'code' and 'the'."
+            },
+            {
+                id: 12,
+                tier: 2,
+                thoughts: [
+                    "Although the trail map looked simple at first glance, the hikers missed the fork by the creek",
+                    "they had to backtrack nearly half a mile."
+                ],
+                explanation: "The 'Although...' part is a dependent clause that belongs with 'the hikers missed...'. Slice between 'creek' and 'they'."
+            },
+            {
+                id: 13,
+                tier: 2,
+                thoughts: [
+                    "During fourth period, the fire alarm blared right in the middle of our math quiz",
+                    "we stood shivering on the soccer field for twenty minutes."
+                ],
+                explanation: "'During fourth period,' is just an introductory phrase. The 2 complete thoughts collide between 'quiz' and 'we'."
+            },
+            {
+                id: 14,
+                tier: 2,
+                thoughts: [
+                    "Whenever a thunderstorm rolls across the lake, the Wi-Fi signal drops immediately",
+                    "our online tournament match froze right before the final round."
+                ],
+                explanation: "Keep 'Whenever a thunderstorm rolls across the lake,' connected to 'the Wi-Fi signal drops immediately.' Slice between 'immediately' and 'our'."
+            },
+            {
+                id: 15,
+                tier: 2,
+                thoughts: [
+                    "The substitute teacher mispronounced almost every name on the attendance sheet",
+                    "nobody dared to laugh until she smiled and apologized."
+                ],
+                explanation: "Slice between 'sheet' and 'nobody' to create 2 neat Complete Sentences."
+            },
+            {
+                id: 16,
+                tier: 2,
+                thoughts: [
+                    "Liam swore he had already turned in his history essay on Google Classroom",
+                    "the missing assignment alert still popped up in red."
+                ],
+                explanation: "Two complete thoughts run straight into each other between 'Classroom' and 'the'."
+            },
+
+            // --- TIER 3: Master Slicer Challenge (8 triple-thought fused run-ons!) ---
+            {
+                id: 17,
+                tier: 3,
+                thoughts: [
+                    "The referee blew a sharp whistle for a hand ball",
+                    "our captain stepped up to take the penalty kick",
+                    "the opposing goalie dove just a second too late."
+                ],
+                explanation: "Triple spillover! There are 3 complete thoughts fused together—slice after 'ball' and after 'kick'."
+            },
+            {
+                id: 18,
+                tier: 3,
+                thoughts: [
+                    "Dark smoke drifted out of the toaster in the teachers' lounge",
+                    "the hallway monitor sprinted to grab the custodian",
+                    "the rest of us hurried outside into the chilly drizzle."
+                ],
+                explanation: "Three complete thoughts stuck together! Slice after 'lounge' and after 'custodian'."
+            },
+            {
+                id: 19,
+                tier: 3,
+                thoughts: [
+                    "After lunch, Priya discovered a mysterious coded note taped inside her locker",
+                    "she showed it to her best friend in social studies",
+                    "they spent the whole period cracking the cipher."
+                ],
+                explanation: "Keep 'After lunch,' attached to the first thought, then slice after 'locker' and after 'studies'."
+            },
+            {
+                id: 20,
+                tier: 3,
+                thoughts: [
+                    "The aquarium tunnel curved right beneath the giant shark tank",
+                    "a massive hammerhead glided overhead",
+                    "half the sixth-grade class jumped backward in surprise."
+                ],
+                explanation: "Triple spillover! Slice after 'tank' and after 'overhead' to make 3 neat Complete Sentences."
+            },
+            {
+                id: 21,
+                tier: 3,
+                thoughts: [
+                    "My alarm never went off because the power flickered overnight",
+                    "I threw on mismatched socks in a panic",
+                    "I barely made it onto the bus before the doors hissed shut."
+                ],
+                explanation: "Watch out for 'because'—it stays connected to the first thought! Slice after 'overnight' and after 'panic'."
+            },
+            {
+                id: 22,
+                tier: 3,
+                thoughts: [
+                    "Our backyard trampoline flipped over during the windstorm",
+                    "it flattened two tomato cages along the fence",
+                    "my dad and I spent Saturday morning wrestling it back upright."
+                ],
+                explanation: "Three complete thoughts fused together! Slice after 'windstorm' and after 'fence'."
+            },
+            {
+                id: 23,
+                tier: 3,
+                thoughts: [
+                    "Zoe tried to carry three library books and a clarinet case up the stairs",
+                    "her sneaker caught on the top step",
+                    "sheet music fluttered down over the railing like confetti."
+                ],
+                explanation: "Triple spillover! Slice after 'stairs' and after 'step' to create 3 Complete Sentences."
+            },
+            {
+                id: 24,
+                tier: 3,
+                thoughts: [
+                    "During the solar eclipse, the afternoon sky turned an eerie twilight gray",
+                    "the crickets near the baseball diamond started chirping",
+                    "we watched the glowing ring through our cardboard viewing glasses."
+                ],
+                explanation: "Don't cut after 'During the solar eclipse,'! Slice after 'gray' and after 'chirping' to get 3 Complete Sentences."
+            }
+        ];
+
+        // Application State
+        let activeDeck = [];
+        let currentIndex = 0;
+        let currentWords = [];      // Array of word strings for the active tray
+        let correctCuts = [];       // Sorted array of gap indices (0-based: cut after word[idx])
+        let userCuts = new Set();   // Set of gap indices currently sliced by the student
+        let isChecked = false;
+        let score = 0;
+        let streak = 0;
+        let missedTrays = [];
+        let bestScore = null;
+
+        // Safely load best score from localStorage
+        try {
+            const saved = localStorage.getItem('slice_the_runon_best_v1');
+            if (saved !== null) bestScore = parseInt(saved, 10);
+        } catch (err) {
+            bestScore = null;
+        }
+
+        // Fisher-Yates shuffle
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Cleanly format a chunk of words into a capitalized Complete Sentence ending with punctuation
+        function formatChunkAsSentence(wordsChunk) {
+            if (!wordsChunk || wordsChunk.length === 0) return '';
+            let joined = wordsChunk.join(' ').trim();
+            // Strip trailing comma if the student sliced at a comma splice
+            joined = joined.replace(/,+$/, '');
+            // Capitalize first character
+            joined = joined.charAt(0).toUpperCase() + joined.slice(1);
+            // Add a period if it doesn't already end with terminal punctuation
+            if (!/[.!?]$/.test(joined)) {
+                joined += '.';
+            }
+            return joined;
+        }
+
+        // Build words array and exact correct cut indices from a tray's thoughts array
+        function parseTray(tray) {
+            const words = [];
+            const cuts = [];
+            tray.thoughts.forEach((thought, tIdx) => {
+                const thoughtWords = thought.trim().split(/\s+/);
+                thoughtWords.forEach((w) => words.push(w));
+                if (tIdx < tray.thoughts.length - 1) {
+                    cuts.push(words.length - 1);
+                }
+            });
+            return { words, cuts };
+        }
+
+        // Start or restart all 24 trays (shuffled WITHIN each difficulty tier so it always starts easier!)
+        function restartPractice() {
+            const tier1 = shuffleArray(trays.filter((t) => t.tier === 1));
+            const tier2 = shuffleArray(trays.filter((t) => t.tier === 2));
+            const tier3 = shuffleArray(trays.filter((t) => t.tier === 3));
+            activeDeck = [...tier1, ...tier2, ...tier3];
+
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            missedTrays = [];
+
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('practice-screen').classList.remove('hidden');
+
+            updateBestBadge();
+            loadTray();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateBestBadge() {
+            const badge = document.getElementById('best-badge');
+            if (bestScore !== null && !Number.isNaN(bestScore)) {
+                badge.textContent = `Best: ${bestScore}/${trays.length}`;
+                badge.classList.remove('hidden');
+            }
+        }
+
+        // Load the current tray onto the cutting board
+        function loadTray() {
+            if (currentIndex >= activeDeck.length) {
+                showFinalResults();
+                return;
+            }
+
+            const tray = activeDeck[currentIndex];
+            const parsed = parseTray(tray);
+            currentWords = parsed.words;
+            correctCuts = parsed.cuts;
+            userCuts = new Set();
+            isChecked = false;
+
+            // Update HUD
+            document.getElementById('progress-text').textContent = `Tray ${currentIndex + 1} of ${activeDeck.length}`;
+            document.getElementById('live-score').textContent = score;
+            document.getElementById('progress-bar').style.width = `${(currentIndex / activeDeck.length) * 100}%`;
+
+            // Update progressive difficulty tier badge
+            const tierBadge = document.getElementById('tier-badge');
+            if (tray.tier === 1) {
+                tierBadge.textContent = 'Tier 1: Warm-Up';
+                tierBadge.className = 'text-xs font-mono-badge bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full font-bold';
+            } else if (tray.tier === 2) {
+                tierBadge.textContent = 'Tier 2: Getting Trickier';
+                tierBadge.className = 'text-xs font-mono-badge bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full font-bold';
+            } else {
+                tierBadge.textContent = 'Tier 3: Challenge';
+                tierBadge.className = 'text-xs font-mono-badge bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-0.5 rounded-full font-bold';
+            }
+
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                document.getElementById('streak-count').textContent = streak;
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+
+            // Reset cutting board, feedback panel, and action footer
+            document.getElementById('cutting-board').classList.remove('locked');
+            document.getElementById('board-legend').classList.add('hidden');
+            document.getElementById('feedback-panel').classList.add('hidden');
+            document.getElementById('action-footer').classList.remove('hidden');
+
+            renderBoard();
+        }
+
+        // Render interactive word tokens and sliceable gaps on the cutting board
+        function renderBoard() {
+            const container = document.getElementById('sentence-tokens');
+            container.innerHTML = '';
+
+            currentWords.forEach((word, idx) => {
+                const wordSpan = document.createElement('span');
+                wordSpan.className = 'word-token';
+                wordSpan.textContent = word;
+                container.appendChild(wordSpan);
+
+                // Add a sliceable gap after every word except the last
+                if (idx < currentWords.length - 1) {
+                    const gap = document.createElement('button');
+                    gap.type = 'button';
+                    gap.setAttribute('aria-label', `Slice between ${word} and ${currentWords[idx + 1]}`);
+
+                    const isUserCut = userCuts.has(idx);
+                    const isCorrectCut = correctCuts.includes(idx);
+
+                    if (!isChecked) {
+                        gap.className = `slice-gap ${isUserCut ? 'sliced animate-slice' : ''}`;
+                        gap.innerHTML = isUserCut
+                            ? '<span class="gap-line"></span>'
+                            : '<span class="gap-line"></span>';
+                        gap.onclick = () => toggleCut(idx);
+                    } else {
+                        gap.disabled = true;
+                        if (isUserCut && isCorrectCut) {
+                            gap.className = 'slice-gap gap-locked cut-correct';
+                            gap.innerHTML = '<span class="text-xs font-mono-badge font-bold text-emerald-700">✓</span>';
+                        } else if (isUserCut && !isCorrectCut) {
+                            gap.className = 'slice-gap gap-locked cut-wrong';
+                            gap.innerHTML = '<span class="text-xs font-mono-badge font-bold text-rose-700">✗</span>';
+                        } else if (!isUserCut && isCorrectCut) {
+                            gap.className = 'slice-gap gap-locked cut-missed';
+                            gap.innerHTML = '<span class="text-xs font-mono-badge font-bold text-emerald-700">┆</span>';
+                        } else {
+                            gap.className = 'slice-gap gap-locked';
+                            gap.innerHTML = '<span class="gap-line"></span>';
+                        }
+                    }
+
+                    container.appendChild(gap);
+                }
+            });
+
+            // Update slice counter, Clear button, Check button, and helper text
+            const cutCount = userCuts.size;
+            document.getElementById('cut-counter').textContent = `Slices: ${cutCount}`;
+
+            const clearBtn = document.getElementById('clear-cuts-btn');
+            if (!isChecked && cutCount > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const checkBtn = document.getElementById('check-btn');
+            checkBtn.disabled = isChecked || cutCount === 0;
+
+            const helperStatus = document.getElementById('helper-status');
+            if (!isChecked) {
+                if (cutCount === 0) {
+                    helperStatus.textContent = 'Click between two complete thoughts on the cutting board to make your first slice.';
+                } else {
+                    helperStatus.innerHTML = `<span class="text-emerald-700 font-bold">${cutCount} ${cutCount === 1 ? 'slice' : 'slices'} made!</span> Read your separated muffins below, then click <strong>Check My Slices</strong>.`;
+                }
+            }
+
+            renderPreview();
+        }
+
+        // Toggle a slice at a word gap
+        function toggleCut(gapIdx) {
+            if (isChecked) return;
+            if (userCuts.has(gapIdx)) {
+                userCuts.delete(gapIdx);
+            } else {
+                userCuts.add(gapIdx);
+            }
+            renderBoard();
+        }
+
+        // Clear all active slices on the current tray
+        function clearAllCuts() {
+            if (isChecked) return;
+            userCuts.clear();
+            renderBoard();
+        }
+
+        // Render live preview cards showing how the current slices split the sentence
+        function renderPreview() {
+            const previewContainer = document.getElementById('preview-muffins');
+            const pill = document.getElementById('muffin-count-pill');
+            previewContainer.innerHTML = '';
+
+            const sortedCuts = Array.from(userCuts).sort((a, b) => a - b);
+            const chunks = [];
+            let start = 0;
+
+            sortedCuts.forEach((cutIdx) => {
+                chunks.push(currentWords.slice(start, cutIdx + 1));
+                start = cutIdx + 1;
+            });
+            chunks.push(currentWords.slice(start));
+
+            if (sortedCuts.length === 0) {
+                pill.textContent = '1 Spilled Blob';
+                pill.className = 'text-xs font-mono-badge font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+            } else {
+                pill.textContent = `${chunks.length} Separate Pieces`;
+                pill.className = 'text-xs font-mono-badge font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+            }
+
+            chunks.forEach((chunk, idx) => {
+                const formatted = formatChunkAsSentence(chunk);
+                const card = document.createElement('div');
+                const iconId = sortedCuts.length === 0 ? '#icon-messy-tray' : '#icon-muffin';
+                const iconClass = sortedCuts.length === 0 ? 'w-8 h-6 shrink-0' : 'w-6 h-6 shrink-0';
+
+                card.className = 'bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 flex items-start gap-2.5 shadow-sm';
+                card.innerHTML = `
+                    <svg class="${iconClass} mt-0.5" aria-hidden="true"><use href="${iconId}"></use></svg>
+                    <div class="text-sm sm:text-base font-medium text-stone-800 leading-snug">
+                        <span class="font-mono-badge text-xs text-stone-400 mr-1.5">#${idx + 1}</span>${formatted}
+                    </div>
+                `;
+                previewContainer.appendChild(card);
+            });
+        }
+
+        // Grade the student's slices against the exact complete-thought boundaries
+        function checkSlices() {
+            if (isChecked || userCuts.size === 0) return;
+            isChecked = true;
+
+            const tray = activeDeck[currentIndex];
+            const userArr = Array.from(userCuts).sort((a, b) => a - b);
+            const isExactMatch =
+                userArr.length === correctCuts.length &&
+                userArr.every((val, i) => val === correctCuts[i]);
+
+            const modelSentences = tray.thoughts.map((t) => formatChunkAsSentence(t.trim().split(/\s+/)));
+
+            if (isExactMatch) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+                missedTrays.push({
+                    original: currentWords.join(' '),
+                    sentences: modelSentences,
+                    explanation: tray.explanation
+                });
+            }
+
+            // Update score & streak HUD
+            document.getElementById('live-score').textContent = score;
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                document.getElementById('streak-count').textContent = streak;
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+
+            // Lock board and show legend
+            document.getElementById('cutting-board').classList.add('locked');
+            document.getElementById('board-legend').classList.remove('hidden');
+            document.getElementById('action-footer').classList.add('hidden');
+
+            // Populate feedback panel
+            const panel = document.getElementById('feedback-panel');
+            const titleEl = document.getElementById('feedback-title');
+            const expEl = document.getElementById('feedback-explanation');
+            const modelList = document.getElementById('feedback-model-list');
+            const nextBtn = document.getElementById('next-btn');
+
+            panel.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+            if (isExactMatch) {
+                panel.classList.add('bg-emerald-50', 'border-emerald-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-emerald-800 flex items-center gap-2';
+                titleEl.innerHTML = `<svg class="w-6 h-6" aria-hidden="true"><use href="#icon-muffin"></use></svg> Clean Slice! ${modelSentences.length} Neat Complete Sentences (CS)!`;
+                expEl.textContent = tray.explanation;
+            } else {
+                panel.classList.add('bg-rose-50', 'border-rose-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-rose-800 flex items-center gap-2';
+
+                const wrongCount = userArr.filter((c) => !correctCuts.includes(c)).length;
+                const missedCount = correctCuts.filter((c) => !userCuts.has(c)).length;
+
+                let customHint = tray.explanation;
+                if (wrongCount > 0 && missedCount === 0) {
+                    customHint = `You sliced in the middle of a thought (creating a Fragment!). ${tray.explanation}`;
+                } else if (missedCount > 0 && wrongCount === 0) {
+                    customHint = `You missed ${missedCount === 1 ? 'a spillover' : `${missedCount} spillovers`}—look for the dashed green mark on the cutting board! ${tray.explanation}`;
+                }
+
+                titleEl.innerHTML = `<svg class="w-7 h-5" aria-hidden="true"><use href="#icon-messy-tray"></use></svg> Not Quite Clean Yet!`;
+                expEl.textContent = customHint;
+            }
+
+            modelList.innerHTML = '';
+            modelSentences.forEach((sent, idx) => {
+                const row = document.createElement('div');
+                row.className = 'text-sm text-stone-900 font-semibold flex items-start gap-2';
+                row.innerHTML = `<span class="text-emerald-700 font-mono-badge text-xs mt-0.5">${idx + 1}.</span><span>${sent}</span>`;
+                modelList.appendChild(row);
+            });
+
+            nextBtn.textContent = currentIndex === activeDeck.length - 1 ? 'See Final Results →' : 'Next Tray →';
+
+            renderBoard();
+        }
+
+        function nextTray() {
+            if (!isChecked) return;
+            currentIndex++;
+            loadTray();
+        }
+
+        function showFinalResults() {
+            const total = activeDeck.length;
+            const accuracy = Math.round((score / total) * 100);
+
+            if (bestScore === null || score > bestScore) {
+                bestScore = score;
+                try {
+                    localStorage.setItem('slice_the_runon_best_v1', String(bestScore));
+                } catch (err) {
+                    // Ignore storage restrictions
+                }
+            }
+
+            document.getElementById('practice-screen').classList.add('hidden');
+            document.getElementById('final-screen').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = `${score}/${total}`;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            let rank = 'Apprentice';
+            let emoji = '🔪';
+            let heading = 'Nice Slicing!';
+
+            if (accuracy === 100) {
+                rank = 'Master Baker';
+                emoji = '🏆';
+                heading = 'Every Single Tray Sliced Cleanly!';
+            } else if (accuracy >= 80) {
+                rank = 'Head Baker';
+                emoji = '🧁';
+                heading = 'Super Clean Cuts!';
+            } else if (accuracy >= 60) {
+                rank = 'Pastry Chef';
+                emoji = '🥐';
+                heading = 'Getting Sharper!';
+            }
+
+            document.getElementById('final-emoji').textContent = emoji;
+            document.getElementById('final-heading').textContent = heading;
+            document.getElementById('final-rank').textContent = rank;
+
+            const reviewSection = document.getElementById('review-section');
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            if (missedTrays.length > 0) {
+                reviewSection.classList.remove('hidden');
+                missedTrays.forEach((item) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-stone-50 border border-stone-200 rounded-xl p-4 text-sm';
+                    const fixedHtml = item.sentences.map((s) => `<div class="text-emerald-800 font-semibold">✓ ${s}</div>`).join('');
+                    card.innerHTML = `
+                        <div class="text-xs font-mono-badge text-rose-700 font-bold mb-1">Run-On (RO): "${item.original}"</div>
+                        <div class="space-y-0.5 mb-1.5">${fixedHtml}</div>
+                        <div class="text-xs text-stone-600">${item.explanation}</div>
+                    `;
+                    reviewList.appendChild(card);
+                });
+            } else {
+                reviewSection.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Keyboard shortcut: Enter to Check or advance to Next Tray
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('practice-screen').classList.contains('hidden')) return;
+            if (e.key === 'Enter') {
+                if (!isChecked && userCuts.size > 0) {
+                    e.preventDefault();
+                    checkSlices();
+                } else if (isChecked) {
+                    e.preventDefault();
+                    nextTray();
+                }
+            }
+        });
+
+        // Start immediately on load
+        restartPractice();
+    </script>
+</body>
+</html>
