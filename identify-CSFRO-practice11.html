@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>End Punctuation Party</title>
+  <style>
+    /* ==========================================================================
+       End Punctuation Party Design System (Self-Contained, No External Assets)
+       ========================================================================== */
+    :root {
+      --bg-top: #fdf4ff;
+      --bg-mid: #eef2ff;
+      --bg-bottom: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #faf5ff;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+
+      --party-purple: #7c3aed;
+      --party-purple-dark: #5b21b6;
+      --party-purple-soft: #f3e8ff;
+      --party-pink: #db2777;
+      --party-gold: #d97706;
+      --party-gold-bg: #fef3c7;
+      --party-gold-border: #f59e0b;
+
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+
+      --info: #0284c7;
+      --info-bg: #f0f9ff;
+      --info-border: #7dd3fc;
+
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 12px 28px rgba(76, 29, 149, 0.09);
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --radius-sm: 11px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(236, 72, 153, 0.11), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(124, 58, 237, 0.13), transparent 40%),
+        linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 16px 44px;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 840px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       Header & Top Controls
+       ========================================================================== */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      font-weight: 900;
+      box-shadow: 0 7px 16px rgba(124, 58, 237, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 3.2vw, 1.68rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .score-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sound-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .sound-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text-main);
+    }
+
+    .sound-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       Party Doorway Banner (Visual Scene Inspired by the Party Image)
+       ========================================================================== */
+    .party-banner {
+      display: grid;
+      grid-template-columns: 112px 1fr 126px;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1.5px solid #e9d5ff;
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .bouncer-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: #faf5ff;
+      border: 1px dashed #d8b4fe;
+      border-radius: var(--radius-md);
+      padding: 6px;
+    }
+
+    .bouncer-caption {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--party-purple);
+      text-align: center;
+    }
+
+    .party-status-center {
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    .party-title-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--party-pink);
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .party-status-line {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .party-room-art {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    @keyframes discoSpin {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    .disco-group {
+      transform-origin: 63px 2px;
+      animation: discoSpin 3.6s ease-in-out infinite;
+    }
+
+    @media (max-width: 640px) {
+      .party-banner {
+        grid-template-columns: 92px 1fr;
+      }
+      .party-room-art {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       Progress Bar & Tier Badge
+       ========================================================================== */
+    .progress-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tier-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--party-purple-soft);
+      color: var(--party-purple);
+      border: 1px solid #d8b4fe;
+    }
+
+    .tier-badge.tier-levelup {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #fcd34d;
+    }
+
+    .tier-badge.tier-challenge {
+      background: #fce7f3;
+      color: #be185d;
+      border-color: #f9a8d4;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 5%;
+      background: linear-gradient(90deg, #7c3aed, #db2777);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       Main Workspace Card
+       ========================================================================== */
+    .workspace-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 4vw, 34px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--party-purple-soft);
+      color: var(--party-purple);
+      border: 1px solid #d8b4fe;
+      margin-bottom: 12px;
+    }
+
+    .phase-pill.fix-phase {
+      background: #fdf2f8;
+      color: var(--party-pink);
+      border-color: #fbcfe8;
+    }
+
+    .instruction-tip {
+      margin: 0 0 18px;
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid #ede9fe;
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+    }
+
+    .sentence-card {
+      background: #fcfbff;
+      border: 2px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: clamp(22px, 4vw, 34px) clamp(18px, 3vw, 28px);
+      font-size: clamp(1.22rem, 2.7vw, 1.62rem);
+      line-height: 1.88;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-bottom: 22px;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .sentence-card.solved {
+      border-color: var(--success-border);
+      background: #f6fef9;
+    }
+
+    /* Interactive Comma Drop Zones */
+    .drop-zone {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      height: 44px;
+      padding: 0 10px;
+      margin: 0 3px;
+      position: relative;
+      top: -2px;
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #b45309;
+      background: var(--party-gold-bg);
+      border: 2.5px dashed var(--party-gold-border);
+      border-radius: 10px;
+      cursor: pointer;
+      vertical-align: baseline;
+      transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .drop-zone.locked-preview {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .drop-zone:not(:disabled):hover,
+    .drop-zone.ready-target {
+      background: #fde68a;
+      border-color: #d97706;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.24);
+    }
+
+    .drop-zone.drag-over {
+      background: #f3e8ff;
+      border-color: var(--party-purple);
+      border-style: solid;
+      color: var(--party-purple);
+      transform: scale(1.12);
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.2);
+    }
+
+    .drop-zone.solved-slot {
+      background: var(--success);
+      border: 2px solid var(--success);
+      color: #ffffff;
+      cursor: default;
+      transform: none;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+      animation: popIn 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .drop-zone.solved-slot:hover {
+      transform: none;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+    }
+
+    .drop-zone.kept-comma {
+      min-width: auto;
+      height: auto;
+      padding: 0;
+      margin: 0;
+      top: 0;
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+      opacity: 1;
+    }
+
+    .drop-zone.kept-comma:hover {
+      background: transparent;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .drop-zone.shake {
+      animation: shakeX 0.42s ease;
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #b91c1c;
+    }
+
+    /* Newly Capitalized Letter Highlight */
+    .cap-letter {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 0 1px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .cap-letter.capitalized-pop {
+      background: #d1fae5;
+      color: #065f46;
+      font-weight: 800;
+      padding: 0 4px;
+      box-shadow: 0 0 0 2px #6ee7b7;
+      animation: capPulse 0.65s ease;
+    }
+
+    /* ==========================================================================
+       Step 1: Party Check Choices (Complete Sentence vs. Sneaky Comma Splice)
+       ========================================================================== */
+    .party-check-section {
+      margin-bottom: 20px;
+    }
+
+    .party-check-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .party-check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .party-choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      text-align: left;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .party-choice-btn:hover:not(:disabled) {
+      border-color: var(--party-purple);
+      background: var(--party-purple-soft);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #c4b5fd;
+    }
+
+    .party-choice-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 #c4b5fd;
+    }
+
+    .party-choice-btn.correct-choice {
+      border-color: var(--success);
+      background: var(--success-bg);
+      box-shadow: 0 4px 0 var(--success-border);
+    }
+
+    .party-choice-btn.wrong-choice {
+      border-color: #ef4444;
+      background: #fef2f2;
+      animation: shakeX 0.4s ease;
+    }
+
+    .party-choice-btn:disabled:not(.correct-choice) {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .choice-heading {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .choice-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .party-check-section.hidden {
+      display: none;
+    }
+
+    /* ==========================================================================
+       Step 2: Draggable / Tappable End Punctuation Party Guests
+       ========================================================================== */
+    .tiles-section {
+      margin-bottom: 20px;
+    }
+
+    .tiles-section.hidden {
+      display: none;
+    }
+
+    .tiles-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .tiles-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 15px 12px;
+      background: var(--surface);
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+      font-family: inherit;
+    }
+
+    .tile:hover:not(:disabled) {
+      border-color: var(--party-purple);
+      background: var(--party-purple-soft);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #c4b5fd;
+    }
+
+    .tile:active:not(:disabled) {
+      cursor: grabbing;
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #c4b5fd;
+    }
+
+    .tile.selected {
+      border-color: var(--party-purple);
+      background: #ede9fe;
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.2), 0 4px 0 var(--party-purple);
+      transform: translateY(-2px);
+    }
+
+    .tile.dragging {
+      opacity: 0.55;
+      transform: scale(0.97);
+    }
+
+    .tile:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: 0 2px 0 #e2e8f0;
+    }
+
+    .tile-symbol {
+      font-size: 2.2rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--party-purple);
+    }
+
+    .tile-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .tile-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       Feedback Box & Action Bar
+       ========================================================================== */
+    .feedback-box {
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid transparent;
+      margin-bottom: 18px;
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .feedback-box.visible {
+      display: flex;
+    }
+
+    .feedback-box.success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: #065f46;
+    }
+
+    .feedback-box.hint {
+      background: var(--party-gold-bg);
+      border-color: var(--party-gold-border);
+      color: #92400e;
+    }
+
+    .feedback-box.info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: #075985;
+    }
+
+    .feedback-icon {
+      font-size: 1.4rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .feedback-content strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 2px;
+    }
+
+    .feedback-content p {
+      margin: 0;
+      font-size: 0.94rem;
+    }
+
+    .cap-rule-note {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: #065f46;
+      border: 1px solid var(--success-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .cap-rule-note.hidden {
+      display: none;
+    }
+
+    .action-bar {
+      display: flex;
+      justify-content: flex-end;
+      min-height: 48px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--party-purple);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28);
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--party-purple-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary.hidden {
+      display: none;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text-main);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       Celebration Summary Screen
+       ========================================================================== */
+    .summary-screen {
+      display: none;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(28px, 5vw, 46px) clamp(20px, 4vw, 36px);
+      box-shadow: var(--shadow-md);
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .summary-screen.active {
+      display: block;
+    }
+
+    .trophy-badge {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 16px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 2px solid #f59e0b;
+      display: grid;
+      place-items: center;
+      font-size: 2.6rem;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.25);
+    }
+
+    .summary-screen h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .summary-score {
+      display: inline-block;
+      margin: 12px 0 14px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: var(--party-purple-soft);
+      border: 1.5px solid #d8b4fe;
+      color: var(--party-purple);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .summary-message {
+      max-width: 540px;
+      margin: 0 auto 26px;
+      font-size: 1.02rem;
+      color: var(--text-muted);
+    }
+
+    .summary-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Confetti Layer */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      opacity: 0.9;
+      animation: confettiFall linear forwards;
+    }
+
+    /* ==========================================================================
+       Animations & Responsive Adjustments
+       ========================================================================== */
+    @keyframes popIn {
+      0% { transform: scale(0.75); }
+      70% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes capPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(540deg);
+        opacity: 0.15;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .party-check-grid {
+        grid-template-columns: 1fr;
+      }
+      .tiles-row {
+        gap: 10px;
+      }
+      .tile {
+        padding: 14px 8px;
+      }
+      .tile-symbol {
+        font-size: 1.9rem;
+      }
+      .tile-hint {
+        display: none;
+      }
+      .action-bar {
+        justify-content: stretch;
+      }
+      .btn-primary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎉</div>
+        <div class="brand-text">
+          <h1>End Punctuation Party</h1>
+          <p>Only end punctuation (. ! ?) belongs—are all commas correct, or did a comma sneak in?</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div id="score-display" class="score-pill" aria-live="polite">Score: 0 / 28</div>
+        <button id="sound-toggle" class="sound-btn" type="button" aria-pressed="true">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+          <span id="sound-label">Sound On</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Party Scene Strip Inspired by the End Punctuation Party Image -->
+    <section class="party-banner" aria-label="Party doorway scene">
+      <div class="bouncer-stage">
+        <!-- Custom SVG inspired by the sad comma outside the open door -->
+        <svg id="bouncer-svg" width="76" height="58" viewBox="0 0 92 70" role="img" aria-label="Comma checking the party doorway">
+          <g transform="translate(8, 6)">
+            <path d="M16 10 C8 10 4 16 4 23 C4 29 9 33 15 33 C17 33 19 32 20 31 C20 39 15 46 7 50 L11 55 C22 49 27 38 27 23 C27 15 22 10 16 10 Z" fill="#0f172a"/>
+            <circle cx="12" cy="20" r="2.3" fill="#ffffff"/>
+            <circle cx="20" cy="20" r="2.3" fill="#ffffff"/>
+            <path id="comma-mouth" d="M12 27 Q16 24 20 27" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+          <polygon points="44,4 74,11 74,64 44,58" fill="#7c2d12" stroke="#451a03" stroke-width="2"/>
+          <polygon points="48,10 69,15 69,34 48,30" fill="#9a3412"/>
+          <polygon points="48,35 69,39 69,58 48,54" fill="#9a3412"/>
+          <circle cx="69" cy="36" r="2.5" fill="#facc15"/>
+        </svg>
+        <span id="bouncer-caption" class="bouncer-caption">Door Check</span>
+      </div>
+
+      <div class="party-status-center">
+        <span class="party-title-tag">End Punctuation Party</span>
+        <p id="party-status-line" class="party-status-line">
+          No commas ever come into the End Punctuation Party! Are all the commas correct, or did a comma sneak in?
+        </p>
+      </div>
+
+      <!-- Custom SVG inspired by the disco ball and party table -->
+      <div class="party-room-art" aria-hidden="true">
+        <svg width="112" height="62" viewBox="0 0 130 72">
+          <g class="disco-group">
+            <line x1="63" y1="0" x2="63" y2="11" stroke="#64748b" stroke-width="2"/>
+            <circle cx="63" cy="21" r="11" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <line x1="52" y1="21" x2="74" y2="21" stroke="#64748b" stroke-width="1"/>
+            <line x1="63" y1="10" x2="63" y2="32" stroke="#64748b" stroke-width="1"/>
+          </g>
+          <circle cx="24" cy="24" r="9" fill="#67e8f9" opacity="0.85"/>
+          <line x1="24" y1="33" x2="28" y2="54" stroke="#94a3b8" stroke-width="1.5"/>
+          <circle cx="104" cy="22" r="10" fill="#f9a8d4" opacity="0.85"/>
+          <line x1="104" y1="32" x2="100" y2="54" stroke="#94a3b8" stroke-width="1.5"/>
+          <ellipse cx="65" cy="56" rx="34" ry="7" fill="#a7f3d0" stroke="#34d399" stroke-width="1.5"/>
+          <path d="M31 56 L36 70 L94 70 L99 56 Z" fill="#d1fae5"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Progress Bar -->
+    <section id="progress-container" class="progress-section" aria-label="Activity progress">
+      <div class="progress-meta">
+        <div class="progress-left">
+          <span id="progress-label">Sentence 1 of 20</span>
+          <span id="tier-badge" class="tier-badge">Warm-Up</span>
+        </div>
+        <span id="progress-percent">5%</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5" id="progress-bar-role">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- Main Interactive Workspace -->
+    <section id="workspace" class="workspace-card" aria-label="Sentence practice">
+      <div id="phase-pill" class="phase-pill">Step 1: Check the Commas</div>
+
+      <p id="instruction-tip" class="instruction-tip">
+        Are <strong>all the commas correct</strong>, or did a <strong>comma splice</strong> sneak into the End Punctuation Party?
+      </p>
+
+      <div id="sentence-card" class="sentence-card" aria-live="polite"></div>
+
+      <!-- Feedback Banner -->
+      <div id="feedback-box" class="feedback-box" role="status" aria-live="polite">
+        <div id="feedback-icon" class="feedback-icon" aria-hidden="true"></div>
+        <div class="feedback-content">
+          <strong id="feedback-title"></strong>
+          <p id="feedback-text"></p>
+          <span id="cap-rule-note" class="cap-rule-note hidden">Party rule: Capitalize the first letter of the next sentence!</span>
+        </div>
+      </div>
+
+      <!-- Step 1: Complete Sentence vs. Comma Splice -->
+      <div id="party-check-section" class="party-check-section">
+        <div class="party-check-label">Are All Commas Correct, or Did a Comma Sneak Into the Party?</div>
+        <div class="party-check-grid">
+          <button type="button" class="party-choice-btn" id="btn-cs" data-choice="CS">
+            <span class="choice-heading">✅ Complete Sentence (All Commas Correct)</span>
+            <span class="choice-desc">Every comma is used properly in one complete sentence—no comma splice snuck in.</span>
+          </button>
+          <button type="button" class="party-choice-btn" id="btn-splice" data-choice="SPLICE">
+            <span class="choice-heading">🚨 Comma Splice Snuck Into the Party!</span>
+            <span class="choice-desc">A comma is holding two complete sentences together—swap it for end punctuation!</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Draggable / Tappable End Punctuation Tiles -->
+      <div class="tiles-section hidden" id="tiles-section">
+        <div class="tiles-label">Invite the Right End Punctuation to Fix the Splice</div>
+        <div class="tiles-row" id="tiles-row">
+          <button type="button" class="tile" draggable="true" data-mark="." aria-label="Period tile for statements">
+            <span class="tile-symbol">.</span>
+            <span class="tile-name">Period</span>
+            <span class="tile-hint">Statement</span>
+          </button>
+          <button type="button" class="tile" draggable="true" data-mark="!" aria-label="Exclamation point tile for strong feeling">
+            <span class="tile-symbol">!</span>
+            <span class="tile-name">Exclamation</span>
+            <span class="tile-hint">Strong feeling</span>
+          </button>
+          <button type="button" class="tile" draggable="true" data-mark="?" aria-label="Question mark tile for questions">
+            <span class="tile-symbol">?</span>
+            <span class="tile-name">Question Mark</span>
+            <span class="tile-hint">Asks a question</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Next Button -->
+      <div class="action-bar">
+        <button id="next-btn" type="button" class="btn-primary hidden">
+          <span id="next-btn-text">Next Sentence</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Final Celebration Screen -->
+    <section id="summary-screen" class="summary-screen" aria-label="Party complete">
+      <div class="trophy-badge" aria-hidden="true">🎉</div>
+      <h2>End Punctuation Party Complete!</h2>
+      <div id="summary-score" class="summary-score">First-Try Score: 20 / 20</div>
+      <p id="summary-message" class="summary-message"></p>
+      <div class="summary-actions">
+        <button id="play-again-btn" type="button" class="btn-primary">Play Again</button>
+        <button id="play-shuffled-btn" type="button" class="btn-secondary">Shuffle &amp; Play Again</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       28 Sentences: Complete Sentences (All Commas Valid) vs. Comma Splices
+       Heavy mix of introductory phrases, lists, direct address, and appositives
+       ========================================================================== */
+    const SENTENCE_BANK = [
+      // --- WARM-UP (Clear Complete Sentences & Single-Comma Splices) ---
+      {
+        tier: "Warm-Up",
+        tierClass: "",
+        type: "SPLICE",
+        segments: [
+          "The DJ queued up the next playlist",
+          "everyone rushed back onto the dance floor."
+        ],
+        commas: [{ isSplice: true }],
+        answer: ".",
+        wrongChoiceHint: "Look closely at both sides of that comma: 'The DJ queued up the next playlist' and 'everyone rushed back onto the dance floor' are both complete sentences!",
+        successMsg: "Splice caught! You swapped the sneaky comma for a period and started the next sentence with a capital letter.",
+        hints: {
+          "!": "The first part is a calm statement rather than an excited shout—try a period (.).",
+          "?": "Is 'The DJ queued up the next playlist' asking a question? Try a period (.)."
+        }
+      },
+      {
+        tier: "Warm-Up",
+        tierClass: "",
+        type: "CS",
+        segments: [
+          "Leo",
+          "the disco ball spun slowly above the snack table."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma sets off 'Leo' in direct address inside one complete sentence—it belongs right there!"
+          }
+        ],
+        wrongChoiceHint: "There's only one complete thought here, and the comma after 'Leo' is a correct direct-address comma.",
+        successMsg: "All clear! That's a complete sentence with a direct-address comma."
+      },
+      {
+        tier: "Warm-Up",
+        tierClass: "",
+        type: "SPLICE",
+        segments: [
+          "Did you bring extra party hats for the table",
+          "more guests just walked through the front door."
+        ],
+        commas: [{ isSplice: true }],
+        answer: "?",
+        wrongChoiceHint: "Count the complete thoughts: 'Did you bring extra party hats for the table' is a full question, and 'more guests just walked through the front door' is a full statement.",
+        successMsg: "Great catch! Because the first complete thought asks a question, a question mark (?) fixes the splice."
+      },
+      {
+        tier: "Warm-Up",
+        tierClass: "",
+        type: "SPLICE",
+        segments: [
+          "Watch out for that spilled punch near the doorway",
+          "someone could easily slip on the tile."
+        ],
+        commas: [{ isSplice: true }],
+        answer: "!",
+        wrongChoiceHint: "Both halves can stand alone as sentences, joined only by a comma.",
+        successMsg: "Nice save! The warning at the start calls for an exclamation point (!)."
+      },
+      {
+        tier: "Warm-Up",
+        tierClass: "",
+        type: "CS",
+        segments: [
+          "Bright balloons",
+          "colorful streamers",
+          "and party horns decorated the room."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma separates items in a list ('Bright balloons, colorful streamers, and party horns') inside one complete sentence."
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma finishes the list in one complete sentence—no comma splice here!"
+          }
+        ],
+        wrongChoiceHint: "This is just one complete thought with list commas—no comma splice here!",
+        successMsg: "Spot on! That's a complete sentence with valid list commas."
+      },
+      {
+        tier: "Warm-Up",
+        tierClass: "",
+        type: "SPLICE",
+        segments: [
+          "The cupcakes are finally frosted",
+          "we can set them out before the games start."
+        ],
+        commas: [{ isSplice: true }],
+        answer: ".",
+        wrongChoiceHint: "Both 'The cupcakes are finally frosted' and 'we can set them out before the games start' are complete thoughts stuck together with a comma.",
+        successMsg: "Splice fixed! A period cleanly separates the two complete thoughts."
+      },
+
+      // --- LEVEL UP (Introductory Phrases, Direct Address, Lists, Appositives & Splices) ---
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "CS",
+        segments: [
+          "After the music stopped",
+          "the crowd cheered for one more song."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'After the music stopped' is an introductory phrase, not a complete sentence—that comma is used correctly!"
+          }
+        ],
+        wrongChoiceHint: "'After the music stopped' is only an introductory phrase, followed by one complete sentence. That comma is correct.",
+        successMsg: "All commas are correct! That comma sets off an introductory phrase inside one complete sentence."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "CS",
+        segments: [
+          "Maya",
+          "please hand me the serving tongs."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That direct-address comma sets off 'Maya' (the person being spoken to) correctly!"
+          }
+        ],
+        wrongChoiceHint: "That comma sets off the name of the person being spoken to ('Maya') correctly in one complete sentence.",
+        successMsg: "Well spotted! That direct-address comma is completely correct."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "CS",
+        segments: [
+          "Caleb",
+          "our playlist captain",
+          "queued up everyone's favorite songs."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma opens the appositive ('our playlist captain') renaming Caleb—it is completely correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma closes the appositive ('our playlist captain') inside one complete sentence—keep it!"
+          }
+        ],
+        wrongChoiceHint: "The commas around 'our playlist captain' set off an appositive inside one complete sentence—all commas are correct!",
+        successMsg: "Nice catch! Both appositive commas are used correctly in that complete sentence."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "SPLICE",
+        segments: [
+          "When the lights dimmed",
+          "the silver disco ball sparkled across the room",
+          "everyone smiled at the surprise."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'When the lights dimmed' is an introductory clause that can't stand alone. That comma is correct—check the other one!"
+          },
+          { isSplice: true }
+        ],
+        answer: ".",
+        wrongChoiceHint: "After the opening clause, two complete sentences are joined with a comma—a comma snuck into the party!",
+        successMsg: "Sharp eye! You kept the correct introductory comma and replaced the sneaky splice comma with a period."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "CS",
+        segments: [
+          "Surprisingly",
+          "the quietest guest won the trivia game."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'Surprisingly' is an introductory word—that comma is completely correct!"
+          }
+        ],
+        wrongChoiceHint: "There is only one complete thought here ('the quietest guest won the trivia game'), and the comma after 'Surprisingly' is correct.",
+        successMsg: "Nice job! That comma is correct, and it's a complete sentence."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "CS",
+        segments: [
+          "Jordan",
+          "did you refill the pitcher of lemonade?"
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma sets off 'Jordan' in direct address—it is completely correct!"
+          }
+        ],
+        wrongChoiceHint: "Setting off 'Jordan' with a comma is direct address inside one complete question—no comma splice here!",
+        successMsg: "All commas are correct! That's a complete question with a direct-address comma."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "SPLICE",
+        segments: [
+          "Before the cake came out",
+          "did you turn on the party camera",
+          "we want a picture of the candles."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'Before the cake came out' is an introductory clause, not a complete sentence. That comma is correct!"
+          },
+          { isSplice: true }
+        ],
+        answer: "?",
+        wrongChoiceHint: "Past the introductory clause, a question and a statement are joined only by a comma.",
+        successMsg: "Awesome! You kept the correct introductory comma and ended the question with a question mark (?)."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "CS",
+        segments: [
+          "At the stroke of midnight",
+          "confetti drifted down over the floor."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'At the stroke of midnight' is an opening prepositional phrase—that comma is correct!"
+          }
+        ],
+        wrongChoiceHint: "Only one complete thought is stated here, and the opening phrase comma is correct.",
+        successMsg: "Great call! All commas are correct, and it's a complete sentence."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "CS",
+        segments: [
+          "We stacked napkins",
+          "paper plates",
+          "and forks by the punch bowl."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That list comma separates 'napkins' and 'paper plates' inside one complete sentence—it belongs there!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That list comma finishes 'napkins, paper plates, and forks' inside one complete sentence—keep it!"
+          }
+        ],
+        wrongChoiceHint: "Those commas separate items in a list ('napkins, paper plates, and forks') inside one complete sentence.",
+        successMsg: "Spot on! Both list commas are correct in that complete sentence."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "SPLICE",
+        segments: [
+          "Right after the countdown ended",
+          "look at those giant balloons floating up",
+          "they almost touched the ceiling."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'Right after the countdown ended' is an introductory phrase that needs its comma. Check the second comma!"
+          },
+          { isSplice: true }
+        ],
+        answer: "!",
+        wrongChoiceHint: "After the opening phrase, two complete thoughts are joined with a comma.",
+        successMsg: "Spot on! The correct opening comma stays, and an exclamation point (!) fixes the splice."
+      },
+      {
+        tier: "Level Up",
+        tierClass: "tier-levelup",
+        type: "CS",
+        segments: [
+          "During the dance-off",
+          "everyone clapped along to the beat."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'During the dance-off' is an introductory phrase—that comma belongs right where it is!"
+          }
+        ],
+        wrongChoiceHint: "That's a single complete sentence starting with an introductory phrase—all commas are correct.",
+        successMsg: "Nice work! That introductory comma is right, and it's a complete sentence."
+      },
+
+      // --- CHALLENGE (Multi-Comma Lists, Direct Address, Appositives, Intro Commas & Splices) ---
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "CS",
+        segments: [
+          "We brought lemonade",
+          "pretzels",
+          "and fruit skewers to the table."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma separates 'lemonade' and 'pretzels' in a list—it is used correctly!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma is part of the snack list ('lemonade, pretzels, and fruit skewers') and is correct!"
+          }
+        ],
+        wrongChoiceHint: "Those commas just separate items in a list inside one complete sentence—all commas are correct here!",
+        successMsg: "All commas are correct! That's a complete sentence."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "Noah arranged the napkins",
+          "plates",
+          "and cups",
+          "he set them neatly near the balloons."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma separates items in a list and is correct! Look for where the first sentence ends."
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma is part of the list ('napkins, plates, and cups') and is correct. Look after the list!"
+          },
+          { isSplice: true }
+        ],
+        answer: ".",
+        wrongChoiceHint: "The first two commas separate a list correctly, but the third comma joins two complete sentences.",
+        successMsg: "Great detective work! You kept the correct list commas and fixed the comma splice with a period."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "CS",
+        segments: [
+          "Our host",
+          "Elena",
+          "greeted every guest at the open door."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma opens the appositive ('Elena', renaming 'Our host')—it is completely correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma closes the appositive ('Elena') inside one complete sentence—keep it!"
+          }
+        ],
+        wrongChoiceHint: "The two commas around 'Elena' set off extra information (an appositive) correctly inside one complete sentence.",
+        successMsg: "Sharp eye! Both commas around 'Elena' are correct inside one complete sentence."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "Our host",
+          "Elena",
+          "turned on the music",
+          "the dance floor filled up in seconds."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma opens the appositive ('Elena') and is correct. Keep it and look further down!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma closes the appositive ('Elena') and is correct. Look for where two full sentences are joined!"
+          },
+          { isSplice: true }
+        ],
+        answer: ".",
+        wrongChoiceHint: "Two commas set off 'Elena' correctly, and a third comma joins two complete sentences—a sneaky splice!",
+        successMsg: "Nicely done! Both correct commas around 'Elena' stayed, and the comma splice after 'music' got fixed."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "Sam",
+          "grab the extra chairs from the hall",
+          "more friends are arriving right now."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That first comma is direct address ('Sam, grab...') and is correct! Check the second comma."
+          },
+          { isSplice: true }
+        ],
+        answer: "!",
+        wrongChoiceHint: "The first comma sets off 'Sam' correctly, while the second comma joins two complete thoughts.",
+        successMsg: "Great catch! You kept the direct-address comma after 'Sam' and fixed the splice with an exclamation point (!)."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "CS",
+        segments: [
+          "In the corner",
+          "we hung blue",
+          "pink",
+          "and gold balloons."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'In the corner' is an introductory phrase—that comma is completely correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma separates 'blue' and 'pink' in the color list—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma is part of the color list ('blue, pink, and gold')—it is correct!"
+          }
+        ],
+        wrongChoiceHint: "The first comma sets off the opening phrase ('In the corner'), and the next two separate the balloon colors in a list.",
+        successMsg: "All three commas are correct! Opening phrase plus color list inside one complete sentence."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "The party playlist had upbeat songs",
+          "guests clapped to the rhythm",
+          "cheered",
+          "and danced."
+        ],
+        commas: [
+          { isSplice: true },
+          {
+            isSplice: false,
+            distractorHint: "That comma separates verbs in a list ('clapped, cheered, and danced') and is correct. Look earlier in the sentence!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma is part of the list at the end and is correct. Check where the first complete thought ends!"
+          }
+        ],
+        answer: ".",
+        wrongChoiceHint: "The first comma joins two complete sentences, while the later commas separate a list of actions correctly.",
+        successMsg: "Tricky splice caught! It snuck in early, while the correct list commas later in the sentence stayed."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "CS",
+        segments: [
+          "After setting out chips",
+          "dip",
+          "and cookies",
+          "Devon",
+          "turned on the disco lights."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma separates 'chips' and 'dip' in the snack list—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma is part of the snack list ('chips, dip, and cookies')—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma finishes the introductory phrase ('After setting out chips, dip, and cookies')—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma sets off 'Devon' in direct address—it is correct!"
+          }
+        ],
+        wrongChoiceHint: "Every comma here has a job: listing snacks, ending the opening phrase, and setting off 'Devon'—no comma splice!",
+        successMsg: "Impressive! All four commas belong, and it's one complete sentence."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "When the song fades out",
+          "can you start the next track",
+          "the crowd is ready for more",
+          "Leo."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'When the song fades out' is an introductory clause—that comma is correct!"
+          },
+          { isSplice: true },
+          {
+            isSplice: false,
+            distractorHint: "That comma sets off 'Leo' in direct address at the end and is correct. Look in the middle for where the question ends!"
+          }
+        ],
+        answer: "?",
+        wrongChoiceHint: "One comma introduces the clause correctly, one sets off 'Leo' correctly, and the middle comma joins two complete thoughts.",
+        successMsg: "Party pro! You kept the correct introductory and direct-address commas and fixed the splice with a question mark (?)."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "Tessa",
+          "pass out the ballots",
+          "markers",
+          "and scorecards",
+          "the talent show starts in two minutes."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That first comma is direct address ('Tessa, pass out...') and is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma separates items in a list ('ballots, markers, and scorecards') and is correct."
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma finishes the list of supplies correctly. Look right after 'scorecards'!"
+          },
+          { isSplice: true }
+        ],
+        answer: ".",
+        wrongChoiceHint: "Direct address and list commas are used properly, but a comma joins two complete sentences before 'the talent show starts'.",
+        successMsg: "Awesome focus! You kept the direct-address and list commas and fixed the splice with a period."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "CS",
+        segments: [
+          "Chloe",
+          "our DJ",
+          "picked songs",
+          "games",
+          "and trivia rounds for everyone."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma opens the appositive ('our DJ') renaming Chloe—it is completely correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma closes the appositive ('our DJ')—it is completely correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That list comma separates 'songs' and 'games'—it is completely correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That list comma finishes 'songs, games, and trivia rounds'—it is completely correct!"
+          }
+        ],
+        wrongChoiceHint: "Two commas set off 'our DJ' as an appositive, and two commas separate the list—all in one complete sentence!",
+        successMsg: "Nailed it! All four commas are correct in that complete sentence."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "Under the glowing disco ball",
+          "the streamers",
+          "banners",
+          "and balloons looked amazing",
+          "everyone cheered for the decorator"
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "'Under the glowing disco ball' is an introductory phrase—that comma is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma is part of the party decorations list ('streamers, banners, and balloons') and is correct."
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma finishes the list of decorations correctly. Look right after 'looked amazing'!"
+          },
+          { isSplice: true }
+        ],
+        answer: "!",
+        wrongChoiceHint: "After the correct opening phrase and decoration list, a comma joins two complete thoughts together.",
+        successMsg: "Grand finale solved! Every correct comma stayed, and an exclamation point (!) fixed the splice."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "CS",
+        segments: [
+          "Marcus",
+          "our trivia host",
+          "read clues",
+          "riddles",
+          "and bonus questions",
+          "Maya."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma opens the appositive ('our trivia host') renaming Marcus—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma closes the appositive ('our trivia host')—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That list comma separates 'clues' and 'riddles'—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That list comma finishes 'clues, riddles, and bonus questions'—it is correct!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That final comma sets off 'Maya' in direct address—it is correct!"
+          }
+        ],
+        wrongChoiceHint: "All five commas have a clear role—an appositive, a list, and direct address—inside one complete sentence!",
+        successMsg: "Master level! Appositive, list, and direct-address commas all working together in one complete sentence."
+      },
+      {
+        tier: "Challenge",
+        tierClass: "tier-challenge",
+        type: "SPLICE",
+        segments: [
+          "Nadia",
+          "our prize captain",
+          "packed stickers",
+          "bookmarks",
+          "and wristbands",
+          "we will hand them out after the game."
+        ],
+        commas: [
+          {
+            isSplice: false,
+            distractorHint: "That comma opens the appositive ('our prize captain') renaming Nadia—keep it!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That comma closes the appositive ('our prize captain')—keep it!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That list comma separates 'stickers' and 'bookmarks'—keep it!"
+          },
+          {
+            isSplice: false,
+            distractorHint: "That list comma finishes 'stickers, bookmarks, and wristbands'—keep it!"
+          },
+          { isSplice: true }
+        ],
+        answer: ".",
+        wrongChoiceHint: "The appositive and list commas are all right, while the last comma joins two complete sentences.",
+        successMsg: "Super sharp! You kept the appositive and list commas and replaced the splice comma with a period."
+      }
+    ];
+
+    /* ==========================================================================
+       Application State & DOM References
+       ========================================================================== */
+    let activeSentences = [];
+    let currentIndex = 0;
+    let firstTryScore = 0;
+    let hadMistakeOnCurrent = false;
+    let currentStep = "inspect"; // "inspect" | "fix" | "done"
+    let isSolved = false;
+    let selectedMark = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    const scoreDisplay = document.getElementById("score-display");
+    const soundToggle = document.getElementById("sound-toggle");
+    const soundIcon = document.getElementById("sound-icon");
+    const soundLabel = document.getElementById("sound-label");
+
+    const partyStatusLine = document.getElementById("party-status-line");
+    const bouncerCaption = document.getElementById("bouncer-caption");
+    const commaMouth = document.getElementById("comma-mouth");
+
+    const progressContainer = document.getElementById("progress-container");
+    const progressLabel = document.getElementById("progress-label");
+    const tierBadge = document.getElementById("tier-badge");
+    const progressPercent = document.getElementById("progress-percent");
+    const progressFill = document.getElementById("progress-fill");
+    const progressBarRole = document.getElementById("progress-bar-role");
+
+    const workspace = document.getElementById("workspace");
+    const phasePill = document.getElementById("phase-pill");
+    const instructionTip = document.getElementById("instruction-tip");
+    const sentenceCard = document.getElementById("sentence-card");
+
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackIcon = document.getElementById("feedback-icon");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackText = document.getElementById("feedback-text");
+    const capRuleNote = document.getElementById("cap-rule-note");
+
+    const partyCheckSection = document.getElementById("party-check-section");
+    const btnCs = document.getElementById("btn-cs");
+    const btnSplice = document.getElementById("btn-splice");
+    const choiceButtons = [btnCs, btnSplice];
+
+    const tilesSection = document.getElementById("tiles-section");
+    const tiles = Array.from(document.querySelectorAll(".tile"));
+    const nextBtn = document.getElementById("next-btn");
+    const nextBtnText = document.getElementById("next-btn-text");
+
+    const summaryScreen = document.getElementById("summary-screen");
+    const summaryScore = document.getElementById("summary-score");
+    const summaryMessage = document.getElementById("summary-message");
+    const playAgainBtn = document.getElementById("play-again-btn");
+    const playShuffledBtn = document.getElementById("play-shuffled-btn");
+    const confettiLayer = document.getElementById("confetti-layer");
+
+    /* ==========================================================================
+       Gentle Web Audio Feedback (Zero External Audio Files)
+       ========================================================================== */
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+
+        if (type === "success") {
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.001, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.11, now + i * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.24);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.25);
+          });
+        } else if (type === "hint") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } else if (type === "celebrate") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+            gain.gain.setValueAtTime(0.001, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.1 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.36);
+          });
+        }
+      } catch (err) {
+        // Ignore audio errors when restricted by browser settings
+      }
+    }
+
+    /* ==========================================================================
+       Utility & UI State Helpers
+       ========================================================================== */
+    function shuffleArray(list) {
+      const arr = list.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+      }
+      return arr;
+    }
+
+    function setBouncerMood(mood) {
+      if (mood === "happy") {
+        bouncerCaption.textContent = "Party Ready!";
+        commaMouth.setAttribute("d", "M12 26 Q16 31 20 26");
+      } else if (mood === "alert") {
+        bouncerCaption.textContent = "Comma Snuck In!";
+        commaMouth.setAttribute("d", "M12 28 Q16 24 20 28");
+      } else {
+        bouncerCaption.textContent = "Door Check";
+        commaMouth.setAttribute("d", "M12 27 Q16 24 20 27");
+      }
+    }
+
+    function updateProgressUI() {
+      const total = activeSentences.length;
+      const num = currentIndex + 1;
+      const percent = Math.round((num / total) * 100);
+      const item = activeSentences[currentIndex];
+
+      progressLabel.textContent = `Sentence ${num} of ${total}`;
+      tierBadge.textContent = item.tier;
+      tierBadge.className = `tier-badge ${item.tierClass || ""}`.trim();
+      progressPercent.textContent = `${percent}%`;
+      progressFill.style.width = `${percent}%`;
+      progressBarRole.setAttribute("aria-valuenow", String(percent));
+      scoreDisplay.textContent = `Score: ${firstTryScore} / ${total}`;
+    }
+
+    function clearFeedback() {
+      feedbackBox.className = "feedback-box";
+      feedbackIcon.textContent = "";
+      feedbackTitle.textContent = "";
+      feedbackText.textContent = "";
+      capRuleNote.classList.add("hidden");
+    }
+
+    function showFeedback(variant, icon, title, text, showCapRule = false) {
+      feedbackBox.className = `feedback-box visible ${variant}`;
+      feedbackIcon.textContent = icon;
+      feedbackTitle.textContent = title;
+      feedbackText.textContent = text;
+      if (showCapRule) {
+        capRuleNote.classList.remove("hidden");
+      } else {
+        capRuleNote.classList.add("hidden");
+      }
+    }
+
+    function clearSelectedTile() {
+      selectedMark = null;
+      tiles.forEach((tile) => tile.classList.remove("selected"));
+      document.querySelectorAll(".drop-zone").forEach((zone) => {
+        if (!isSolved) {
+          zone.classList.remove("ready-target");
+        }
+      });
+    }
+
+    function setTilesDisabled(disabled) {
+      tiles.forEach((tile) => {
+        tile.disabled = disabled;
+        tile.draggable = !disabled;
+      });
+    }
+
+    function resetChoiceButtons() {
+      choiceButtons.forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove("correct-choice", "wrong-choice");
+      });
+    }
+
+    function setChoiceButtonsDisabled(disabled) {
+      choiceButtons.forEach((btn) => {
+        btn.disabled = disabled;
+      });
+    }
+
+    /* ==========================================================================
+       Sentence Rendering & Two-Step Party Inspection
+       ========================================================================== */
+    function renderCurrentSentence() {
+      const item = activeSentences[currentIndex];
+      hadMistakeOnCurrent = false;
+      isSolved = false;
+      currentStep = "inspect";
+      clearSelectedTile();
+      clearFeedback();
+      resetChoiceButtons();
+      setTilesDisabled(true);
+      setBouncerMood("neutral");
+
+      partyCheckSection.classList.remove("hidden");
+      tilesSection.classList.add("hidden");
+      phasePill.textContent = "Step 1: Check the Commas";
+      phasePill.classList.remove("fix-phase");
+
+      partyStatusLine.textContent =
+        "No commas belong in the End Punctuation Party—are all these commas correct, or did a comma sneak in?";
+
+      instructionTip.innerHTML =
+        "Choose <strong>Complete Sentence (All Commas Correct)</strong> or <strong>Comma Splice Snuck Into the Party</strong> if a comma joins two full sentences.";
+
+      sentenceCard.classList.remove("solved");
+      sentenceCard.innerHTML = "";
+
+      if (item.commas && item.commas.length > 0) {
+        item.segments.forEach((segment, idx) => {
+          if (idx > 0 && item.commas[idx - 1].isSplice) {
+            const firstLetterSpan = document.createElement("span");
+            firstLetterSpan.id = "cap-letter";
+            firstLetterSpan.className = "cap-letter";
+            firstLetterSpan.textContent = segment.charAt(0);
+            sentenceCard.appendChild(firstLetterSpan);
+
+            const restSpan = document.createElement("span");
+            restSpan.textContent = segment.slice(1);
+            sentenceCard.appendChild(restSpan);
+          } else {
+            const segSpan = document.createElement("span");
+            segSpan.textContent = segment;
+            sentenceCard.appendChild(segSpan);
+          }
+
+          if (idx < item.commas.length) {
+            const dropZone = document.createElement("button");
+            dropZone.type = "button";
+            dropZone.className = "drop-zone locked-preview";
+            dropZone.dataset.commaIndex = String(idx);
+            dropZone.textContent = ",";
+            dropZone.disabled = true;
+            dropZone.setAttribute(
+              "aria-label",
+              `Comma ${idx + 1} of ${item.commas.length}`
+            );
+            attachDropZoneEvents(dropZone, idx);
+            sentenceCard.appendChild(dropZone);
+            sentenceCard.appendChild(document.createTextNode(" "));
+          }
+        });
+      } else {
+        const plainSpan = document.createElement("span");
+        plainSpan.textContent = item.segments[0];
+        sentenceCard.appendChild(plainSpan);
+      }
+
+      nextBtn.classList.add("hidden");
+      nextBtnText.textContent =
+        currentIndex === activeSentences.length - 1 ? "See Party Results" : "Next Sentence";
+
+      updateProgressUI();
+    }
+
+    function handlePartyChoice(chosenType, clickedBtn) {
+      if (currentStep !== "inspect" || isSolved) return;
+      const item = activeSentences[currentIndex];
+
+      if (chosenType === item.type) {
+        clickedBtn.classList.add("correct-choice");
+        setChoiceButtonsDisabled(true);
+        playTone("success");
+
+        if (item.type === "SPLICE") {
+          currentStep = "fix";
+          setBouncerMood("alert");
+          partyCheckSection.classList.add("hidden");
+          tilesSection.classList.remove("hidden");
+          setTilesDisabled(false);
+          phasePill.textContent = "Step 2: Swap Sneaky Comma for End Punctuation";
+          phasePill.classList.add("fix-phase");
+
+          document.querySelectorAll(".drop-zone").forEach((z) => {
+            z.disabled = false;
+            z.classList.remove("locked-preview");
+          });
+
+          partyStatusLine.textContent =
+            "A comma snuck in to join two complete sentences! Drag or tap a period (.), exclamation (!), or question mark (?) to replace it.";
+
+          if (item.commas.length > 1) {
+            instructionTip.innerHTML =
+              "<strong>Careful!</strong> Some commas are used correctly—swap the comma that joins <strong>two complete sentences</strong> for end punctuation.";
+          } else {
+            instructionTip.innerHTML =
+              "<strong>Drag</strong> a punctuation tile onto the highlighted comma — or <strong>tap a tile</strong>, then <strong>tap the comma</strong>.";
+          }
+
+          showFeedback(
+            "info",
+            "🚨",
+            "Comma Snuck Into the Party!",
+            "Now choose the right end punctuation (. ! ?) to replace the splice comma and start the next sentence."
+          );
+        } else {
+          // Complete Sentence (all commas valid)
+          currentStep = "done";
+          isSolved = true;
+          setBouncerMood("happy");
+          if (!hadMistakeOnCurrent) {
+            firstTryScore += 1;
+          }
+          updateProgressUI();
+          sentenceCard.classList.add("solved");
+          partyStatusLine.textContent = "All clear! Every comma in this complete sentence is used correctly.";
+          showFeedback("success", "🎉", "Complete Sentence!", item.successMsg);
+          nextBtn.classList.remove("hidden");
+          nextBtn.focus({ preventScroll: true });
+        }
+      } else {
+        hadMistakeOnCurrent = true;
+        clickedBtn.classList.add("wrong-choice");
+        setTimeout(() => clickedBtn.classList.remove("wrong-choice"), 450);
+        playTone("hint");
+        showFeedback("hint", "💡", "Check the sentence again!", item.wrongChoiceHint);
+      }
+    }
+
+    function attachDropZoneEvents(dropZone, commaIndex) {
+      dropZone.addEventListener("dragover", (e) => {
+        if (isSolved || currentStep !== "fix") return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        dropZone.classList.add("drag-over");
+      });
+
+      dropZone.addEventListener("dragenter", (e) => {
+        if (isSolved || currentStep !== "fix") return;
+        e.preventDefault();
+        dropZone.classList.add("drag-over");
+      });
+
+      dropZone.addEventListener("dragleave", () => {
+        dropZone.classList.remove("drag-over");
+      });
+
+      dropZone.addEventListener("drop", (e) => {
+        if (isSolved || currentStep !== "fix") return;
+        e.preventDefault();
+        dropZone.classList.remove("drag-over");
+        const mark = e.dataTransfer.getData("text/plain");
+        if (mark === "." || mark === "!" || mark === "?") {
+          evaluatePunctuationFix(mark, commaIndex, dropZone);
+        }
+      });
+
+      dropZone.addEventListener("click", () => {
+        if (isSolved || currentStep !== "fix") return;
+        if (selectedMark) {
+          evaluatePunctuationFix(selectedMark, commaIndex, dropZone);
+        } else {
+          showFeedback(
+            "info",
+            "👆",
+            "Pick an end-punctuation tile first!",
+            "Tap a period (.), exclamation point (!), or question mark (?) below, then tap the splice comma."
+          );
+        }
+      });
+    }
+
+    function triggerShake(dropZone) {
+      dropZone.classList.remove("shake");
+      void dropZone.offsetWidth;
+      dropZone.classList.add("shake");
+      setTimeout(() => {
+        dropZone.classList.remove("shake");
+      }, 450);
+    }
+
+    function evaluatePunctuationFix(mark, commaIndex, dropZone) {
+      if (isSolved || currentStep !== "fix") return;
+      const item = activeSentences[currentIndex];
+      const commaInfo = item.commas[commaIndex];
+      const capLetter = document.getElementById("cap-letter");
+
+      if (!commaInfo.isSplice) {
+        hadMistakeOnCurrent = true;
+        playTone("hint");
+        triggerShake(dropZone);
+
+        const hintText =
+          commaInfo.distractorHint ||
+          "That comma is used correctly! Keep correct commas and look for the one joining two complete sentences.";
+        showFeedback("hint", "🧐", "That comma is correct!", hintText);
+        return;
+      }
+
+      if (mark === item.answer) {
+        isSolved = true;
+        currentStep = "done";
+        setBouncerMood("happy");
+        if (!hadMistakeOnCurrent) {
+          firstTryScore += 1;
+        }
+        clearSelectedTile();
+        setTilesDisabled(true);
+        updateProgressUI();
+
+        document.querySelectorAll(".drop-zone").forEach((zone) => {
+          const idx = Number(zone.dataset.commaIndex);
+          zone.classList.remove("shake", "drag-over", "ready-target", "locked-preview");
+          if (idx === commaIndex) {
+            zone.textContent = mark;
+            zone.classList.add("solved-slot");
+            zone.setAttribute("aria-label", `Fixed with ${mark}`);
+          } else {
+            zone.classList.add("kept-comma");
+            zone.disabled = true;
+            zone.setAttribute("aria-label", "Correct comma kept");
+          }
+        });
+
+        if (capLetter) {
+          capLetter.textContent = capLetter.textContent.toUpperCase();
+          capLetter.classList.add("capitalized-pop");
+        }
+
+        sentenceCard.classList.add("solved");
+        partyStatusLine.textContent = "Splice fixed! Correct commas stayed, and end punctuation took over.";
+        playTone("success");
+        showFeedback("success", "🎉", "Comma splice fixed!", item.successMsg, true);
+
+        nextBtn.classList.remove("hidden");
+        nextBtn.focus({ preventScroll: true });
+      } else {
+        hadMistakeOnCurrent = true;
+        playTone("hint");
+        triggerShake(dropZone);
+
+        const defaultHint =
+          "Read the first complete sentence out loud—which end mark (. ! ?) matches its tone?";
+        const hintText = (item.hints && item.hints[mark]) || defaultHint;
+        showFeedback("hint", "💡", "Not quite—try another mark!", hintText);
+      }
+    }
+
+    /* ==========================================================================
+       Summary Screen & Confetti Celebration
+       ========================================================================== */
+    function launchConfetti() {
+      confettiLayer.innerHTML = "";
+      const colors = ["#7c3aed", "#db2777", "#10b981", "#f59e0b", "#06b6d4", "#6366f1"];
+      const count = 56;
+
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        confettiLayer.appendChild(piece);
+      }
+
+      setTimeout(() => {
+        confettiLayer.innerHTML = "";
+      }, 4800);
+    }
+
+    function showSummary() {
+      const total = activeSentences.length;
+      workspace.style.display = "none";
+      progressContainer.style.display = "none";
+      document.querySelector(".party-banner").style.display = "none";
+      summaryScreen.classList.add("active");
+
+      summaryScore.textContent = `First-Try Score: ${firstTryScore} / ${total}`;
+
+      if (firstTryScore === total) {
+        summaryMessage.textContent =
+          "End Punctuation Party MVP! You spotted every comma that snuck in, kept every correct comma, and picked the exact right end punctuation on your first try.";
+      } else if (firstTryScore >= Math.ceil(total * 0.75)) {
+        summaryMessage.textContent =
+          "Great job! You caught most comma splices and kept correct commas right where they belong.";
+      } else {
+        summaryMessage.textContent =
+          "Nice work making it through all 28 party sentences! Try another round to sharpen your comma-splice radar.";
+      }
+
+      playTone("celebrate");
+      launchConfetti();
+    }
+
+    function startNewSession(shouldShuffle = false) {
+      if (shouldShuffle) {
+        const warmup = shuffleArray(SENTENCE_BANK.filter((s) => s.tier === "Warm-Up"));
+        const levelUp = shuffleArray(SENTENCE_BANK.filter((s) => s.tier === "Level Up"));
+        const challenge = shuffleArray(SENTENCE_BANK.filter((s) => s.tier === "Challenge"));
+        activeSentences = [...warmup, ...levelUp, ...challenge];
+      } else {
+        activeSentences = SENTENCE_BANK.slice();
+      }
+      currentIndex = 0;
+      firstTryScore = 0;
+      summaryScreen.classList.remove("active");
+      confettiLayer.innerHTML = "";
+      document.querySelector(".party-banner").style.display = "grid";
+      workspace.style.display = "block";
+      progressContainer.style.display = "block";
+      renderCurrentSentence();
+    }
+
+    /* ==========================================================================
+       Event Listeners (Party Check, Drag, Tap, Sound, Keyboard)
+       ========================================================================== */
+    btnCs.addEventListener("click", () => handlePartyChoice("CS", btnCs));
+    btnSplice.addEventListener("click", () => handlePartyChoice("SPLICE", btnSplice));
+
+    tiles.forEach((tile) => {
+      const mark = tile.dataset.mark;
+
+      tile.addEventListener("dragstart", (e) => {
+        if (isSolved || currentStep !== "fix") {
+          e.preventDefault();
+          return;
+        }
+        e.dataTransfer.setData("text/plain", mark);
+        e.dataTransfer.effectAllowed = "move";
+        tile.classList.add("dragging");
+      });
+
+      tile.addEventListener("dragend", () => {
+        tile.classList.remove("dragging");
+        document.querySelectorAll(".drop-zone").forEach((zone) => {
+          zone.classList.remove("drag-over");
+        });
+      });
+
+      tile.addEventListener("click", () => {
+        if (isSolved || currentStep !== "fix") return;
+
+        if (selectedMark === mark) {
+          clearSelectedTile();
+          return;
+        }
+
+        clearSelectedTile();
+        selectedMark = mark;
+        tile.classList.add("selected");
+
+        document.querySelectorAll(".drop-zone").forEach((zone) => {
+          zone.classList.add("ready-target");
+        });
+      });
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < activeSentences.length - 1) {
+        currentIndex += 1;
+        renderCurrentSentence();
+      } else {
+        showSummary();
+      }
+    });
+
+    playAgainBtn.addEventListener("click", () => startNewSession(false));
+    playShuffledBtn.addEventListener("click", () => startNewSession(true));
+
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+      soundIcon.textContent = soundEnabled ? "🔊" : "🔇";
+      soundLabel.textContent = soundEnabled ? "Sound On" : "Sound Off";
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (summaryScreen.classList.contains("active")) return;
+
+      if (currentStep === "fix" && !isSolved && (e.key === "." || e.key === "!" || e.key === "?")) {
+        e.preventDefault();
+        const zones = document.querySelectorAll(".drop-zone");
+        if (zones.length === 1) {
+          evaluatePunctuationFix(e.key, 0, zones[0]);
+        } else {
+          const matchingTile = tiles.find((t) => t.dataset.mark === e.key);
+          if (matchingTile) matchingTile.click();
+        }
+      } else if (currentStep === "done" && isSolved && e.key === "Enter" && document.activeElement !== nextBtn) {
+        e.preventDefault();
+        nextBtn.click();
+      }
+    });
+
+    // Initialize Activity on Load
+    startNewSession(false);
+  </script>
+</body>
+</html>
