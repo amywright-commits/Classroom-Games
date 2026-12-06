@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission Control: Sentence Repair (F, RO, Splice, CS)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Base typography and deep-space background */
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #0b1120;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.12), transparent 40%);
+            color: #f8fafc;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Card hover elevation */
+        .mission-card {
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                        border-color 0.25s ease,
+                        box-shadow 0.25s ease;
+        }
+
+        .mission-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px -10px rgba(56, 189, 248, 0.25);
+        }
+
+        /* Subtle feedback animations */
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInSlide 0.28s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-6 md:p-8 selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Header Section -->
+    <header class="w-full max-w-5xl text-center mb-8 sm:mb-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-mono-tech uppercase tracking-wider mb-3">
+            <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+            Grammar Diagnostics System v2.0
+        </div>
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent mb-3">
+            MISSION CONTROL: SENTENCE REPAIR
+        </h1>
+        <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto">
+            Spot and fix Fragments (F), Run-Ons (RO), Comma Splices (Splice), and Complete Sentences (CS).
+        </p>
+
+        <!-- Error Type Legend -->
+        <div class="mt-5 flex flex-wrap justify-center gap-3 sm:gap-4 text-xs sm:text-sm font-mono-tech">
+            <div class="flex items-center gap-2 bg-slate-900/70 border border-slate-800 px-3 py-1.5 rounded-full">
+                <span class="w-2.5 h-2.5 bg-sky-400 rounded-full"></span>
+                <span class="text-slate-300">F: Fragment</span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-900/70 border border-slate-800 px-3 py-1.5 rounded-full">
+                <span class="w-2.5 h-2.5 bg-rose-500 rounded-full"></span>
+                <span class="text-slate-300">RO: Run-On</span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-900/70 border border-slate-800 px-3 py-1.5 rounded-full">
+                <span class="w-2.5 h-2.5 bg-amber-400 rounded-full"></span>
+                <span class="text-slate-300">Splice: Comma Splice</span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-900/70 border border-slate-800 px-3 py-1.5 rounded-full">
+                <span class="w-2.5 h-2.5 bg-emerald-400 rounded-full"></span>
+                <span class="text-slate-300">CS: Complete Sentence</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mission Selection Screen -->
+    <main id="mission-selection" class="w-full max-w-5xl">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+
+            <!-- Mission 1 Card -->
+            <button type="button" onclick="startMission(1)" class="mission-card group bg-slate-900/80 border-2 border-slate-800 hover:border-sky-400 p-6 rounded-2xl text-left flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sky-400 font-mono-tech text-xs font-bold tracking-wider">MISSION #1</span>
+                        <span id="badge-m1" class="hidden text-xs font-mono-tech bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold mb-2 text-white group-hover:text-sky-300 transition-colors">The Lab Report Leak</h2>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                        Sort through everyday and lab sentences to identify Fragments (F), Run-Ons (RO), Comma Splices (Splice), and Complete Sentences (CS).
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+                    <span class="bg-sky-500/10 text-sky-400 px-3 py-1 rounded-full text-xs font-semibold">Basic Identify • 15 Logs</span>
+                    <span class="text-slate-400 group-hover:text-sky-400 text-sm font-semibold transition-colors">Launch →</span>
+                </div>
+            </button>
+
+            <!-- Mission 2 Card -->
+            <button type="button" onclick="startMission(2)" class="mission-card group bg-slate-900/80 border-2 border-slate-800 hover:border-purple-400 p-6 rounded-2xl text-left flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-purple-400 font-mono-tech text-xs font-bold tracking-wider">MISSION #2</span>
+                        <span id="badge-m2" class="hidden text-xs font-mono-tech bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold mb-2 text-white group-hover:text-purple-300 transition-colors">Deep Space Transmission</h2>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                        Longer, trickier transmissions! Watch out for long fragments, hidden comma splices, and well-built complete sentences.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+                    <span class="bg-purple-500/10 text-purple-400 px-3 py-1 rounded-full text-xs font-semibold">Intermediate Identify • 15 Logs</span>
+                    <span class="text-slate-400 group-hover:text-purple-400 text-sm font-semibold transition-colors">Launch →</span>
+                </div>
+            </button>
+
+            <!-- Mission 3 Card -->
+            <button type="button" onclick="startMission(3)" class="mission-card group bg-slate-900/80 border-2 border-slate-800 hover:border-emerald-400 p-6 rounded-2xl text-left flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-emerald-400 font-mono-tech text-xs font-bold tracking-wider">MISSION #3</span>
+                        <span id="badge-m3" class="hidden text-xs font-mono-tech bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold mb-2 text-white group-hover:text-emerald-300 transition-colors">Orbital Repair Bay</h2>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                        Turn broken Fragments, Run-Ons, and Comma Splices into proper Complete Sentences (CS) by choosing the best repair.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+                    <span class="bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full text-xs font-semibold">Repair Mode • 15 Logs</span>
+                    <span class="text-slate-400 group-hover:text-emerald-400 text-sm font-semibold transition-colors">Launch →</span>
+                </div>
+            </button>
+
+            <!-- Mission 4 Card -->
+            <button type="button" onclick="startMission(4)" class="mission-card group bg-slate-900/80 border-2 border-slate-800 hover:border-amber-400 p-6 rounded-2xl text-left flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-amber-400 font-mono-tech text-xs font-bold tracking-wider">MISSION #4</span>
+                        <span id="badge-m4" class="hidden text-xs font-mono-tech bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold mb-2 text-white group-hover:text-amber-300 transition-colors">Commander's Gauntlet</h2>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                        A 20-question rapid-fire mix of everyday sentences and challenge problems covering all four categories (F, RO, Splice, CS).
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+                    <span class="bg-amber-500/10 text-amber-400 px-3 py-1 rounded-full text-xs font-semibold">Master Drill • 20 Logs</span>
+                    <span class="text-slate-400 group-hover:text-amber-400 text-sm font-semibold transition-colors">Launch →</span>
+                </div>
+            </button>
+
+        </div>
+
+        <!-- Quick Reference Guide (Matches Classroom Chart) -->
+        <section class="mt-8 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 sm:p-6">
+            <h3 class="text-sm font-mono-tech uppercase tracking-wider text-slate-400 mb-4">Quick Reference Guide</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="font-bold text-sky-400 mb-1">fragment (F)</div>
+                        <p class="text-slate-300 mb-2">an incomplete thought</p>
+                    </div>
+                    <p class="text-xs text-slate-400 italic border-t border-slate-800/80 pt-2">Ex: Running to the park.</p>
+                </div>
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="font-bold text-rose-400 mb-1">run-on (RO)</div>
+                        <p class="text-slate-300 mb-2">two or more complete thoughts joined together incorrectly</p>
+                    </div>
+                    <p class="text-xs text-slate-400 italic border-t border-slate-800/80 pt-2">Ex: The dog barked loudly the neighbors complained.</p>
+                </div>
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="font-bold text-amber-400 mb-1">comma splice (Splice)</div>
+                        <p class="text-xs text-slate-500 font-mono-tech mb-1">(type of RO)</p>
+                        <p class="text-slate-300 mb-2">two complete thoughts joined together incorrectly <span class="text-rose-400 font-semibold">with a comma</span></p>
+                    </div>
+                    <p class="text-xs text-slate-400 italic border-t border-slate-800/80 pt-2">Ex: The rain was pouring, I stayed inside.</p>
+                </div>
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="font-bold text-emerald-400 mb-1">complete sentence (CS)</div>
+                        <p class="text-slate-300 mb-2">a complete thought with a subject and verb</p>
+                    </div>
+                    <p class="text-xs text-slate-400 italic border-t border-slate-800/80 pt-2">Ex: The cat purred contentedly on the windowsill.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Game Screen (Hidden by default) -->
+    <section id="game-screen" class="hidden w-full max-w-3xl">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl">
+            <!-- Top HUD -->
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                <div>
+                    <span id="mission-label" class="block text-xs font-mono-tech uppercase tracking-wider text-slate-400">MISSION #1</span>
+                    <span id="progress-text" class="font-mono-tech text-sm sm:text-base font-bold text-sky-400">LOG ENTRY: 1/10</span>
+                </div>
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="bg-slate-950/80 border border-slate-800 px-3 py-1.5 rounded-xl font-mono-tech text-xs sm:text-sm">
+                        SCORE: <span id="live-score" class="text-emerald-400 font-bold">0</span>
+                    </div>
+                    <div id="streak-badge" class="hidden bg-amber-500/10 border border-amber-500/30 text-amber-300 px-3 py-1.5 rounded-xl font-mono-tech text-xs sm:text-sm">
+                        🔥 <span id="streak-count">0</span>
+                    </div>
+                    <button type="button" onclick="exitMission()" class="text-xs sm:text-sm text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 px-3 py-1.5 rounded-xl transition-colors">
+                        Abort
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-8">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- Prompt / Sentence Area -->
+            <div class="mb-7 text-center">
+                <div id="error-tag-container" class="hidden mb-3">
+                    <span id="error-tag" class="inline-block px-3 py-1 rounded-full text-xs font-mono-tech font-bold uppercase tracking-wider"></span>
+                </div>
+                <p id="sentence-display" class="text-xl sm:text-2xl md:text-3xl font-medium leading-relaxed text-white bg-slate-950/60 border border-slate-800/80 rounded-2xl p-5 sm:p-7">
+                    Loading mission data...
+                </p>
+            </div>
+
+            <!-- Answer Controls: Identify Mode (Missions 1, 2 & 4) -->
+            <div id="identify-controls" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6">
+                <button type="button" data-choice="F" onclick="checkIdentifyAnswer('F')" class="answer-btn py-3.5 px-5 bg-sky-600/90 hover:bg-sky-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl font-bold text-base transition-all transform active:scale-95 shadow-lg shadow-sky-950/40">
+                    FRAGMENT (F) <span class="hidden sm:inline text-xs font-mono-tech opacity-75 ml-1">[1]</span>
+                </button>
+                <button type="button" data-choice="RO" onclick="checkIdentifyAnswer('RO')" class="answer-btn py-3.5 px-5 bg-rose-600/90 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl font-bold text-base transition-all transform active:scale-95 shadow-lg shadow-rose-950/40">
+                    RUN-ON (RO) <span class="hidden sm:inline text-xs font-mono-tech opacity-75 ml-1">[2]</span>
+                </button>
+                <button type="button" data-choice="Splice" onclick="checkIdentifyAnswer('Splice')" class="answer-btn py-3.5 px-5 bg-amber-600/90 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl font-bold text-base transition-all transform active:scale-95 shadow-lg shadow-amber-950/40">
+                    COMMA SPLICE (Splice) <span class="hidden sm:inline text-xs font-mono-tech opacity-75 ml-1">[3]</span>
+                </button>
+                <button type="button" data-choice="CS" onclick="checkIdentifyAnswer('CS')" class="answer-btn py-3.5 px-5 bg-emerald-600/90 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl font-bold text-base transition-all transform active:scale-95 shadow-lg shadow-emerald-950/40">
+                    COMPLETE SENTENCE (CS) <span class="hidden sm:inline text-xs font-mono-tech opacity-75 ml-1">[4]</span>
+                </button>
+            </div>
+
+            <!-- Answer Controls: Repair Mode (Mission 3) -->
+            <div id="repair-controls" class="hidden flex flex-col gap-3 mb-6">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Feedback Panel -->
+            <div id="feedback-panel" class="hidden rounded-2xl p-5 border animate-fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div id="feedback-title" class="text-lg font-bold"></div>
+                        <p id="feedback-explanation" class="text-sm text-slate-300 leading-relaxed"></p>
+                        <div id="feedback-fix-box" class="mt-2 pt-2 border-t border-slate-700/60 text-sm">
+                            <span class="font-mono-tech text-xs uppercase text-emerald-400 mr-2">Repaired:</span>
+                            <span id="feedback-fix" class="text-slate-100 font-medium"></span>
+                        </div>
+                    </div>
+                    <button type="button" id="next-btn" onclick="nextQuestion()" class="shrink-0 bg-white text-slate-950 hover:bg-sky-100 px-6 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95">
+                        Next Log →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final Score & Debrief Screen -->
+    <section id="final-screen" class="hidden w-full max-w-3xl animate-fade-in">
+        <div class="bg-slate-900/90 p-6 sm:p-10 rounded-3xl border border-slate-800 shadow-2xl text-center">
+            <div id="final-emoji" class="text-5xl sm:text-6xl mb-3">🚀</div>
+            <h2 id="final-heading" class="text-3xl sm:text-4xl font-bold mb-2">Mission Complete!</h2>
+            <p id="final-subtitle" class="text-slate-400 mb-6">All logs have been processed and secured.</p>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto mb-8">
+                <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-xs font-mono-tech text-slate-400 uppercase mb-1">Score</div>
+                    <div id="final-score" class="text-2xl sm:text-3xl font-bold text-emerald-400">0/10</div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-xs font-mono-tech text-slate-400 uppercase mb-1">Accuracy</div>
+                    <div id="final-accuracy" class="text-2xl sm:text-3xl font-bold text-sky-400">0%</div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-xs font-mono-tech text-slate-400 uppercase mb-1">Rank</div>
+                    <div id="final-rank" class="text-lg sm:text-xl font-bold text-purple-400 mt-1">Cadet</div>
+                </div>
+            </div>
+
+            <!-- Missed Items Review -->
+            <div id="debrief-section" class="hidden text-left mb-8">
+                <h3 class="text-sm font-mono-tech uppercase tracking-wider text-rose-400 mb-3">Logs Requiring Review</h3>
+                <div id="debrief-list" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap justify-center gap-3">
+                <button type="button" onclick="retryMission()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-7 py-3.5 rounded-full font-bold text-base transition-colors">
+                    Retry Mission
+                </button>
+                <button type="button" onclick="exitMission()" class="bg-sky-600 hover:bg-sky-500 px-8 py-3.5 rounded-full font-bold text-base shadow-lg shadow-sky-950/50 transition-colors">
+                    Return to Mission Control
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * Mission Dataset: 65 total problems across 4 missions using exact classroom terminology:
+         * - F: Fragment (an incomplete thought)
+         * - RO: Run-On (two or more complete thoughts joined together incorrectly)
+         * - Splice: Comma Splice, a type of RO (two complete thoughts joined together incorrectly with a comma)
+         * - CS: Complete Sentence (a complete thought with a subject and verb)
+         */
+        const missions = {
+            1: {
+                title: "MISSION #1: THE LAB REPORT LEAK",
+                mode: "identify",
+                questions: [
+                    {
+                        text: "Running to the park.",
+                        type: "F",
+                        explanation: "This is an incomplete thought—it has no subject and no main verb.",
+                        fix: "Maya was running to the park."
+                    },
+                    {
+                        text: "The dog barked loudly the neighbors complained.",
+                        type: "RO",
+                        explanation: "Two complete thoughts are joined together incorrectly with no punctuation between them.",
+                        fix: "The dog barked loudly, and the neighbors complained."
+                    },
+                    {
+                        text: "The rain was pouring, I stayed inside.",
+                        type: "Splice",
+                        explanation: "Two complete thoughts are joined together incorrectly with only a comma.",
+                        fix: "The rain was pouring, so I stayed inside."
+                    },
+                    {
+                        text: "The cat purred contentedly on the windowsill.",
+                        type: "CS",
+                        explanation: "This is a complete thought with a subject ('The cat') and a verb ('purred').",
+                        fix: null
+                    },
+                    {
+                        text: "Because the server was down for maintenance.",
+                        type: "F",
+                        explanation: "Starting with 'Because' makes this an incomplete thought that needs a main clause.",
+                        fix: "We paused testing because the server was down for maintenance."
+                    },
+                    {
+                        text: "The computer crashed again, I didn't save my work.",
+                        type: "Splice",
+                        explanation: "Two complete thoughts are joined together incorrectly with a comma.",
+                        fix: "The computer crashed again, and I didn't save my work."
+                    },
+                    {
+                        text: "The firewall is active the hackers cannot get through.",
+                        type: "RO",
+                        explanation: "Two complete thoughts are joined together incorrectly with no punctuation or conjunction.",
+                        fix: "The firewall is active, so the hackers cannot get through."
+                    },
+                    {
+                        text: "After the update finished successfully.",
+                        type: "F",
+                        explanation: "This is an incomplete thought—it leaves the reader wondering what happened after the update.",
+                        fix: "After the update finished successfully, the system rebooted."
+                    },
+                    {
+                        text: "Our science teacher explained the experiment clearly.",
+                        type: "CS",
+                        explanation: "This is a complete thought with a subject ('Our science teacher') and a verb ('explained').",
+                        fix: null
+                    },
+                    {
+                        text: "She checked the code, she found a logic error.",
+                        type: "Splice",
+                        explanation: "Two complete thoughts are joined together incorrectly with a comma.",
+                        fix: "She checked the code; she found a logic error."
+                    },
+                    {
+                        text: "The database is full we need more storage.",
+                        type: "RO",
+                        explanation: "Two complete thoughts are joined together incorrectly without punctuation.",
+                        fix: "The database is full. We need more storage."
+                    },
+                    {
+                        text: "When the bell rang, the students packed up their backpacks.",
+                        type: "CS",
+                        explanation: "This is a complete thought: the dependent clause ('When the bell rang') is properly joined to a subject and verb ('the students packed').",
+                        fix: null
+                    },
+                    {
+                        text: "Under the heavy wooden desk in the corner.",
+                        type: "F",
+                        explanation: "This is just a prepositional phrase—an incomplete thought with no subject or verb.",
+                        fix: "The missing cable was hiding under the heavy wooden desk in the corner."
+                    },
+                    {
+                        text: "The alarm sounded loudly, everyone evacuated the lab.",
+                        type: "Splice",
+                        explanation: "Two complete thoughts are joined together incorrectly with a comma.",
+                        fix: "The alarm sounded loudly, so everyone evacuated the lab."
+                    },
+                    {
+                        text: "Dr. Vance calibrated the laser it aligned perfectly.",
+                        type: "RO",
+                        explanation: "Two complete thoughts are joined together incorrectly between 'laser' and 'it'.",
+                        fix: "Dr. Vance calibrated the laser, and it aligned perfectly."
+                    }
+                ]
+            },
+            2: {
+                title: "MISSION #2: DEEP SPACE TRANSMISSION",
+                mode: "identify",
+                questions: [
+                    {
+                        text: "The oxygen levels are stable, however, the reserve tanks are leaking.",
+                        type: "Splice",
+                        explanation: "Two complete thoughts are joined together incorrectly with a comma before 'however'. Use a semicolon instead.",
+                        fix: "The oxygen levels are stable; however, the reserve tanks are leaking."
+                    },
+                    {
+                        text: "Although the navigation array detected an asteroid field directly ahead of the shuttle.",
+                        type: "F",
+                        explanation: "Even though it is long, 'Although' makes this an incomplete thought.",
+                        fix: "Although the navigation array detected an asteroid field, the pilot stayed calm."
+                    },
+                    {
+                        text: "Solar flares disrupted the antenna we lost contact with Houston for three hours.",
+                        type: "RO",
+                        explanation: "Two complete thoughts are joined together incorrectly with no punctuation between 'antenna' and 'we'.",
+                        fix: "Solar flares disrupted the antenna, and we lost contact with Houston for three hours."
+                    },
+                    {
+                        text: "Although the storm delayed the rocket launch, the crew remained focused and patient.",
+                        type: "CS",
+                        explanation: "This is a complete thought! It has a subject ('the crew') and verb ('remained') properly joined to the opening clause.",
+                        fix: null
+                    },
+                    {
+                        text: "The thrusters fired on schedule, therefore, the craft entered lunar orbit smoothly.",
+                        type: "Splice",
+                        explanation: "Two complete thoughts are joined together incorrectly with a comma before 'therefore'.",
+                        fix: "The thrusters fired on schedule; therefore, the craft entered lunar orbit smoothly."
+                    },
+                    {
+                        text: "Floating silently past the observation deck toward the distant nebula.",
+                        type: "F",
+                        explanation: "This is an incomplete thought—it has no subject and no main verb.",
+                        fix: "A derelict satellite was floating silently past the observation deck toward the distant nebula."
+                    },
+                    {
+                        text: "Captain Reyes checked the fuel gauge it was dropping faster than expected.",
+                        type: "RO",
+                        explanation: "Two complete thoughts are joined together incorrectly with zero punctuation.",
+                        fix: "Captain Reyes checked the fuel gauge; it was dropping faster than expected."
+                    },
+                    {
+                        text: "The upgraded rover collects soil samples and sends photos back to Earth every morning.",
+                        type: "CS",
+                        explanation: "This is a complete thought with one subject ('The upgraded rover') and two verbs ('collects' and 'sends').",
+                        fix: null
+                    },
+                    {
+                        text: "Whenever the cryo-chambers drop below their optimal temperature threshold.",
+                        type: "F",
+                        explanation: "Starting with 'Whenever' makes this an incomplete thought.",
+                        fix: "An alert triggers whenever the cryo-chambers drop below their optimal temperature threshold."
+                    },
+                    {
+                        text: "We decoded the distress beacon, it came from an uncharted moon.",
+                        type: "Splice",
+                        explanation: "Two complete thoughts are joined together incorrectly with a comma.",
+                        fix: "We decoded the distress beacon; it came from an uncharted moon."
+                    },
+                    {
+                        text: "The hull shields held steady the meteor shower lasted nearly twenty minutes.",
+                        type: "RO",
+                        explanation: "Two complete thoughts are joined together incorrectly between 'steady' and 'the'.",
+                        fix: "The hull shields held steady, even though the meteor shower lasted nearly twenty minutes."
+                    },
+                    {
+                        text: "The upgraded communications satellite orbiting the outer rings of Saturn.",
+                        type: "F",
+                        explanation: "This is an incomplete thought—it has a subject, but 'orbiting' needs a helping verb like 'is'.",
+                        fix: "The upgraded communications satellite is orbiting the outer rings of Saturn."
+                    },
+                    {
+                        text: "The mission commander reviewed the checklist; everything was ready for liftoff.",
+                        type: "CS",
+                        explanation: "This is a complete sentence because a semicolon properly joins two related complete thoughts.",
+                        fix: null
+                    },
+                    {
+                        text: "The radar pinged twice, then it went completely silent.",
+                        type: "Splice",
+                        explanation: "Two complete thoughts are joined together incorrectly with a comma before 'then'.",
+                        fix: "The radar pinged twice, and then it went completely silent."
+                    },
+                    {
+                        text: "Before sunrise, the engineers inspected every panel on the solar wing.",
+                        type: "CS",
+                        explanation: "This is a complete thought with a subject ('the engineers') and a verb ('inspected').",
+                        fix: null
+                    }
+                ]
+            },
+            3: {
+                title: "MISSION #3: ORBITAL REPAIR BAY",
+                mode: "repair",
+                questions: [
+                    {
+                        text: "The rover's battery died, the solar panels were covered in dust.",
+                        type: "Splice",
+                        explanation: "Using 'because' turns the second part into a dependent clause, forming a Complete Sentence (CS).",
+                        options: [
+                            { text: "The rover's battery died because the solar panels were covered in dust.", correct: true },
+                            { text: "The rover's battery died the solar panels were covered in dust.", correct: false },
+                            { text: "Because the rover's battery died, and the solar panels were covered in dust.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "The launch window closed the crew had to wait until Tuesday.",
+                        type: "RO",
+                        explanation: "Adding a comma and 'so' properly connects both complete thoughts into a Complete Sentence (CS).",
+                        options: [
+                            { text: "The launch window closed, so the crew had to wait until Tuesday.", correct: true },
+                            { text: "The launch window closed, the crew had to wait until Tuesday.", correct: false },
+                            { text: "When the launch window closed and the crew had to wait until Tuesday.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "Before the airlock seal locked completely into place.",
+                        type: "F",
+                        explanation: "Adding a subject and verb ('The warning light flashed') turns the incomplete thought into a Complete Sentence (CS).",
+                        options: [
+                            { text: "The warning light flashed before the airlock seal locked completely into place.", correct: true },
+                            { text: "Before the airlock seal locked completely into place, triggering the alarm.", correct: false },
+                            { text: "The warning light flashed, the airlock seal locked completely into place.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "Telemetry looked normal, however, the altitude sensor was drifting.",
+                        type: "Splice",
+                        explanation: "A semicolon before 'however' and a comma after it fixes the Comma Splice.",
+                        options: [
+                            { text: "Telemetry looked normal; however, the altitude sensor was drifting.", correct: true },
+                            { text: "Telemetry looked normal however the altitude sensor was drifting.", correct: false },
+                            { text: "Although telemetry looked normal, however, the altitude sensor was drifting.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "The coolant pipe burst engineers rushed to shut the main valve.",
+                        type: "RO",
+                        explanation: "Adding a comma and 'and' fixes the Run-On and creates a Complete Sentence (CS).",
+                        options: [
+                            { text: "The coolant pipe burst, and engineers rushed to shut the main valve.", correct: true },
+                            { text: "The coolant pipe burst, engineers rushed to shut the main valve.", correct: false },
+                            { text: "The coolant pipe bursting while engineers rushed to shut the main valve.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "Waiting for the orbital trajectory to recalculate on the main screen.",
+                        type: "F",
+                        explanation: "Adding a subject ('The flight crew') and helping verb ('was') turns the Fragment into a Complete Sentence (CS).",
+                        options: [
+                            { text: "The flight crew was waiting for the orbital trajectory to recalculate on the main screen.", correct: true },
+                            { text: "Waiting for the orbital trajectory, recalculating on the main screen.", correct: false },
+                            { text: "The flight crew waited, the orbital trajectory recalculated on the main screen.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "The heat shield was damaged, landing would be too risky.",
+                        type: "Splice",
+                        explanation: "Replacing the comma with a period separates the two complete thoughts properly.",
+                        options: [
+                            { text: "The heat shield was damaged. Landing would be too risky.", correct: true },
+                            { text: "The heat shield was damaged landing would be too risky.", correct: false },
+                            { text: "Since the heat shield was damaged and landing would be too risky.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "Gravity dropped to zero tools began floating around the cabin.",
+                        type: "RO",
+                        explanation: "A semicolon properly joins two closely related complete thoughts.",
+                        options: [
+                            { text: "Gravity dropped to zero; tools began floating around the cabin.", correct: true },
+                            { text: "Gravity dropped to zero, tools began floating around the cabin.", correct: false },
+                            { text: "As gravity dropped to zero and tools began floating around the cabin.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "Even though the backup generator kicked on within seconds.",
+                        type: "F",
+                        explanation: "Adding a complete thought ('the lights flickered') fixes the Fragment.",
+                        options: [
+                            { text: "Even though the backup generator kicked on within seconds, the lights flickered.", correct: true },
+                            { text: "Even though the backup generator kicking on within seconds.", correct: false },
+                            { text: "The backup generator kicked on within seconds, the lights still flickered.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "The rain was pouring, I stayed inside.",
+                        type: "Splice",
+                        explanation: "Adding 'so' after the comma properly joins the two complete thoughts.",
+                        options: [
+                            { text: "The rain was pouring, so I stayed inside.", correct: true },
+                            { text: "The rain was pouring I stayed inside.", correct: false },
+                            { text: "Because the rain was pouring, and I stayed inside.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "The dog barked loudly the neighbors complained.",
+                        type: "RO",
+                        explanation: "Separating the two complete thoughts with a period fixes the Run-On.",
+                        options: [
+                            { text: "The dog barked loudly. The neighbors complained.", correct: true },
+                            { text: "The dog barked loudly, the neighbors complained.", correct: false },
+                            { text: "The dog barking loudly while the neighbors complained.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "Running down the hallway with a stack of lab folders.",
+                        type: "F",
+                        explanation: "Adding a subject ('Sam') and verb ('tripped') completes the thought.",
+                        options: [
+                            { text: "Sam tripped while running down the hallway with a stack of lab folders.", correct: true },
+                            { text: "Running down the hallway, holding a stack of lab folders.", correct: false },
+                            { text: "Sam ran down the hallway, he carried a stack of lab folders.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "I studied for the grammar quiz, I felt confident on test day.",
+                        type: "Splice",
+                        explanation: "Adding 'so' after the comma turns the Comma Splice into a Complete Sentence (CS).",
+                        options: [
+                            { text: "I studied for the grammar quiz, so I felt confident on test day.", correct: true },
+                            { text: "I studied for the grammar quiz I felt confident on test day.", correct: false },
+                            { text: "Since I studied for the grammar quiz, so I felt confident on test day.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "The concert tickets sold out fast we missed our chance to go.",
+                        type: "RO",
+                        explanation: "Using a comma and 'and' properly connects both complete thoughts.",
+                        options: [
+                            { text: "The concert tickets sold out fast, and we missed our chance to go.", correct: true },
+                            { text: "The concert tickets sold out fast, we missed our chance to go.", correct: false },
+                            { text: "When the concert tickets sold out fast and we missed our chance to go.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "Which made the entire class burst out laughing.",
+                        type: "F",
+                        explanation: "Replacing 'Which' with a clear subject ('His joke') creates a Complete Sentence (CS).",
+                        options: [
+                            { text: "His joke made the entire class burst out laughing.", correct: true },
+                            { text: "Which making the entire class burst out laughing.", correct: false },
+                            { text: "He told a joke, it made the entire class burst out laughing.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            4: {
+                title: "MISSION #4: COMMANDER'S GAUNTLET",
+                mode: "identify",
+                questions: [
+                    {
+                        text: "My phone battery died during lunch, I couldn't text my mom.",
+                        type: "Splice",
+                        explanation: "Two complete thoughts are joined together incorrectly with a comma.",
+                        fix: "My phone battery died during lunch, so I couldn't text my mom."
+                    },
+                    {
+                        text: "Because I forgot to set my alarm last night.",
+                        type: "F",
+                        explanation: "This is an incomplete thought starting with 'Because'.",
+                        fix: "I missed the bus because I forgot to set my alarm last night."
+                    },
+                    {
+                        text: "The pizza arrived hot everyone grabbed a slice immediately.",
+                        type: "RO",
+                        explanation: "Two complete thoughts are joined together incorrectly with no punctuation.",
+                        fix: "The pizza arrived hot, and everyone grabbed a slice immediately."
+                    },
+                    {
+                        text: "After soccer practice, Marcus drank two full bottles of water.",
+                        type: "CS",
+                        explanation: "This is a complete thought with a subject ('Marcus') and a verb ('drank').",
+                        fix: null
+                    },
+                    {
+                        text: "Walking along the icy sidewalk after the snowstorm.",
+                        type: "F",
+                        explanation: "This is an incomplete thought—it lacks a subject and a main verb.",
+                        fix: "We were walking along the icy sidewalk after the snowstorm."
+                    },
+                    {
+                        text: "I love reading mystery novels, my brother prefers graphic novels.",
+                        type: "Splice",
+                        explanation: "Two complete thoughts are joined together incorrectly with a comma.",
+                        fix: "I love reading mystery novels, but my brother prefers graphic novels."
+                    },
+                    {
+                        text: "The movie was really long we stayed until the very end of the credits.",
+                        type: "RO",
+                        explanation: "Two complete thoughts are joined together incorrectly without punctuation or a conjunction.",
+                        fix: "The movie was really long, yet we stayed until the very end of the credits."
+                    },
+                    {
+                        text: "The librarian recommended a thrilling science fiction book to our class.",
+                        type: "CS",
+                        explanation: "This is a complete thought with a subject ('The librarian') and a verb ('recommended').",
+                        fix: null
+                    },
+                    {
+                        text: "Unless we finish painting the poster before third period.",
+                        type: "F",
+                        explanation: "Starting with 'Unless' makes this an incomplete thought.",
+                        fix: "We won't be ready unless we finish painting the poster before third period."
+                    },
+                    {
+                        text: "The coach blew the whistle, the players sprinted to the sideline.",
+                        type: "Splice",
+                        explanation: "Two complete thoughts are joined together incorrectly with a comma.",
+                        fix: "The coach blew the whistle, and the players sprinted to the sideline."
+                    },
+                    {
+                        text: "We packed our tents early the sky was turning dark gray.",
+                        type: "RO",
+                        explanation: "Two complete thoughts are joined together incorrectly between 'early' and 'the'.",
+                        fix: "We packed our tents early because the sky was turning dark gray."
+                    },
+                    {
+                        text: "Even though it was freezing outside, the fans cheered loudly from the bleachers.",
+                        type: "CS",
+                        explanation: "This is a complete thought—the dependent clause is properly followed by a subject ('the fans') and verb ('cheered').",
+                        fix: null
+                    },
+                    {
+                        text: "A tall stack of overdue library books sitting on the kitchen counter.",
+                        type: "F",
+                        explanation: "This is an incomplete thought because 'sitting' is not a main verb without a helping verb like 'was'.",
+                        fix: "A tall stack of overdue library books was sitting on the kitchen counter."
+                    },
+                    {
+                        text: "The bakery ran out of chocolate donuts, I bought a blueberry muffin instead.",
+                        type: "Splice",
+                        explanation: "Two complete thoughts are joined together incorrectly with a comma.",
+                        fix: "The bakery ran out of chocolate donuts, so I bought a blueberry muffin instead."
+                    },
+                    {
+                        text: "She practiced the piano every afternoon she nailed her recital piece.",
+                        type: "RO",
+                        explanation: "Two complete thoughts are joined together incorrectly with no punctuation.",
+                        fix: "She practiced the piano every afternoon, and she nailed her recital piece."
+                    },
+                    {
+                        text: "My best friend moved to another state, but we still video chat every weekend.",
+                        type: "CS",
+                        explanation: "This is a complete sentence! Two complete thoughts are joined correctly with a comma and 'but'.",
+                        fix: null
+                    },
+                    {
+                        text: "Whenever the fire truck races past our school with its sirens blaring.",
+                        type: "F",
+                        explanation: "This is an incomplete thought—it tells 'whenever', but doesn't tell what happens.",
+                        fix: "Everyone looks out the window whenever the fire truck races past our school."
+                    },
+                    {
+                        text: "The test was challenging, however, almost everyone earned a high score.",
+                        type: "Splice",
+                        explanation: "Two complete thoughts are joined together incorrectly with a comma before 'however'.",
+                        fix: "The test was challenging; however, almost everyone earned a high score."
+                    },
+                    {
+                        text: "The lights flickered twice the entire neighborhood suddenly went dark.",
+                        type: "RO",
+                        explanation: "Two complete thoughts are joined together incorrectly between 'twice' and 'the'.",
+                        fix: "The lights flickered twice, and the entire neighborhood suddenly went dark."
+                    },
+                    {
+                        text: "During the assembly, the principal announced the winners of the art contest.",
+                        type: "CS",
+                        explanation: "This is a complete thought with a subject ('the principal') and a verb ('announced').",
+                        fix: null
+                    }
+                ]
+            }
+        };
+
+        // Application State
+        let activeMissionId = null;
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let isAnswered = false;
+        let missedLogs = [];
+        let bestScores = {};
+
+        // Load saved best scores safely
+        try {
+            const saved = localStorage.getItem('sentence_repair_best_scores');
+            if (saved) bestScores = JSON.parse(saved);
+        } catch (err) {
+            bestScores = {};
+        }
+
+        // Utility: Fisher-Yates shuffle
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+        // Utility: Full readable name for classroom codes
+        function getTypeName(type) {
+            if (type === 'F') return 'Fragment (F)';
+            if (type === 'RO') return 'Run-On (RO)';
+            if (type === 'Splice') return 'Comma Splice (Splice)';
+            return 'Complete Sentence (CS)';
+        }
+
+        // Update mission cards with best score badges
+        function updateMissionBadges() {
+            [1, 2, 3, 4].forEach((id) => {
+                const badge = document.getElementById(`badge-m${id}`);
+                if (badge && bestScores[id] !== undefined) {
+                    const total = missions[id].questions.length;
+                    badge.textContent = `Best: ${bestScores[id]}/${total}`;
+                    badge.classList.remove('hidden');
+                }
+            });
+        }
+
+        // Start a selected mission
+        function startMission(id) {
+            const mission = missions[id];
+            if (!mission) return;
+
+            activeMissionId = id;
+            activeQuestions = shuffleArray(mission.questions);
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            isAnswered = false;
+            missedLogs = [];
+
+            document.getElementById('mission-selection').classList.add('hidden');
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            document.getElementById('mission-label').textContent = mission.title;
+            updateHUD();
+            loadQuestion();
+        }
+
+        // Retry the currently selected mission
+        function retryMission() {
+            if (activeMissionId) {
+                startMission(activeMissionId);
+            }
+        }
+
+        // Return to the mission selection menu
+        function exitMission() {
+            activeMissionId = null;
+            isAnswered = false;
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('mission-selection').classList.remove('hidden');
+            updateMissionBadges();
+        }
+
+        // Update score, streak, and progress bar
+        function updateHUD() {
+            const total = activeQuestions.length;
+            document.getElementById('progress-text').textContent = `LOG ENTRY: ${Math.min(currentIndex + 1, total)}/${total}`;
+            document.getElementById('live-score').textContent = score;
+
+            const pct = (currentIndex / total) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                document.getElementById('streak-count').textContent = streak;
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+        }
+
+        // Render the current question
+        function loadQuestion() {
+            if (currentIndex >= activeQuestions.length) {
+                showFinalResults();
+                return;
+            }
+
+            isAnswered = false;
+            const mission = missions[activeMissionId];
+            const q = activeQuestions[currentIndex];
+
+            updateHUD();
+
+            // Reset feedback panel
+            const feedbackPanel = document.getElementById('feedback-panel');
+            feedbackPanel.classList.add('hidden');
+
+            // Set sentence text
+            document.getElementById('sentence-display').textContent = q.text;
+
+            const identifyControls = document.getElementById('identify-controls');
+            const repairControls = document.getElementById('repair-controls');
+            const errorTagContainer = document.getElementById('error-tag-container');
+
+            if (mission.mode === 'identify') {
+                errorTagContainer.classList.add('hidden');
+                repairControls.classList.add('hidden');
+                identifyControls.classList.remove('hidden');
+
+                // Re-enable identification buttons
+                document.querySelectorAll('#identify-controls .answer-btn').forEach((btn) => {
+                    btn.disabled = false;
+                    btn.classList.remove('ring-4', 'ring-white/70', 'ring-emerald-400', 'ring-rose-400');
+                });
+            } else {
+                // Repair Mode (Mission 3)
+                identifyControls.classList.add('hidden');
+                repairControls.classList.remove('hidden');
+                errorTagContainer.classList.remove('hidden');
+
+                const errorTag = document.getElementById('error-tag');
+                const tagColors = {
+                    RO: 'bg-rose-500/15 text-rose-400 border border-rose-500/30',
+                    Splice: 'bg-amber-500/15 text-amber-400 border border-amber-500/30',
+                    F: 'bg-sky-500/15 text-sky-400 border border-sky-500/30',
+                    CS: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                };
+                errorTag.className = `inline-block px-3 py-1 rounded-full text-xs font-mono-tech font-bold uppercase tracking-wider ${tagColors[q.type]}`;
+                errorTag.textContent = `Detected: ${getTypeName(q.type)} — Choose the Complete Sentence (CS)`;
+                // Shuffle and render repair options
+                const shuffledOptions = shuffleArray(q.options);
+                repairControls.innerHTML = '';
+
+                shuffledOptions.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'repair-btn w-full text-left p-4 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 border border-slate-700 hover:border-sky-400 text-slate-100 text-sm sm:text-base transition-all flex items-start gap-3 disabled:cursor-not-allowed';
+                    btn.innerHTML = `
+                        <span class="shrink-0 w-6 h-6 rounded-lg bg-slate-900 border border-slate-700 text-sky-400 font-mono-tech text-xs flex items-center justify-center mt-0.5">${idx + 1}</span>
+                        <span class="leading-relaxed">${opt.text}</span>
+                    `;
+                    btn.onclick = () => checkRepairAnswer(opt, btn, shuffledOptions);
+                    repairControls.appendChild(btn);
+                });
+            }
+        }
+
+        // Handle answer in Identify Mode (Missions 1 & 2)
+        function checkIdentifyAnswer(userChoice) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = activeQuestions[currentIndex];
+            const isCorrect = userChoice === q.type;
+
+            // Lock buttons and highlight selection
+            document.querySelectorAll('#identify-controls .answer-btn').forEach((btn) => {
+                btn.disabled = true;
+                if (btn.dataset.choice === q.type) {
+                    btn.classList.add('ring-4', 'ring-emerald-400');
+                } else if (btn.dataset.choice === userChoice && !isCorrect) {
+                    btn.classList.add('ring-4', 'ring-rose-400');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+                missedLogs.push({
+                    sentence: q.text,
+                    answer: getTypeName(q.type),
+                    fix: q.fix || "Already a Complete Sentence (CS) — no repair needed."
+                });
+            }
+
+            updateHUD();
+            showFeedback(
+                isCorrect,
+                isCorrect ? `✓ ACCESS GRANTED: Correct — ${getTypeName(q.type)}.` : `✗ ACCESS DENIED: That was a ${getTypeName(q.type)}.`,
+                q.explanation,
+                q.fix
+            );
+        }
+
+        // Handle answer in Repair Mode (Mission 3)
+        function checkRepairAnswer(selectedOpt, clickedBtn, allOptions) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = activeQuestions[currentIndex];
+            const isCorrect = selectedOpt.correct;
+            const correctOpt = allOptions.find((o) => o.correct);
+
+            const buttons = document.querySelectorAll('#repair-controls .repair-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (allOptions[idx].correct) {
+                    btn.classList.remove('border-slate-700', 'bg-slate-800/80');
+                    btn.classList.add('border-emerald-400', 'bg-emerald-500/15', 'text-emerald-100');
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.classList.remove('border-slate-700', 'bg-slate-800/80');
+                    btn.classList.add('border-rose-500', 'bg-rose-500/15', 'text-rose-100');
+                } else {
+                    btn.classList.add('opacity-45');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+                missedLogs.push({
+                    sentence: q.text,
+                    answer: getTypeName(q.type),
+                    fix: correctOpt.text
+                });
+            }
+
+            updateHUD();
+            showFeedback(
+                isCorrect,
+                isCorrect ? '✓ REPAIR COMPLETE: Sentence successfully restored!' : '✗ REPAIR FAILED: That option still contains a grammar error.',
+                q.explanation,
+                correctOpt.text
+            );
+        }
+
+        // Display feedback box with explanation and repaired sentence (when applicable)
+        function showFeedback(isCorrect, title, explanation, fixText) {
+            const panel = document.getElementById('feedback-panel');
+            const titleEl = document.getElementById('feedback-title');
+            const expEl = document.getElementById('feedback-explanation');
+            const fixBox = document.getElementById('feedback-fix-box');
+            const fixEl = document.getElementById('feedback-fix');
+            const nextBtn = document.getElementById('next-btn');
+
+            panel.classList.remove('hidden', 'bg-emerald-950/50', 'border-emerald-500/40', 'bg-rose-950/50', 'border-rose-500/40');
+            if (isCorrect) {
+                panel.classList.add('bg-emerald-950/50', 'border-emerald-500/40');
+                titleEl.className = 'text-base sm:text-lg font-bold text-emerald-400';
+            } else {
+                panel.classList.add('bg-rose-950/50', 'border-rose-500/40');
+                titleEl.className = 'text-base sm:text-lg font-bold text-rose-400';
+            }
+
+            titleEl.textContent = title;
+            expEl.textContent = explanation;
+
+            if (fixText) {
+                fixBox.classList.remove('hidden');
+                fixEl.textContent = fixText;
+            } else {
+                fixBox.classList.add('hidden');
+                fixEl.textContent = '';
+            }
+
+            const isLast = currentIndex === activeQuestions.length - 1;
+            nextBtn.textContent = isLast ? 'View Mission Debrief →' : 'Next Log →';
+        }
+
+        // Advance to the next question
+        function nextQuestion() {
+            if (!isAnswered) return;
+            currentIndex++;
+            loadQuestion();
+        }
+
+        // Display final results, accuracy, rank, and missed-item debrief
+        function showFinalResults() {
+            const total = activeQuestions.length;
+            const accuracy = Math.round((score / total) * 100);
+
+            // Save best score if improved
+            if (bestScores[activeMissionId] === undefined || score > bestScores[activeMissionId]) {
+                bestScores[activeMissionId] = score;
+                try {
+                    localStorage.setItem('sentence_repair_best_scores', JSON.stringify(bestScores));
+                } catch (err) {
+                    // Ignore storage errors in restricted environments
+                }
+            }
+
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('final-screen').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = `${score}/${total}`;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            let rank = 'Cadet';
+            let emoji = '🛰️';
+            let heading = 'Mission Complete!';
+
+            if (accuracy === 100) {
+                rank = 'Commander';
+                emoji = '🏆';
+                heading = 'Flawless Transmission!';
+            } else if (accuracy >= 80) {
+                rank = 'Specialist';
+                emoji = '🚀';
+                heading = 'Mission Accomplished!';
+            } else if (accuracy >= 60) {
+                rank = 'Technician';
+                emoji = '🔧';
+                heading = 'Systems Stabilized';
+            } else {
+                rank = 'Cadet';
+                emoji = '📡';
+                heading = 'More Diagnostics Needed';
+            }
+
+            document.getElementById('final-emoji').textContent = emoji;
+            document.getElementById('final-heading').textContent = heading;
+            document.getElementById('final-rank').textContent = rank;
+
+            // Populate missed items review
+            const debriefSection = document.getElementById('debrief-section');
+            const debriefList = document.getElementById('debrief-list');
+            debriefList.innerHTML = '';
+
+            if (missedLogs.length > 0) {
+                debriefSection.classList.remove('hidden');
+                missedLogs.forEach((item) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-sm';
+                    card.innerHTML = `
+                        <div class="text-slate-300 font-medium mb-1">"${item.sentence}"</div>
+                        <div class="text-xs font-mono-tech text-rose-400 mb-1.5">Error Type: ${item.answer}</div>
+                        <div class="text-xs text-emerald-400"><span class="font-mono-tech uppercase mr-1">Fix:</span> ${item.fix}</div>
+                    `;
+                    debriefList.appendChild(card);
+                });
+            } else {
+                debriefSection.classList.add('hidden');
+            }
+        }
+
+        // Keyboard shortcuts for faster practice (1, 2, 3 to answer; Enter/Space for Next)
+        document.addEventListener('keydown', (e) => {
+            if (!activeMissionId) return;
+            const gameVisible = !document.getElementById('game-screen').classList.contains('hidden');
+            if (!gameVisible) return;
+
+            const mission = missions[activeMissionId];
+
+            if (!isAnswered) {
+                if (mission.mode === 'identify') {
+                    if (e.key === '1') checkIdentifyAnswer('F');
+                    if (e.key === '2') checkIdentifyAnswer('RO');
+                    if (e.key === '3') checkIdentifyAnswer('Splice');
+                    if (e.key === '4') checkIdentifyAnswer('CS');
+                } else {
+                    const idx = parseInt(e.key, 10) - 1;
+                    if (idx >= 0 && idx <= 2) {
+                        const btns = document.querySelectorAll('#repair-controls .repair-btn');
+                        if (btns[idx]) btns[idx].click();
+                    }
+                }
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                nextQuestion();
+            }
+        });
+
+        // Initialize mission badges on load
+        updateMissionBadges();
+    </script>
+</body>
+</html>
