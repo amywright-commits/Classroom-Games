@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muffin & Crumb Sort: Complete Sentences vs. Fragments</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Warm, bright bakery aesthetic */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fffbf2;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(251, 191, 36, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.11), transparent 36%),
+                radial-gradient(circle at 75% 88%, rgba(249, 115, 22, 0.11), transparent 40%);
+            color: #292524;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .font-mono-badge {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Batch card hover */
+        .batch-card {
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                        border-color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .batch-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px -10px rgba(180, 83, 9, 0.16);
+        }
+
+        /* Tactile draggable sentence cards */
+        .sort-card {
+            touch-action: manipulation;
+            user-select: none;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .sort-card:hover:not(.sort-locked) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px -6px rgba(120, 53, 15, 0.18);
+        }
+
+        .sort-card:active:not(.sort-locked) {
+            cursor: grabbing;
+        }
+
+        .card-dragging {
+            opacity: 0.45;
+            transform: scale(0.97);
+        }
+
+        .card-selected {
+            border-color: #0284c7 !important;
+            background-color: #f0f9ff !important;
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.25);
+        }
+
+        .drop-zone-active {
+            transform: scale(1.01);
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.30);
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-pop {
+            animation: popIn 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-6 md:p-8 selection:bg-amber-200 selection:text-amber-950">
+
+    <!-- Reusable Inline SVG Definitions for Muffin (CS) & Crumb (F) -->
+    <svg class="hidden" aria-hidden="true">
+        <!-- Whole Muffin Icon = Complete Sentence (CS) -->
+        <symbol id="icon-muffin" viewBox="0 0 64 64">
+            <path d="M16 34 L20 56 C20.5 58 22 59 24 59 L40 59 C42 59 43.5 58 44 56 L48 34 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="25" y1="36" x2="26.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="32" y1="36" x2="32" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="39" y1="36" x2="37.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 34 C10 25 16 14 24 12 C27 8 37 8 40 12 C48 14 54 25 52 34 C51 37 47 38 43 37 C39 39 35 39 32 37 C29 39 25 39 21 37 C17 38 13 37 12 34 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M22 17 C26 14 34 14 39 17" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="23" cy="24" r="3" fill="#4338ca"/>
+            <circle cx="35" cy="20" r="3" fill="#4338ca"/>
+            <circle cx="42" cy="28" r="2.8" fill="#4338ca"/>
+            <circle cx="29" cy="30" r="2.6" fill="#4338ca"/>
+            <circle cx="19" cy="31" r="2.2" fill="#4338ca"/>
+        </symbol>
+
+        <!-- Crumb Icon = Fragment (F) -->
+        <symbol id="icon-crumb" viewBox="0 0 64 64">
+            <path d="M16 42 L22 28 L35 24 L43 33 L39 45 L25 48 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="29" cy="35" r="2.6" fill="#4338ca"/>
+            <path d="M44 43 L51 37 L56 44 L51 50 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M10 49 L14 45 L18 50 L13 54 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="45" cy="23" r="2.8" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+            <circle cx="17" cy="22" r="2.2" fill="#fcd34d" stroke="#92400e" stroke-width="1.8"/>
+            <circle cx="34" cy="54" r="2.3" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+        </symbol>
+    </svg>
+
+    <!-- Header Section -->
+    <header class="w-full max-w-5xl text-center mb-7">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300/80 text-amber-800 text-xs font-mono-badge uppercase tracking-wider mb-3">
+            <span>Hands-On Bakery Sort</span>
+            <span>•</span>
+            <span>6 Batches (48 Cards)</span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-stone-800 mb-2.5 flex items-center justify-center flex-wrap gap-3">
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+            <span>Muffin <span class="text-amber-600">&amp;</span> Crumb Sort</span>
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-crumb"></use></svg>
+        </h1>
+
+        <p class="text-stone-600 text-base sm:text-lg max-w-2xl mx-auto">
+            Drag and drop each sentence card onto the <strong>Muffin Tray (Complete Sentences)</strong> or the <strong>Crumb Tray (Fragments)</strong>.
+        </p>
+    </header>
+
+    <!-- HOME SCREEN: Batch Selection -->
+    <main id="home-screen" class="w-full max-w-5xl">
+        <!-- Classroom Definitions Reference Bar -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-7">
+            <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 shadow-sm flex items-start gap-4">
+                <div class="shrink-0 w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+                    <svg class="w-11 h-11" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                </div>
+                <div>
+                    <div class="flex items-center flex-wrap gap-2 mb-1">
+                        <h2 class="font-display text-xl font-bold text-emerald-800">complete sentence (CS)</h2>
+                        <span class="text-xs font-mono-badge bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Muffin Tray</span>
+                    </div>
+                    <p class="text-stone-700 text-sm mb-2">a complete thought with a subject and verb</p>
+                    <p class="text-xs text-stone-500 italic bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-1.5">
+                        Example: The cat purred contentedly on the windowsill.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white border-2 border-amber-200 rounded-2xl p-4 sm:p-5 shadow-sm flex items-start gap-4">
+                <div class="shrink-0 w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center">
+                    <svg class="w-11 h-11" aria-hidden="true"><use href="#icon-crumb"></use></svg>
+                </div>
+                <div>
+                    <div class="flex items-center flex-wrap gap-2 mb-1">
+                        <h2 class="font-display text-xl font-bold text-amber-800">fragment (F)</h2>
+                        <span class="text-xs font-mono-badge bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Crumb Tray</span>
+                    </div>
+                    <p class="text-stone-700 text-sm mb-2">an incomplete thought</p>
+                    <p class="text-xs text-stone-500 italic bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-1.5">
+                        Example: Running to the park.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Overall Progress Bar -->
+        <div class="bg-white border border-stone-200 rounded-2xl p-4 mb-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">🧺</span>
+                <div>
+                    <div class="text-xs font-mono-badge uppercase tracking-wider text-stone-500">Bakery Progress</div>
+                    <div id="overall-progress-text" class="font-display text-lg font-bold text-stone-800">0 of 48 cards mastered</div>
+                </div>
+            </div>
+            <div class="w-full sm:w-56 h-3 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
+                <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- 6 Batches Grid -->
+        <div id="batch-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Rendered dynamically from batchData -->
+        </div>
+    </main>
+
+    <!-- SORTING WORKSPACE SCREEN (Hidden by default) -->
+    <section id="sort-screen" class="hidden w-full max-w-5xl animate-pop">
+        <div class="bg-white border-2 border-stone-200 rounded-3xl p-4 sm:p-7 shadow-xl shadow-amber-900/5">
+
+            <!-- Workspace Top Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-stone-200">
+                <div>
+                    <span id="active-batch-tag" class="block text-xs font-mono-badge uppercase tracking-wider text-amber-700 font-bold">BATCH 1 OF 6</span>
+                    <h2 id="active-batch-title" class="font-display text-2xl sm:text-3xl font-bold text-stone-800">Backyard &amp; Outdoors</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" id="reset-batch-btn" onclick="resetCurrentBatch()" class="text-xs sm:text-sm text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 px-3.5 py-2 rounded-xl font-semibold transition-colors">
+                        Reset Cards
+                    </button>
+                    <button type="button" onclick="returnHome()" class="text-xs sm:text-sm text-stone-700 hover:text-stone-950 bg-amber-100 hover:bg-amber-200 border border-amber-300/80 px-3.5 py-2 rounded-xl font-semibold transition-colors">
+                        ← All Batches
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Result Banner (Shown after checking) -->
+            <div id="result-banner" class="hidden mb-6 rounded-2xl p-4 sm:p-5 border-2 animate-pop">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div id="result-emoji" class="text-4xl shrink-0">🎉</div>
+                        <div>
+                            <h3 id="result-heading" class="font-display text-xl sm:text-2xl font-bold"></h3>
+                            <p id="result-subtext" class="text-sm text-stone-700"></p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <button type="button" id="fix-missed-btn" onclick="retryMissedCards()" class="hidden px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition-colors">
+                            Fix Missed Cards
+                        </button>
+                        <button type="button" id="next-batch-btn" onclick="goToNextBatch()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors">
+                            Next Batch →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unsorted Cards Pile -->
+            <div id="unsorted-zone"
+                 ondragover="handleDragOver(event, 'unsorted')"
+                 ondragleave="handleDragLeave(event)"
+                 ondrop="handleDrop(event, 'unsorted')"
+                 onclick="handleZoneTap('unsorted')"
+                 class="bg-stone-50/90 border-2 border-dashed border-stone-300 rounded-2xl p-4 sm:p-5 mb-6 transition-all">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="font-display text-lg font-bold text-stone-800">Sentence Cards</span>
+                        <span id="unsorted-count-badge" class="text-xs font-mono-badge font-bold bg-stone-200 text-stone-700 px-2.5 py-0.5 rounded-full">8 left</span>
+                    </div>
+                    <span id="instruction-hint" class="text-xs sm:text-sm text-stone-500">
+                        Drag cards into a tray, or <strong>tap a card</strong> then <strong>tap a tray</strong>.
+                    </span>
+                </div>
+
+                <div id="unsorted-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[76px]">
+                    <!-- Unsorted draggable cards render here -->
+                </div>
+            </div>
+
+            <!-- Side-by-Side Bakery Trays -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                <!-- MUFFIN TRAY: Complete Sentences (CS) -->
+                <div id="tray-CS"
+                     ondragover="handleDragOver(event, 'CS')"
+                     ondragleave="handleDragLeave(event)"
+                     ondrop="handleDrop(event, 'CS')"
+                     onclick="handleZoneTap('CS')"
+                     class="bg-emerald-50/75 border-2 border-dashed border-emerald-400 rounded-2xl p-4 sm:p-5 flex flex-col min-h-[270px] transition-all cursor-pointer">
+                    <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-emerald-200">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-white border border-emerald-200 flex items-center justify-center shadow-sm shrink-0">
+                                <svg class="w-9 h-9" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-emerald-900 leading-tight">Muffin Tray</h3>
+                                <p class="text-xs text-emerald-700 font-semibold">Complete Sentences (CS)</p>
+                            </div>
+                        </div>
+                        <span id="count-CS" class="text-xs font-mono-badge font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full">0 cards</span>
+                    </div>
+
+                    <div id="tray-cards-CS" class="flex-1 space-y-2.5">
+                        <!-- Dropped CS cards render here -->
+                    </div>
+                </div>
+
+                <!-- CRUMB TRAY: Fragments (F) -->
+                <div id="tray-F"
+                     ondragover="handleDragOver(event, 'F')"
+                     ondragleave="handleDragLeave(event)"
+                     ondrop="handleDrop(event, 'F')"
+                     onclick="handleZoneTap('F')"
+                     class="bg-amber-50/80 border-2 border-dashed border-amber-400 rounded-2xl p-4 sm:p-5 flex flex-col min-h-[270px] transition-all cursor-pointer">
+                    <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-amber-200">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-white border border-amber-200 flex items-center justify-center shadow-sm shrink-0">
+                                <svg class="w-9 h-9" aria-hidden="true"><use href="#icon-crumb"></use></svg>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-amber-900 leading-tight">Crumb Tray</h3>
+                                <p class="text-xs text-amber-700 font-semibold">Fragments (F)</p>
+                            </div>
+                        </div>
+                        <span id="count-F" class="text-xs font-mono-badge font-bold bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full">0 cards</span>
+                    </div>
+
+                    <div id="tray-cards-F" class="flex-1 space-y-2.5">
+                        <!-- Dropped F cards render here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                <div id="status-message" class="text-sm text-stone-500 font-medium">
+                    Sort all 8 cards into the trays to check your batch.
+                </div>
+                <button type="button" id="check-btn" onclick="checkTrays()" disabled
+                        class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-display text-lg font-bold text-white bg-amber-600 hover:bg-amber-700 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed shadow-md transition-all transform active:scale-95">
+                    Check My Trays ✓
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * 6 Brand-New Themed Batches x 8 Cards = 48 Total Practice Cards
+         * Types:
+         * - CS: complete sentence (a complete thought with a subject and verb) -> Muffin Tray
+         * - F: fragment (an incomplete thought) -> Crumb Tray
+         */
+        const batches = [
+            {
+                id: 1,
+                title: "Backyard & Outdoors",
+                tag: "Batch 1 • Basics",
+                accent: "emerald",
+                description: "Sort fresh outdoor scenes into whole Complete Sentences (Muffins) and Fragments (Crumbs).",
+                cards: [
+                    { id: "b1-1", text: "The squirrel buried three acorns beside the oak tree.", type: "CS", reason: "Complete thought with a subject ('The squirrel') and verb ('buried')." },
+                    { id: "b1-2", text: "Climbing up the rickety wooden ladder.", type: "F", reason: "An incomplete thought—missing a subject and a main verb." },
+                    { id: "b1-3", text: "Elena rode her skateboard down the bumpy driveway.", type: "CS", reason: "Complete thought with a subject ('Elena') and verb ('rode')." },
+                    { id: "b1-4", text: "Behind the tall brick chimney.", type: "F", reason: "An incomplete thought—just a prepositional phrase with no subject or verb." },
+                    { id: "b1-5", text: "The neighborhood sprinklers clicked on at dawn.", type: "CS", reason: "Complete thought with a subject ('The neighborhood sprinklers') and verb ('clicked')." },
+                    { id: "b1-6", text: "Because the garden hose sprang a leak.", type: "F", reason: "An incomplete thought—starts with 'Because' and needs a main clause." },
+                    { id: "b1-7", text: "Two bright red cardinals landed on the fence.", type: "CS", reason: "Complete thought with a subject ('Two bright red cardinals') and verb ('landed')." },
+                    { id: "b1-8", text: "A dusty cardboard box filled with old comics.", type: "F", reason: "An incomplete thought—names an object, but has no main verb telling what it does." }
+                ]
+            },
+            {
+                id: 2,
+                title: "Kitchen & Cooking",
+                tag: "Batch 2 • Everyday",
+                accent: "sky",
+                description: "Separate sizzling complete sentences from unfinished recipe crumbs.",
+                cards: [
+                    { id: "b2-1", text: "Grandpa flipped four golden pancakes onto the platter.", type: "CS", reason: "Complete thought with a subject ('Grandpa') and verb ('flipped')." },
+                    { id: "b2-2", text: "While waiting for the oven timer to beep.", type: "F", reason: "An incomplete thought—tells when, but never tells who or what happened." },
+                    { id: "b2-3", text: "The soup simmered gently on the back burner.", type: "CS", reason: "Complete thought with a subject ('The soup') and verb ('simmered')." },
+                    { id: "b2-4", text: "A spoonful of cinnamon and a pinch of nutmeg.", type: "F", reason: "An incomplete thought—lists ingredients, but has no verb." },
+                    { id: "b2-5", text: "Toby accidentally dropped the carton of eggs.", type: "CS", reason: "Complete thought with a subject ('Toby') and verb ('dropped')." },
+                    { id: "b2-6", text: "Across the sticky kitchen counter near the sink.", type: "F", reason: "An incomplete thought—tells where, but has no subject or verb." },
+                    { id: "b2-7", text: "Warm garlic bread filled the whole house with flavor.", type: "CS", reason: "Complete thought with a subject ('Warm garlic bread') and verb ('filled')." },
+                    { id: "b2-8", text: "Chopping fresh carrots and celery for the stew.", type: "F", reason: "An incomplete thought—needs a subject and helping verb (like 'Dad is')." }
+                ]
+            },
+            {
+                id: 3,
+                title: "Action & -ing Traps",
+                tag: "Batch 3 • Verb Check",
+                accent: "amber",
+                description: "Watch out! An -ing word needs a subject and helping verb to become a whole Muffin.",
+                cards: [
+                    { id: "b3-1", text: "The dolphin is leaping smoothly over the turquoise waves.", type: "CS", reason: "Complete thought! 'The dolphin' is the subject and 'is leaping' is the full verb." },
+                    { id: "b3-2", text: "Leaping smoothly over the turquoise waves.", type: "F", reason: "An incomplete thought—missing a subject and a helping verb before 'Leaping'." },
+                    { id: "b3-3", text: "Our cousins were roasting marshmallows around the campfire.", type: "CS", reason: "Complete thought with subject ('Our cousins') and verb ('were roasting')." },
+                    { id: "b3-4", text: "Our cousins roasting marshmallows around the campfire.", type: "F", reason: "An incomplete thought—'roasting' needs a helping verb like 'were' or 'are'." },
+                    { id: "b3-5", text: "A bright orange kite soared above the windy hill.", type: "CS", reason: "Complete thought with subject ('A bright orange kite') and verb ('soared')." },
+                    { id: "b3-6", text: "Soaring high above the grassy hill.", type: "F", reason: "An incomplete thought—just an -ing phrase with no subject." },
+                    { id: "b3-7", text: "The drummer was tapping a steady beat on the snare.", type: "CS", reason: "Complete thought with subject ('The drummer') and verb ('was tapping')." },
+                    { id: "b3-8", text: "Tapping a steady beat on the wooden table.", type: "F", reason: "An incomplete thought—missing who is doing the action and a helping verb." }
+                ]
+            },
+            {
+                id: 4,
+                title: "Since, While & Until",
+                tag: "Batch 4 • Clauses",
+                accent: "purple",
+                description: "Words like Since, While, Until, and Before need a main clause to finish the thought!",
+                cards: [
+                    { id: "b4-1", text: "Since the power went out, we played board games by candlelight.", type: "CS", reason: "Complete thought! The 'Since' clause is followed by a subject ('we') and verb ('played')." },
+                    { id: "b4-2", text: "Since the power went out during the thunderstorm.", type: "F", reason: "An incomplete thought—starts with 'Since' and leaves us waiting for the result." },
+                    { id: "b4-3", text: "While the orchestra tuned its violins, the audience grew quiet.", type: "CS", reason: "Complete thought! 'the audience grew quiet' finishes the thought." },
+                    { id: "b4-4", text: "While the orchestra tuned its violins on the stage.", type: "F", reason: "An incomplete thought—starts with 'While' and needs a main clause." },
+                    { id: "b4-5", text: "We stayed indoors until the hailstorm finally passed.", type: "CS", reason: "Complete thought with a main clause ('We stayed indoors')." },
+                    { id: "b4-6", text: "Until the noisy hailstorm finally passed.", type: "F", reason: "An incomplete thought—leaves us asking 'What happened until then?'" },
+                    { id: "b4-7", text: "Before you seal the envelope, double-check the street address.", type: "CS", reason: "Complete thought! The command 'double-check the street address' finishes the thought." },
+                    { id: "b4-8", text: "Before you seal the envelope with a stamp.", type: "F", reason: "An incomplete thought—starts with 'Before' and needs a main clause." }
+                ]
+            },
+            {
+                id: 5,
+                title: "Mini Muffins & Long Crumbs",
+                tag: "Batch 5 • Length Trap",
+                accent: "orange",
+                description: "Don't judge by length! Two-word lines can be whole Muffins, and long lines can still be Crumbs.",
+                cards: [
+                    { id: "b5-1", text: "Frogs leap.", type: "CS", reason: "A mini Muffin! Complete thought with a subject ('Frogs') and verb ('leap')." },
+                    { id: "b5-2", text: "A cluster of glowing fireflies drifting lazily above the quiet meadow at twilight.", type: "F", reason: "A long Crumb! Lots of imagery, but 'drifting' has no helping verb." },
+                    { id: "b5-3", text: "Leaves rustled.", type: "CS", reason: "A mini Muffin! Complete thought with subject ('Leaves') and verb ('rustled')." },
+                    { id: "b5-4", text: "Deep inside the shadowy limestone cave behind the rushing waterfall.", type: "F", reason: "A long Crumb! All prepositional phrases with no subject or verb." },
+                    { id: "b5-5", text: "He yawned.", type: "CS", reason: "A mini Muffin! Complete thought with subject ('He') and verb ('yawned')." },
+                    { id: "b5-6", text: "Even though the brand-new electric train sped across the steel bridge.", type: "F", reason: "A long Crumb! Starting with 'Even though' leaves the thought unfinished." },
+                    { id: "b5-7", text: "Stars twinkled brightly.", type: "CS", reason: "Complete thought with subject ('Stars') and verb ('twinkled')." },
+                    { id: "b5-8", text: "The antique brass compass resting neatly inside the velvet jewelry box.", type: "F", reason: "A long Crumb! Missing a main verb like 'was resting' or 'rested'." }
+                ]
+            },
+            {
+                id: 6,
+                title: "Adventure & Discovery",
+                tag: "Batch 6 • Challenge",
+                accent: "rose",
+                description: "A final challenge mixing every kind of Complete Sentence and Fragment.",
+                cards: [
+                    { id: "b6-1", text: "At sunset, the hikers pitched their green tent near the ridge.", type: "CS", reason: "Complete thought with subject ('the hikers') and verb ('pitched')." },
+                    { id: "b6-2", text: "Which startled the herd of deer near the trail.", type: "F", reason: "An incomplete thought—starting with 'Which' makes it a dependent clause." },
+                    { id: "b6-3", text: "The mechanic tightened the loose bolt and tested the engine.", type: "CS", reason: "Complete thought with subject ('The mechanic') and verbs ('tightened', 'tested')." },
+                    { id: "b6-4", text: "To reach the sunken shipwreck before low tide.", type: "F", reason: "An incomplete thought—an infinitive phrase with no subject or main verb." },
+                    { id: "b6-5", text: "Hot-air balloons drifted lazily across the morning sky.", type: "CS", reason: "Complete thought with subject ('Hot-air balloons') and verb ('drifted')." },
+                    { id: "b6-6", text: "Whenever the lighthouse beam sweeps over the rocky harbor.", type: "F", reason: "An incomplete thought—starts with 'Whenever' and needs a main clause." },
+                    { id: "b6-7", text: "Grab your jacket!", type: "CS", reason: "Complete thought! Command sentences have an understood subject ('You') and verb ('Grab')." },
+                    { id: "b6-8", text: "Without checking the weather forecast for the weekend.", type: "F", reason: "An incomplete thought—tells how, but has no subject or main verb." }
+                ]
+            }
+        ];
+
+        // Application State
+        let activeBatchId = null;
+        let currentCards = [];        // Shuffled copies of active batch cards
+        let placements = {};          // { [cardId]: 'unsorted' | 'CS' | 'F' }
+        let selectedCardId = null;    // For tap-to-place mode
+        let draggedCardId = null;     // For HTML5 drag-and-drop
+        let isChecked = false;
+        let bestScores = {};          // { [batchId]: bestNumberCorrect }
+
+        // Load saved best scores safely
+        try {
+            const saved = localStorage.getItem('muffin_crumb_sort_scores_v2');
+            if (saved) bestScores = JSON.parse(saved);
+        } catch (err) {
+            bestScores = {};
+        }
+
+        // Fisher-Yates shuffle
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Render the 6 batch cards on the Home Screen
+        function renderHomeScreen() {
+            const grid = document.getElementById('batch-grid');
+            grid.innerHTML = '';
+
+            const accentStyles = {
+                emerald: { border: 'hover:border-emerald-400', tag: 'text-emerald-700', pill: 'bg-emerald-50 text-emerald-700', hoverText: 'group-hover:text-emerald-700' },
+                sky:     { border: 'hover:border-sky-400',     tag: 'text-sky-700',     pill: 'bg-sky-50 text-sky-700',         hoverText: 'group-hover:text-sky-700' },
+                amber:   { border: 'hover:border-amber-400',   tag: 'text-amber-700',   pill: 'bg-amber-50 text-amber-800',     hoverText: 'group-hover:text-amber-700' },
+                purple:  { border: 'hover:border-purple-400',  tag: 'text-purple-700',  pill: 'bg-purple-50 text-purple-700',   hoverText: 'group-hover:text-purple-700' },
+                orange:  { border: 'hover:border-orange-400',  tag: 'text-orange-700',  pill: 'bg-orange-50 text-orange-800',   hoverText: 'group-hover:text-orange-700' },
+                rose:    { border: 'hover:border-rose-400',    tag: 'text-rose-700',    pill: 'bg-rose-50 text-rose-700',       hoverText: 'group-hover:text-rose-700' }
+            };
+
+            let totalMastered = 0;
+
+            batches.forEach((batch) => {
+                const style = accentStyles[batch.accent] || accentStyles.amber;
+                const best = bestScores[batch.id];
+                if (best !== undefined) totalMastered += best;
+
+                const isPerfect = best === batch.cards.length;
+                const badgeHtml = best !== undefined
+                    ? `<span class="text-xs font-mono-badge px-2.5 py-0.5 rounded-full border ${isPerfect ? 'bg-emerald-100 text-emerald-800 border-emerald-300 font-bold' : 'bg-amber-100 text-amber-800 border-amber-300'}">${isPerfect ? '★ ' : ''}Best: ${best}/${batch.cards.length}</span>`
+                    : `<span class="text-xs font-mono-badge text-stone-400">Not started</span>`;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => startBatch(batch.id);
+                btn.className = `batch-card group bg-white border-2 border-stone-200 ${style.border} p-5 sm:p-6 rounded-2xl text-left flex flex-col justify-between shadow-sm`;
+                btn.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="${style.tag} font-mono-badge text-xs font-bold uppercase tracking-wider">${batch.tag}</span>
+                            ${badgeHtml}
+                        </div>
+                        <h3 class="font-display text-2xl font-bold text-stone-800 ${style.hoverText} transition-colors mb-2">${batch.title}</h3>
+                        <p class="text-stone-600 text-sm leading-relaxed mb-5">${batch.description}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-stone-100">
+                        <span class="${style.pill} px-3 py-1 rounded-full text-xs font-semibold">8 Sort Cards</span>
+                        <span class="text-stone-500 ${style.hoverText} text-sm font-bold transition-colors">Sort Batch →</span>
+                    </div>
+                `;
+                grid.appendChild(btn);
+            });
+
+            // Update overall bakery progress bar
+            const totalCards = batches.reduce((sum, b) => sum + b.cards.length, 0);
+            document.getElementById('overall-progress-text').textContent = `${totalMastered} of ${totalCards} cards mastered`;
+            document.getElementById('overall-progress-bar').style.width = `${Math.round((totalMastered / totalCards) * 100)}%`;
+        }
+
+        // Start a specific batch
+        function startBatch(batchId) {
+            const batch = batches.find((b) => b.id === batchId);
+            if (!batch) return;
+
+            activeBatchId = batchId;
+            currentCards = shuffleArray(batch.cards);
+            placements = {};
+            currentCards.forEach((c) => { placements[c.id] = 'unsorted'; });
+            selectedCardId = null;
+            draggedCardId = null;
+            isChecked = false;
+
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('sort-screen').classList.remove('hidden');
+
+            document.getElementById('active-batch-tag').textContent = `BATCH ${batch.id} OF ${batches.length} • ${batch.tag.toUpperCase()}`;
+            document.getElementById('active-batch-title').textContent = batch.title;
+            document.getElementById('result-banner').classList.add('hidden');
+
+            renderWorkspace();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Reset all cards in the current batch back to unsorted
+        function resetCurrentBatch() {
+            if (!activeBatchId) return;
+            startBatch(activeBatchId);
+        }
+
+        // Return to the home batch selection screen
+        function returnHome() {
+            activeBatchId = null;
+            selectedCardId = null;
+            draggedCardId = null;
+            document.getElementById('sort-screen').classList.add('hidden');
+            document.getElementById('home-screen').classList.remove('hidden');
+            renderHomeScreen();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Move to the next batch (or wrap back to Batch 1)
+        function goToNextBatch() {
+            if (!activeBatchId) return;
+            const nextId = activeBatchId < batches.length ? activeBatchId + 1 : 1;
+            startBatch(nextId);
+        }
+
+        // Render all cards in their respective zones (unsorted, CS tray, F tray)
+        function renderWorkspace() {
+            const unsortedContainer = document.getElementById('unsorted-cards');
+            const trayCS = document.getElementById('tray-cards-CS');
+            const trayF = document.getElementById('tray-cards-F');
+
+            unsortedContainer.innerHTML = '';
+            trayCS.innerHTML = '';
+            trayF.innerHTML = '';
+
+            let unsortedCount = 0;
+            let csCount = 0;
+            let fCount = 0;
+
+            currentCards.forEach((card) => {
+                const loc = placements[card.id];
+                if (loc === 'unsorted') unsortedCount++;
+                else if (loc === 'CS') csCount++;
+                else if (loc === 'F') fCount++;
+
+                const el = createCardElement(card, loc);
+
+                if (loc === 'unsorted') unsortedContainer.appendChild(el);
+                else if (loc === 'CS') trayCS.appendChild(el);
+                else trayF.appendChild(el);
+            });
+
+            // Empty-state helper prompts
+            if (unsortedCount === 0) {
+                unsortedContainer.innerHTML = `
+                    <div class="sm:col-span-2 flex items-center justify-center py-4 text-sm font-medium text-emerald-700 bg-emerald-50/70 border border-emerald-200 rounded-xl">
+                        ✓ All 8 cards are on the trays! ${isChecked ? 'Review your results below.' : 'Click "Check My Trays" when ready.'}
+                    </div>
+                `;
+            }
+
+            if (csCount === 0) {
+                trayCS.innerHTML = `
+                    <div class="h-full min-h-[160px] flex flex-col items-center justify-center text-center text-emerald-700/70 text-sm px-4">
+                        <span class="font-semibold mb-1">Drop Complete Sentences here</span>
+                        <span class="text-xs opacity-80">A complete thought with a subject &amp; verb</span>
+                    </div>
+                `;
+            }
+
+            if (fCount === 0) {
+                trayF.innerHTML = `
+                    <div class="h-full min-h-[160px] flex flex-col items-center justify-center text-center text-amber-700/75 text-sm px-4">
+                        <span class="font-semibold mb-1">Drop Fragments here</span>
+                        <span class="text-xs opacity-80">An incomplete thought</span>
+                    </div>
+                `;
+            }
+
+            // Update counters
+            document.getElementById('unsorted-count-badge').textContent = `${unsortedCount} left`;
+            document.getElementById('count-CS').textContent = `${csCount} ${csCount === 1 ? 'card' : 'cards'}`;
+            document.getElementById('count-F').textContent = `${fCount} ${fCount === 1 ? 'card' : 'cards'}`;
+
+            // Update Check button and status message
+            const checkBtn = document.getElementById('check-btn');
+            const statusMsg = document.getElementById('status-message');
+
+            if (isChecked) {
+                checkBtn.disabled = true;
+                checkBtn.classList.add('hidden');
+                statusMsg.textContent = 'Use "Fix Missed Cards" to try any red cards again, or move to the next batch!';
+            } else {
+                checkBtn.classList.remove('hidden');
+                checkBtn.disabled = unsortedCount > 0;
+                if (selectedCardId) {
+                    statusMsg.innerHTML = '<span class="text-sky-700 font-bold">Card selected!</span> Now tap the <strong>Muffin Tray</strong> or <strong>Crumb Tray</strong> to drop it.';
+                } else if (unsortedCount > 0) {
+                    statusMsg.textContent = `Sort ${unsortedCount} more ${unsortedCount === 1 ? 'card' : 'cards'} to check your trays.`;
+                } else {
+                    statusMsg.innerHTML = '<span class="text-emerald-700 font-bold">All cards placed!</span> Click "Check My Trays" to see how you did.';
+                }
+            }
+        }
+
+        // Build an individual draggable/tappable sentence card
+        function createCardElement(card, loc) {
+            const div = document.createElement('div');
+            const isSelected = selectedCardId === card.id;
+
+            let styleClasses = 'bg-white border-stone-200 hover:border-amber-400 text-stone-800';
+            let statusBadge = '';
+            let explanationHtml = '';
+
+            if (isChecked) {
+                const isCorrect = loc === card.type;
+                if (isCorrect) {
+                    styleClasses = 'bg-emerald-50 border-emerald-400 text-emerald-950 sort-locked';
+                    statusBadge = '<span class="shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-bold flex items-center justify-center">✓</span>';
+                } else {
+                    styleClasses = 'bg-rose-50 border-rose-400 text-rose-950 sort-locked';
+                    statusBadge = '<span class="shrink-0 w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center">✗</span>';
+                    const targetLabel = card.type === 'CS' ? 'Muffin Tray (CS)' : 'Crumb Tray (F)';
+                    explanationHtml = `
+                        <div class="mt-2 pt-2 border-t border-rose-200/80 text-xs text-rose-800 leading-snug">
+                            <strong>Belongs in ${targetLabel}:</strong> ${card.reason}
+                        </div>
+                    `;
+                }
+            } else if (isSelected) {
+                styleClasses = 'card-selected text-sky-950';
+            }
+
+            div.className = `sort-card border-2 rounded-xl p-3.5 shadow-sm ${isChecked ? 'cursor-default' : 'cursor-grab'} ${styleClasses}`;
+            div.draggable = !isChecked;
+            div.dataset.cardId = card.id;
+
+            // Drag handle icon when interactive
+            const gripIcon = !isChecked
+                ? `<span class="shrink-0 text-stone-400 mt-0.5 select-none" aria-hidden="true">⋮⋮</span>`
+                : '';
+
+            div.innerHTML = `
+                <div class="flex items-start justify-between gap-2.5">
+                    <div class="flex items-start gap-2">
+                        ${gripIcon}
+                        <span class="text-sm sm:text-base font-medium leading-snug">${card.text}</span>
+                    </div>
+                    ${statusBadge}
+                </div>
+                ${explanationHtml}
+            `;
+
+            if (!isChecked) {
+                // Drag-and-drop listeners
+                div.addEventListener('dragstart', (e) => {
+                    draggedCardId = card.id;
+                    selectedCardId = null;
+                    div.classList.add('card-dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', card.id);
+                });
+
+                div.addEventListener('dragend', () => {
+                    draggedCardId = null;
+                    div.classList.remove('card-dragging');
+                    clearDropHighlights();
+                });
+
+                // Tap/Click-to-select listener (great for tablets & Chromebooks)
+                div.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectedCardId = (selectedCardId === card.id) ? null : card.id;
+                    renderWorkspace();
+                });
+            }
+
+            return div;
+        }
+
+        // Drop zone handlers
+        function handleDragOver(e, zone) {
+            if (isChecked) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const el = getZoneElement(zone);
+            if (el) el.classList.add('drop-zone-active');
+        }
+
+        function handleDragLeave(e) {
+            if (e.currentTarget.contains(e.relatedTarget)) return;
+            e.currentTarget.classList.remove('drop-zone-active');
+        }
+
+        function handleDrop(e, zone) {
+            if (isChecked) return;
+            e.preventDefault();
+            clearDropHighlights();
+
+            const cardId = e.dataTransfer.getData('text/plain') || draggedCardId;
+            if (cardId && placements[cardId] !== undefined) {
+                placements[cardId] = zone;
+                selectedCardId = null;
+                draggedCardId = null;
+                renderWorkspace();
+            }
+        }
+
+        // Tap-to-place handler when a student clicks a tray while a card is selected
+        function handleZoneTap(zone) {
+            if (isChecked || !selectedCardId) return;
+            if (placements[selectedCardId] !== undefined) {
+                placements[selectedCardId] = zone;
+                selectedCardId = null;
+                renderWorkspace();
+            }
+        }
+
+        function getZoneElement(zone) {
+            if (zone === 'unsorted') return document.getElementById('unsorted-zone');
+            if (zone === 'CS') return document.getElementById('tray-CS');
+            if (zone === 'F') return document.getElementById('tray-F');
+            return null;
+        }
+
+        function clearDropHighlights() {
+            ['unsorted-zone', 'tray-CS', 'tray-F'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('drop-zone-active');
+            });
+        }
+
+        // Grade the whole batch at once
+        function checkTrays() {
+            if (isChecked) return;
+            isChecked = true;
+            selectedCardId = null;
+
+            let correctCount = 0;
+            currentCards.forEach((card) => {
+                if (placements[card.id] === card.type) {
+                    correctCount++;
+                }
+            });
+
+            const total = currentCards.length;
+            const missedCount = total - correctCount;
+
+            // Save best score for this batch
+            if (bestScores[activeBatchId] === undefined || correctCount > bestScores[activeBatchId]) {
+                bestScores[activeBatchId] = correctCount;
+                try {
+                    localStorage.setItem('muffin_crumb_sort_scores_v2', JSON.stringify(bestScores));
+                } catch (err) {
+                    // Ignore storage restrictions
+                }
+            }
+
+            // Show result banner
+            const banner = document.getElementById('result-banner');
+            const emoji = document.getElementById('result-emoji');
+            const heading = document.getElementById('result-heading');
+            const subtext = document.getElementById('result-subtext');
+            const fixBtn = document.getElementById('fix-missed-btn');
+            const nextBtn = document.getElementById('next-batch-btn');
+
+            banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-amber-50', 'border-amber-300');
+
+            if (missedCount === 0) {
+                banner.classList.add('bg-emerald-50', 'border-emerald-300');
+                emoji.textContent = '🏆';
+                heading.className = 'font-display text-xl sm:text-2xl font-bold text-emerald-900';
+                heading.textContent = `Perfect Batch! ${correctCount}/${total} Sorted Correctly!`;
+                subtext.textContent = 'Every single Muffin (CS) and Crumb (F) is on the right tray.';
+                fixBtn.classList.add('hidden');
+            } else {
+                banner.classList.add('bg-amber-50', 'border-amber-300');
+                emoji.textContent = '🧁';
+                heading.className = 'font-display text-xl sm:text-2xl font-bold text-amber-900';
+                heading.textContent = `You got ${correctCount} out of ${total}!`;
+                subtext.textContent = `Read the explanations on the ${missedCount} red ${missedCount === 1 ? 'card' : 'cards'}, then click "Fix Missed Cards" to try them again.`;
+                fixBtn.classList.remove('hidden');
+            }
+
+            nextBtn.textContent = activeBatchId < batches.length ? `Next: Batch ${activeBatchId + 1} →` : 'Back to Batch 1 →';
+
+            renderWorkspace();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Return ONLY the incorrectly placed cards back to the unsorted deck so students can fix them
+        function retryMissedCards() {
+            if (!isChecked) return;
+            currentCards.forEach((card) => {
+                if (placements[card.id] !== card.type) {
+                    placements[card.id] = 'unsorted';
+                }
+            });
+            isChecked = false;
+            selectedCardId = null;
+            document.getElementById('result-banner').classList.add('hidden');
+            renderWorkspace();
+        }
+
+        // Initialize home screen on load
+        renderHomeScreen();
+    </script>
+</body>
+</html>
