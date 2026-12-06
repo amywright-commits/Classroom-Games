@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neat Muffin or Messy Tray: Complete Sentences & Run-Ons</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Warm, bright bakery background */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fffbf2;
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(16, 185, 129, 0.11), transparent 36%),
+                radial-gradient(circle at 90% 14%, rgba(244, 63, 94, 0.11), transparent 36%),
+                radial-gradient(circle at 75% 88%, rgba(251, 191, 36, 0.14), transparent 40%);
+            color: #292524;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .font-mono-badge {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Station card hover */
+        .station-card {
+            transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+                        border-color 0.22s ease,
+                        box-shadow 0.22s ease;
+        }
+
+        .station-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px -10px rgba(180, 83, 9, 0.15);
+        }
+
+        /* Drag-and-drop card styles */
+        .sort-card {
+            touch-action: manipulation;
+            user-select: none;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .sort-card:hover:not(.sort-locked) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px -6px rgba(120, 53, 15, 0.16);
+        }
+
+        .card-dragging {
+            opacity: 0.45;
+            transform: scale(0.97);
+        }
+
+        .card-selected {
+            border-color: #0284c7 !important;
+            background-color: #f0f9ff !important;
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.24);
+        }
+
+        .drop-zone-active {
+            transform: scale(1.01);
+            box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.26);
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-pop {
+            animation: popIn 0.24s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-6 md:p-8 selection:bg-amber-200 selection:text-amber-950">
+
+    <!-- Custom Inline SVG Icons: Neat Muffin (CS) & Messy Spilled-Over Muffin Tray (RO) -->
+    <svg class="hidden" aria-hidden="true">
+        <!-- Neat Whole Muffin = Complete Sentence (CS) -->
+        <symbol id="icon-muffin" viewBox="0 0 64 64">
+            <path d="M16 34 L20 56 C20.5 58 22 59 24 59 L40 59 C42 59 43.5 58 44 56 L48 34 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="25" y1="36" x2="26.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="32" y1="36" x2="32" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="39" y1="36" x2="37.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 34 C10 25 16 14 24 12 C27 8 37 8 40 12 C48 14 54 25 52 34 C51 37 47 38 43 37 C39 39 35 39 32 37 C29 39 25 39 21 37 C17 38 13 37 12 34 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M22 17 C26 14 34 14 39 17" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="23" cy="24" r="3" fill="#4338ca"/>
+            <circle cx="35" cy="20" r="3" fill="#4338ca"/>
+            <circle cx="42" cy="28" r="2.8" fill="#4338ca"/>
+            <circle cx="29" cy="30" r="2.6" fill="#4338ca"/>
+            <circle cx="19" cy="31" r="2.2" fill="#4338ca"/>
+        </symbol>
+
+        <!-- Messy Cupcake Tray with Spilled-Over, Connected Muffins = Run-On (RO) -->
+        <symbol id="icon-messy-tray" viewBox="0 0 88 64">
+            <!-- Metal Baking Pan Base -->
+            <path d="M6 37 L82 37 L76 55 C75 57.5 73 59 70 59 L18 59 C15 59 13 57.5 12 55 Z" fill="#94a3b8" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Pan Top Rim -->
+            <rect x="4" y="33" width="80" height="7" rx="3.5" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+            <!-- Subtle Cup Indents Inside Pan -->
+            <ellipse cx="22" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <ellipse cx="44" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <ellipse cx="66" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+
+            <!-- Giant Spilled-Over, Fused Muffin Blob Connecting All 3 Cups -->
+            <path d="
+                M8 35
+                C6 25 13 15 22 15
+                C27 15 30 18 33 19
+                C36 12 42 9 47 11
+                C52 12 55 17 57 18
+                C62 13 71 14 76 20
+                C81 25 82 31 79 36
+                C77 39 73 39 71 42
+                C70 45 66 45 65 41
+                C63 38 59 38 56 40
+                C53 42 49 48 46 47
+                C43 46 43 40 39 39
+                C35 38 31 41 27 40
+                C23 39 21 44 18 43
+                C15 42 16 38 12 38
+                C9 38 8 36.5 8 35 Z"
+                fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+
+            <!-- Sticky Batter Drips Running Over the Front Rim -->
+            <path d="M46 46 C46 51 49 52 50 47" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="48" cy="54.5" r="2.2" fill="#f59e0b" stroke="#92400e" stroke-width="1.6"/>
+            <path d="M67 42 C67 46 70 46 70 42" fill="#fbbf24" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/>
+
+            <!-- Golden Baked Highlights Across the Connected Tops -->
+            <path d="M16 21 C20 18 25 18 28 20" fill="none" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M40 15 C44 13 48 14 51 16" fill="none" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M63 19 C67 17 71 19 73 22" fill="none" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/>
+
+            <!-- Scattered Blueberries Running Together Across the Spilled Tops -->
+            <circle cx="20" cy="27" r="2.7" fill="#4338ca"/>
+            <circle cx="32" cy="29" r="2.6" fill="#4338ca"/>
+            <circle cx="44" cy="22" r="2.9" fill="#4338ca"/>
+            <circle cx="54" cy="30" r="2.5" fill="#4338ca"/>
+            <circle cx="66" cy="26" r="2.8" fill="#4338ca"/>
+            <circle cx="73" cy="32" r="2.2" fill="#4338ca"/>
+            <circle cx="26" cy="34" r="2.1" fill="#4338ca"/>
+        </symbol>
+    </svg>
+
+    <!-- Header Section -->
+    <header class="w-full max-w-5xl text-center mb-8">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-100 border border-rose-300/80 text-rose-800 text-xs font-mono-badge uppercase tracking-wider mb-3">
+            <span>Grammar Bakery</span>
+            <span>•</span>
+            <span>69 Brand-New Practice Problems</span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-stone-800 mb-3 flex items-center justify-center flex-wrap gap-3">
+            <svg class="w-11 h-11 sm:w-12 sm:h-12 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+            <span>Neat Muffin <span class="text-rose-600">or</span> Messy Tray?</span>
+            <svg class="w-14 h-11 sm:w-16 sm:h-12 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+        </h1>
+
+        <p class="text-stone-600 text-base sm:text-lg max-w-2xl mx-auto">
+            Spot, compare, fix, and sort <strong>Complete Sentences (CS)</strong> and spilled-over <strong>Run-Ons (RO)</strong>.
+        </p>
+
+        <!-- Visual Legend -->
+        <div class="mt-5 flex flex-wrap justify-center gap-3 sm:gap-4 text-sm">
+            <div class="flex items-center gap-2.5 bg-white border border-emerald-200 px-4 py-2 rounded-full shadow-sm">
+                <svg class="w-6 h-6" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                <span class="font-bold text-emerald-700">Neat Muffin = Complete Sentence (CS)</span>
+            </div>
+            <div class="flex items-center gap-2.5 bg-white border border-rose-300 px-4 py-2 rounded-full shadow-sm">
+                <svg class="w-8 h-6" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+                <span class="font-bold text-rose-700">Spilled-Over Tray = Run-On (RO)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- HOME SCREEN: Station Selection -->
+    <main id="station-selection" class="w-full max-w-5xl">
+        <!-- Classroom Definitions Reference Bar -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            <div class="bg-white border-2 border-emerald-200 rounded-2xl p-5 shadow-sm flex items-start gap-4">
+                <div class="shrink-0 w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+                    <svg class="w-12 h-12" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                </div>
+                <div>
+                    <div class="flex items-center flex-wrap gap-2 mb-1">
+                        <h2 class="font-display text-xl font-bold text-emerald-800">complete sentence (CS)</h2>
+                        <span class="text-xs font-mono-badge bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Neat Muffin</span>
+                    </div>
+                    <p class="text-stone-700 text-sm mb-2">a complete thought with a subject and verb</p>
+                    <p class="text-xs text-stone-500 italic bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-1.5">
+                        Example: The cat purred contentedly on the windowsill.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white border-2 border-rose-200 rounded-2xl p-5 shadow-sm flex items-start gap-4">
+                <div class="shrink-0 w-16 h-16 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center">
+                    <svg class="w-14 h-11" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+                </div>
+                <div>
+                    <div class="flex items-center flex-wrap gap-2 mb-1">
+                        <h2 class="font-display text-xl font-bold text-rose-800">run-on (RO)</h2>
+                        <span class="text-xs font-mono-badge bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full">Spilled-Over Tray</span>
+                    </div>
+                    <p class="text-stone-700 text-sm mb-2">two or more complete thoughts joined together incorrectly <span class="text-rose-700 font-medium">(including comma splices!)</span></p>
+                    <p class="text-xs text-stone-500 italic bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-1.5">
+                        Example: The dog barked loudly the neighbors complained.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice Stations Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Station 1: Identify -->
+            <button type="button" onclick="startStation(1)" class="station-card group bg-white border-2 border-stone-200 hover:border-emerald-400 p-6 rounded-2xl text-left flex flex-col justify-between shadow-sm">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-emerald-700 font-mono-badge text-xs font-bold tracking-wider uppercase">Station 1 • Identify</span>
+                        <span id="badge-s1" class="hidden text-xs font-mono-badge bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-stone-800 group-hover:text-emerald-700 transition-colors mb-2">Neat Muffin or Messy Tray?</h3>
+                    <p class="text-stone-600 text-sm leading-relaxed mb-5">
+                        Read each line and decide if it is a neat <strong>Complete Sentence (CS)</strong> or a spilled-over <strong>Run-On (RO)</strong>.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-stone-100">
+                    <span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-xs font-semibold">15 Problems • Identify</span>
+                    <span class="text-stone-500 group-hover:text-emerald-700 text-sm font-bold transition-colors">Start →</span>
+                </div>
+            </button>
+
+            <!-- Station 2: Compare -->
+            <button type="button" onclick="startStation(2)" class="station-card group bg-white border-2 border-stone-200 hover:border-sky-400 p-6 rounded-2xl text-left flex flex-col justify-between shadow-sm">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sky-700 font-mono-badge text-xs font-bold tracking-wider uppercase">Station 2 • Compare</span>
+                        <span id="badge-s2" class="hidden text-xs font-mono-badge bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-stone-800 group-hover:text-sky-700 transition-colors mb-2">Side-by-Side Bake-Off</h3>
+                    <p class="text-stone-600 text-sm leading-relaxed mb-5">
+                        Compare two similar lines side by side and tap either the <strong>Neat Muffin (CS)</strong> or the <strong>Messy Tray (RO)</strong>.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-stone-100">
+                    <span class="bg-sky-50 text-sky-700 px-3 py-1 rounded-full text-xs font-semibold">15 Problems • Compare</span>
+                    <span class="text-stone-500 group-hover:text-sky-700 text-sm font-bold transition-colors">Start →</span>
+                </div>
+            </button>
+
+            <!-- Station 3: Fix the Spillover -->
+            <button type="button" onclick="startStation(3)" class="station-card group bg-white border-2 border-stone-200 hover:border-rose-400 p-6 rounded-2xl text-left flex flex-col justify-between shadow-sm">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-rose-700 font-mono-badge text-xs font-bold tracking-wider uppercase">Station 3 • Fix It</span>
+                        <span id="badge-s3" class="hidden text-xs font-mono-badge bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-stone-800 group-hover:text-rose-700 transition-colors mb-2">Slice &amp; Separate!</h3>
+                    <p class="text-stone-600 text-sm leading-relaxed mb-5">
+                        Take a spilled-over <strong>Run-On (RO)</strong> and choose the right punctuation or joining word to turn it into neat <strong>Complete Sentences (CS)</strong>.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-stone-100">
+                    <span class="bg-rose-50 text-rose-700 px-3 py-1 rounded-full text-xs font-semibold">15 Problems • Repair</span>
+                    <span class="text-stone-500 group-hover:text-rose-700 text-sm font-bold transition-colors">Start →</span>
+                </div>
+            </button>
+
+            <!-- Station 4: Drag & Drop Sort -->
+            <button type="button" onclick="startStation(4)" class="station-card group bg-gradient-to-br from-white via-rose-50/35 to-emerald-50/40 border-2 border-amber-300/90 hover:border-amber-500 p-6 rounded-2xl text-left flex flex-col justify-between shadow-sm">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-amber-800 font-mono-badge text-xs font-bold tracking-wider uppercase">Station 4 • Drag &amp; Drop</span>
+                        <span id="badge-s4" class="hidden text-xs font-mono-badge bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <div class="flex items-center gap-2.5 mb-2">
+                        <h3 class="font-display text-2xl font-bold text-stone-800 group-hover:text-amber-700 transition-colors">Bakery Tray Sort</h3>
+                        <span class="text-xs font-mono-badge bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Hands-On!</span>
+                    </div>
+                    <p class="text-stone-600 text-sm leading-relaxed mb-5">
+                        Drag and drop (or tap to place) cards onto the <strong>Neat Muffin Tray (CS)</strong> or the <strong>Messy Spilled Tray (RO)</strong> across 3 batches!
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-stone-200/70">
+                    <span class="bg-amber-50 text-amber-800 px-3 py-1 rounded-full text-xs font-semibold">3 Batches • 24 Sort Cards</span>
+                    <span class="text-stone-600 group-hover:text-amber-700 text-sm font-bold transition-colors">Start Sorting →</span>
+                </div>
+            </button>
+        </div>
+    </main>
+
+    <!-- GAME SCREEN (Hidden by default) -->
+    <section id="game-screen" class="hidden w-full max-w-4xl">
+        <div class="bg-white border-2 border-stone-200 rounded-3xl p-5 sm:p-8 shadow-xl shadow-amber-900/5">
+            <!-- Top HUD -->
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                <div>
+                    <span id="station-label" class="block text-xs font-mono-badge uppercase tracking-wider text-stone-500">STATION 1</span>
+                    <span id="progress-text" class="font-display text-lg font-bold text-rose-700">Question 1 of 15</span>
+                </div>
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <div class="bg-stone-50 border border-stone-200 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm text-stone-700">
+                        Score: <span id="live-score" class="text-emerald-700 font-bold">0</span>
+                    </div>
+                    <div id="streak-badge" class="hidden bg-amber-100 border border-amber-300 text-amber-800 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm font-bold">
+                        🔥 <span id="streak-count">0</span>
+                    </div>
+                    <button type="button" onclick="exitStation()" class="text-xs sm:text-sm text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 px-3.5 py-1.5 rounded-xl font-semibold transition-colors">
+                        Menu
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden mb-7 border border-stone-200/70">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-rose-400 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+
+            <!-- Prompt Pill (Used in Compare, Fix & Sort modes) -->
+            <div id="prompt-banner" class="hidden mb-5 text-center">
+                <span id="prompt-pill" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold border"></span>
+            </div>
+
+            <!-- Main Sentence Card (Identify & Fix modes) -->
+            <div id="sentence-card" class="mb-7 text-center">
+                <div class="bg-amber-50/55 border-2 border-amber-200/80 rounded-2xl p-6 sm:p-8">
+                    <p id="sentence-display" class="text-xl sm:text-2xl md:text-3xl font-semibold leading-relaxed text-stone-800">
+                        Loading...
+                    </p>
+                </div>
+            </div>
+
+            <!-- MODE A: Identify Controls (CS vs RO) -->
+            <div id="identify-controls" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <button type="button" data-choice="CS" onclick="checkIdentifyAnswer('CS')" class="answer-btn group flex items-center justify-center gap-3.5 p-4 sm:p-5 bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 hover:border-emerald-500 rounded-2xl transition-all transform active:scale-95 disabled:cursor-not-allowed shadow-sm">
+                    <svg class="w-12 h-12 shrink-0 transition-transform group-hover:scale-110" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                    <div class="text-left">
+                        <div class="font-display text-xl font-bold text-emerald-900">Complete Sentence (CS)</div>
+                        <div class="text-xs text-emerald-700 font-medium">Neat Muffin • Press [1]</div>
+                    </div>
+                </button>
+
+                <button type="button" data-choice="RO" onclick="checkIdentifyAnswer('RO')" class="answer-btn group flex items-center justify-center gap-3.5 p-4 sm:p-5 bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 hover:border-rose-500 rounded-2xl transition-all transform active:scale-95 disabled:cursor-not-allowed shadow-sm">
+                    <svg class="w-14 h-11 shrink-0 transition-transform group-hover:scale-110" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+                    <div class="text-left">
+                        <div class="font-display text-xl font-bold text-rose-900">Run-On (RO)</div>
+                        <div class="text-xs text-rose-700 font-medium">Spilled-Over Tray • Press [2]</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- MODE B: Side-by-Side Compare Controls -->
+            <div id="compare-controls" class="hidden grid grid-cols-1 gap-3.5 mb-6"></div>
+
+            <!-- MODE C: Fix / Separate Controls -->
+            <div id="fix-controls" class="hidden flex flex-col gap-3 mb-6"></div>
+
+            <!-- MODE D: Drag & Drop Bakery Tray Sort (Station 4) -->
+            <div id="sort-controls" class="hidden space-y-5 mb-4">
+                <!-- Unsorted Cards Zone -->
+                <div id="unsorted-zone"
+                     ondragover="handleZoneDragOver(event, 'unsorted')"
+                     ondragleave="handleZoneDragLeave(event)"
+                     ondrop="handleZoneDrop(event, 'unsorted')"
+                     onclick="handleZoneClick('unsorted')"
+                     class="bg-stone-50/90 border-2 border-dashed border-stone-300 rounded-2xl p-4 sm:p-5 transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="font-display text-base sm:text-lg font-bold text-stone-700">Cards to Sort</span>
+                            <span id="sort-remaining-badge" class="text-xs font-mono-badge bg-stone-200 text-stone-700 px-2.5 py-0.5 rounded-full font-bold">8 left</span>
+                        </div>
+                        <span class="text-xs text-stone-500">Drag cards into a tray, or <strong>tap a card</strong> then <strong>tap a tray</strong>.</span>
+                    </div>
+                    <div id="unsorted-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-h-[72px]"></div>
+                </div>
+
+                <!-- Side-by-Side Trays -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                    <!-- Neat Muffin Tray (CS) -->
+                    <div id="tray-CS"
+                         ondragover="handleZoneDragOver(event, 'CS')"
+                         ondragleave="handleZoneDragLeave(event)"
+                         ondrop="handleZoneDrop(event, 'CS')"
+                         onclick="handleZoneClick('CS')"
+                         class="bg-emerald-50/75 border-2 border-dashed border-emerald-400 rounded-2xl p-4 sm:p-5 flex flex-col min-h-[250px] transition-all cursor-pointer">
+                        <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-emerald-200">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-11 h-11 rounded-xl bg-white border border-emerald-200 flex items-center justify-center shadow-sm shrink-0">
+                                    <svg class="w-9 h-9" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-display text-lg font-bold text-emerald-900 leading-tight">Neat Muffin Tray</h4>
+                                    <p class="text-xs text-emerald-700 font-semibold">Complete Sentences (CS)</p>
+                                </div>
+                            </div>
+                            <span id="count-CS" class="text-xs font-mono-badge font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">0</span>
+                        </div>
+                        <div id="tray-cards-CS" class="flex-1 space-y-2.5"></div>
+                    </div>
+
+                    <!-- Messy Spilled-Over Tray (RO) -->
+                    <div id="tray-RO"
+                         ondragover="handleZoneDragOver(event, 'RO')"
+                         ondragleave="handleZoneDragLeave(event)"
+                         ondrop="handleZoneDrop(event, 'RO')"
+                         onclick="handleZoneClick('RO')"
+                         class="bg-rose-50/80 border-2 border-dashed border-rose-400 rounded-2xl p-4 sm:p-5 flex flex-col min-h-[250px] transition-all cursor-pointer">
+                        <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-rose-200">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-12 h-11 rounded-xl bg-white border border-rose-200 flex items-center justify-center shadow-sm shrink-0">
+                                    <svg class="w-11 h-8" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-display text-lg font-bold text-rose-900 leading-tight">Messy Spilled Tray</h4>
+                                    <p class="text-xs text-rose-700 font-semibold">Run-Ons (RO)</p>
+                                </div>
+                            </div>
+                            <span id="count-RO" class="text-xs font-mono-badge font-bold bg-rose-100 text-rose-800 px-2.5 py-1 rounded-full">0</span>
+                        </div>
+                        <div id="tray-cards-RO" class="flex-1 space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- Sort Action Footer -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                    <div id="sort-status-msg" class="text-sm text-stone-500 font-medium">
+                        Sort all 8 cards into the trays to check your batch.
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+                        <button type="button" id="sort-fix-btn" onclick="retryMissedSortCards()" class="hidden px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition-colors">
+                            Fix Missed Cards
+                        </button>
+                        <button type="button" id="sort-check-btn" onclick="checkSortBatch()" disabled
+                                class="w-full sm:w-auto px-7 py-3 rounded-2xl font-display text-lg font-bold text-white bg-rose-600 hover:bg-rose-700 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed shadow-md transition-all transform active:scale-95">
+                            Check My Trays ✓
+                        </button>
+                        <button type="button" id="sort-next-btn" onclick="nextSortBatch()" class="hidden px-7 py-3 rounded-2xl font-display text-lg font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition-all transform active:scale-95">
+                            Next Batch →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback Panel (For Stations 1, 2, 3) -->
+            <div id="feedback-panel" class="hidden rounded-2xl p-5 border-2 animate-pop">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div id="feedback-title" class="font-display text-lg sm:text-xl font-bold"></div>
+                        <p id="feedback-explanation" class="text-sm text-stone-700 leading-relaxed"></p>
+                        <div id="feedback-fix-box" class="hidden mt-2 pt-2 border-t border-stone-200/80 text-sm">
+                            <span class="font-mono-badge text-xs uppercase font-bold text-emerald-700 mr-2">Neat Muffin Fix:</span>
+                            <span id="feedback-fix" class="text-stone-800 font-semibold"></span>
+                        </div>
+                    </div>
+                    <button type="button" id="next-btn" onclick="nextQuestion()" class="shrink-0 bg-stone-800 hover:bg-stone-900 text-white px-6 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 shadow-sm">
+                        Next →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL RESULTS SCREEN -->
+    <section id="final-screen" class="hidden w-full max-w-3xl animate-pop">
+        <div class="bg-white border-2 border-stone-200 p-6 sm:p-10 rounded-3xl shadow-xl text-center">
+            <div id="final-emoji" class="text-5xl sm:text-6xl mb-3">🧁</div>
+            <h2 id="final-heading" class="font-display text-3xl sm:text-4xl font-bold text-stone-800 mb-2">Batch Complete!</h2>
+            <p id="final-subtitle" class="text-stone-600 mb-6">Great job keeping your muffins neat and separated.</p>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto mb-8">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-emerald-700 uppercase mb-1">Score</div>
+                    <div id="final-score" class="font-display text-2xl sm:text-3xl font-bold text-emerald-800">0/15</div>
+                </div>
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-sky-700 uppercase mb-1">Accuracy</div>
+                    <div id="final-accuracy" class="font-display text-2xl sm:text-3xl font-bold text-sky-800">0%</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-amber-700 uppercase mb-1">Title</div>
+                    <div id="final-rank" class="font-display text-lg sm:text-xl font-bold text-amber-800 mt-1">Head Baker</div>
+                </div>
+            </div>
+
+            <!-- Missed Items Review -->
+            <div id="debrief-section" class="hidden text-left mb-8">
+                <h3 class="text-xs font-mono-badge uppercase tracking-wider text-rose-700 font-bold mb-3">Spillovers to Review</h3>
+                <div id="debrief-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap justify-center gap-3">
+                <button type="button" onclick="retryStation()" class="bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-800 px-7 py-3.5 rounded-full font-bold text-base transition-colors">
+                    Practice Again
+                </button>
+                <button type="button" onclick="exitStation()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3.5 rounded-full font-bold text-base shadow-md transition-colors">
+                    Back to Bakery Menu
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * 69 Brand-New Practice Problems Focused Exclusively on:
+         * - CS: Complete Sentence (Neat Muffin) — a complete thought with a subject and verb
+         * - RO: Run-On (Messy Spilled-Over Tray) — two or more complete thoughts joined together incorrectly (including comma splices)
+         */
+        const stations = {
+            1: {
+                title: "STATION 1: NEAT MUFFIN OR MESSY TRAY?",
+                mode: "identify",
+                questions: [
+                    {
+                        text: "The goalie dove to the left and blocked the penalty kick.",
+                        type: "CS",
+                        explanation: "Neat Muffin! One subject ('The goalie') with two verbs ('dove' and 'blocked') is still one complete sentence.",
+                        fix: null
+                    },
+                    {
+                        text: "My bike chain snapped halfway up the hill I had to walk home.",
+                        type: "RO",
+                        explanation: "Spilled-Over Tray! Two complete thoughts ('My bike chain snapped...' and 'I had to walk home') run straight into each other.",
+                        fix: "My bike chain snapped halfway up the hill, so I had to walk home."
+                    },
+                    {
+                        text: "A bright rainbow stretched across the valley after the afternoon shower.",
+                        type: "CS",
+                        explanation: "Neat Muffin! Complete thought with a subject ('A bright rainbow') and verb ('stretched').",
+                        fix: null
+                    },
+                    {
+                        text: "The popcorn burned in the microwave the whole hallway smelled smoky.",
+                        type: "RO",
+                        explanation: "Spilled-Over Tray! Two complete thoughts are joined together with no punctuation between 'microwave' and 'the'.",
+                        fix: "The popcorn burned in the microwave, and the whole hallway smelled smoky."
+                    },
+                    {
+                        text: "Liam packed his goggles, towel, and extra flip-flops for swim practice.",
+                        type: "CS",
+                        explanation: "Neat Muffin! Listing items with commas inside one complete thought is NOT a run-on.",
+                        fix: null
+                    },
+                    {
+                        text: "We arrived at the museum early, the front doors were still locked.",
+                        type: "RO",
+                        explanation: "Spilled-Over Tray! This is a comma-splice type of Run-On—a comma alone cannot hold two complete thoughts together.",
+                        fix: "We arrived at the museum early, but the front doors were still locked."
+                    },
+                    {
+                        text: "The curious raccoon tipped over the metal trash can behind the garage.",
+                        type: "CS",
+                        explanation: "Neat Muffin! Complete thought with a subject ('The curious raccoon') and verb ('tipped').",
+                        fix: null
+                    },
+                    {
+                        text: "Our hamster escaped from its cage we found it sleeping inside a sneaker.",
+                        type: "RO",
+                        explanation: "Spilled-Over Tray! Two complete thoughts spilled right into each other between 'cage' and 'we'.",
+                        fix: "Our hamster escaped from its cage, and we found it sleeping inside a sneaker."
+                    },
+                    {
+                        text: "Although the math puzzle looked impossible, Nora solved it in five minutes.",
+                        type: "CS",
+                        explanation: "Neat Muffin! An 'Although' clause followed by a comma and a complete thought is properly punctuated.",
+                        fix: null
+                    },
+                    {
+                        text: "The school bus splashed through a huge puddle everyone on the curb jumped back.",
+                        type: "RO",
+                        explanation: "Spilled-Over Tray! Two complete thoughts are smashed together with no punctuation or joining word.",
+                        fix: "The school bus splashed through a huge puddle, so everyone on the curb jumped back."
+                    },
+                    {
+                        text: "Fresh snow covered the pine branches and sparkled in the sunlight.",
+                        type: "CS",
+                        explanation: "Neat Muffin! One subject ('Fresh snow') doing two actions ('covered' and 'sparkled') makes one clean sentence.",
+                        fix: null
+                    },
+                    {
+                        text: "I tried calling my cousin twice, his phone went straight to voicemail.",
+                        type: "RO",
+                        explanation: "Spilled-Over Tray! Two complete thoughts joined incorrectly with only a comma (comma-splice type of RO).",
+                        fix: "I tried calling my cousin twice, but his phone went straight to voicemail."
+                    },
+                    {
+                        text: "During art class, Mateo sculpted a tiny clay dragon with emerald wings.",
+                        type: "CS",
+                        explanation: "Neat Muffin! Complete thought with a subject ('Mateo') and verb ('sculpted').",
+                        fix: null
+                    },
+                    {
+                        text: "The kite string tangled in the oak tree we could not pull it down.",
+                        type: "RO",
+                        explanation: "Spilled-Over Tray! Two complete thoughts are joined together incorrectly between 'tree' and 'we'.",
+                        fix: "The kite string tangled in the oak tree. We could not pull it down."
+                    },
+                    {
+                        text: "My grandmother grows giant sunflowers along the sunny side of her porch.",
+                        type: "CS",
+                        explanation: "Neat Muffin! Complete thought with a subject ('My grandmother') and verb ('grows').",
+                        fix: null
+                    }
+                ]
+            },
+            2: {
+                title: "STATION 2: SIDE-BY-SIDE BAKE-OFF",
+                mode: "compare",
+                questions: [
+                    {
+                        target: "CS",
+                        explanation: "The first line is one complete thought; the second spills two complete thoughts together between 'fast' and 'it'.",
+                        options: [
+                            { text: "The ice cream melted fast in the warm sun.", type: "CS" },
+                            { text: "The ice cream melted fast it dripped onto my sleeve.", type: "RO" }
+                        ]
+                    },
+                    {
+                        target: "RO",
+                        explanation: "Without a comma and 'so', the two complete thoughts spill right into each other.",
+                        options: [
+                            { text: "The puppy chewed my shoelace I had to buy a new pair.", type: "RO" },
+                            { text: "The puppy chewed my shoelace, so I had to buy a new pair.", type: "CS" }
+                        ]
+                    },
+                    {
+                        target: "CS",
+                        explanation: "Using 'When' properly connects the two ideas; the other line smashes two complete thoughts together.",
+                        options: [
+                            { text: "When the curtain rose, the spotlight shone on the violinist.", type: "CS" },
+                            { text: "The curtain rose the spotlight shone on the violinist.", type: "RO" }
+                        ]
+                    },
+                    {
+                        target: "RO",
+                        explanation: "Joining two complete thoughts with only a comma creates a spilled-over Run-On (comma splice).",
+                        options: [
+                            { text: "The roller coaster climbed slowly, my stomach felt full of butterflies.", type: "RO" },
+                            { text: "The roller coaster climbed slowly, and my stomach felt full of butterflies.", type: "CS" }
+                        ]
+                    },
+                    {
+                        target: "CS",
+                        explanation: "'Our class visited... and watched...' has one subject and two verbs—no run-on!",
+                        options: [
+                            { text: "Our class visited the aquarium and watched the sea otters play.", type: "CS" },
+                            { text: "Our class visited the aquarium we watched the sea otters play.", type: "RO" }
+                        ]
+                    },
+                    {
+                        target: "RO",
+                        explanation: "Two complete thoughts ('The zipper... jammed' and 'I could not open...') are joined with zero punctuation.",
+                        options: [
+                            { text: "The zipper on my backpack jammed I could not open my binder.", type: "RO" },
+                            { text: "The zipper on my backpack jammed, so I could not open my binder.", type: "CS" }
+                        ]
+                    },
+                    {
+                        target: "CS",
+                        explanation: "'Before the parade began,' is an introductory clause properly joined to a complete thought.",
+                        options: [
+                            { text: "Before the parade began, the marching band lined up on Main Street.", type: "CS" },
+                            { text: "The parade began the marching band lined up on Main Street.", type: "RO" }
+                        ]
+                    },
+                    {
+                        target: "RO",
+                        explanation: "A semicolon properly separates two complete thoughts, while a lone comma creates a Run-On (comma splice).",
+                        options: [
+                            { text: "The referee tossed the coin, the home team won the kickoff.", type: "RO" },
+                            { text: "The referee tossed the coin; the home team won the kickoff.", type: "CS" }
+                        ]
+                    },
+                    {
+                        target: "CS",
+                        explanation: "One neat subject ('A tiny hummingbird') and verb ('hovered') make a Complete Sentence.",
+                        options: [
+                            { text: "A tiny hummingbird hovered beside the red feeder on the balcony.", type: "CS" },
+                            { text: "A tiny hummingbird hovered beside the red feeder it zoomed away fast.", type: "RO" }
+                        ]
+                    },
+                    {
+                        target: "RO",
+                        explanation: "Two complete thoughts run together between 'home' and 'my' without any punctuation.",
+                        options: [
+                            { text: "I forgot my umbrella at home my jacket got completely soaked.", type: "RO" },
+                            { text: "Because I forgot my umbrella at home, my jacket got completely soaked.", type: "CS" }
+                        ]
+                    },
+                    {
+                        target: "CS",
+                        explanation: "One neat complete thought with subject ('The baker') and verb ('dusted').",
+                        options: [
+                            { text: "The baker dusted the warm pretzels with coarse sea salt.", type: "CS" },
+                            { text: "The baker dusted the warm pretzels they tasted amazing.", type: "RO" }
+                        ]
+                    },
+                    {
+                        target: "RO",
+                        explanation: "A comma alone cannot separate 'The flashlight flickered twice' and 'the batteries were almost dead'.",
+                        options: [
+                            { text: "The flashlight flickered twice, the batteries were almost dead.", type: "RO" },
+                            { text: "The flashlight flickered twice because the batteries were almost dead.", type: "CS" }
+                        ]
+                    },
+                    {
+                        target: "CS",
+                        explanation: "'After dinner,' introduces one neat complete thought ('we played...').",
+                        options: [
+                            { text: "After dinner, we played three rounds of checkers on the porch.", type: "CS" },
+                            { text: "We finished dinner we played three rounds of checkers on the porch.", type: "RO" }
+                        ]
+                    },
+                    {
+                        target: "RO",
+                        explanation: "Two complete thoughts spill together between 'canyon' and 'the'.",
+                        options: [
+                            { text: "The train whistle echoed through the canyon the ground began to rumble.", type: "RO" },
+                            { text: "The train whistle echoed through the canyon, and the ground began to rumble.", type: "CS" }
+                        ]
+                    },
+                    {
+                        target: "CS",
+                        explanation: "Using 'until' connects the ideas cleanly into one Complete Sentence.",
+                        options: [
+                            { text: "Chloe practiced her free throws every evening until the gym closed.", type: "CS" },
+                            { text: "Chloe practiced her free throws every evening she made ten in a row.", type: "RO" }
+                        ]
+                    }
+                ]
+            },
+            3: {
+                title: "STATION 3: SLICE & SEPARATE!",
+                mode: "fix",
+                questions: [
+                    {
+                        text: "The lemonade stand ran out of cups we had to close early.",
+                        explanation: "Adding a comma and 'so' properly joins the cause and result into a Complete Sentence (CS).",
+                        options: [
+                            { text: "The lemonade stand ran out of cups, so we had to close early.", correct: true },
+                            { text: "The lemonade stand ran out of cups, we had to close early.", correct: false },
+                            { text: "The lemonade stand ran out of cups so we had to close early.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "My little sister built a tall block tower the cat knocked it over.",
+                        explanation: "Adding a comma and 'but' properly separates the two contrasting complete thoughts.",
+                        options: [
+                            { text: "My little sister built a tall block tower, but the cat knocked it over.", correct: true },
+                            { text: "My little sister built a tall block tower, the cat knocked it over.", correct: false },
+                            { text: "My little sister built a tall block tower the cat, knocked it over.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "The stadium lights turned on, the players jogged onto the field.",
+                        explanation: "Adding 'and' after the comma fixes the comma-splice Run-On.",
+                        options: [
+                            { text: "The stadium lights turned on, and the players jogged onto the field.", correct: true },
+                            { text: "The stadium lights turned on the players jogged onto the field.", correct: false },
+                            { text: "The stadium lights turned on, then the players jogged onto the field.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "I love spicy tacos my twin brother prefers plain cheese quesadillas.",
+                        explanation: "A semicolon cleanly separates two closely related complete thoughts.",
+                        options: [
+                            { text: "I love spicy tacos; my twin brother prefers plain cheese quesadillas.", correct: true },
+                            { text: "I love spicy tacos, my twin brother prefers plain cheese quesadillas.", correct: false },
+                            { text: "I love spicy tacos however my twin brother prefers plain cheese quesadillas.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "The library closes at six we should check out our books now.",
+                        explanation: "Using a period and a capital letter splits the Run-On into two neat Complete Sentences.",
+                        options: [
+                            { text: "The library closes at six. We should check out our books now.", correct: true },
+                            { text: "The library closes at six, we should check out our books now.", correct: false },
+                            { text: "The library closes at six we should, check out our books now.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "Thunder rumbled across the lake, the swimmers hurried back to shore.",
+                        explanation: "Adding 'so' after the comma turns the Run-On into a proper Complete Sentence.",
+                        options: [
+                            { text: "Thunder rumbled across the lake, so the swimmers hurried back to shore.", correct: true },
+                            { text: "Thunder rumbled across the lake the swimmers hurried back to shore.", correct: false },
+                            { text: "Thunder rumbled across the lake, therefore the swimmers hurried back to shore.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "The magician waved his silk scarf a white dove fluttered out.",
+                        explanation: "A comma plus 'and' cleanly connects both complete thoughts.",
+                        options: [
+                            { text: "The magician waved his silk scarf, and a white dove fluttered out.", correct: true },
+                            { text: "The magician waved his silk scarf, a white dove fluttered out.", correct: false },
+                            { text: "The magician waved his silk scarf then a white dove fluttered out.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "We searched under the couch cushions we still could not find the remote.",
+                        explanation: "Adding a comma and 'yet' properly joins the two complete thoughts.",
+                        options: [
+                            { text: "We searched under the couch cushions, yet we still could not find the remote.", correct: true },
+                            { text: "We searched under the couch cushions, we still could not find the remote.", correct: false },
+                            { text: "We searched under the couch cushions still we could not find the remote.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "The campfire crackled warmly, everyone pulled their chairs closer.",
+                        explanation: "A period cleanly separates the two complete thoughts into two Neat Muffins.",
+                        options: [
+                            { text: "The campfire crackled warmly. Everyone pulled their chairs closer.", correct: true },
+                            { text: "The campfire crackled warmly everyone pulled their chairs closer.", correct: false },
+                            { text: "The campfire crackled warmly, also everyone pulled their chairs closer.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "Owen dropped his lunch tray tomato soup splattered across his shoes.",
+                        explanation: "A period and capital letter cleanly separate both complete thoughts.",
+                        options: [
+                            { text: "Owen dropped his lunch tray. Tomato soup splattered across his shoes.", correct: true },
+                            { text: "Owen dropped his lunch tray, tomato soup splattered across his shoes.", correct: false },
+                            { text: "Owen dropped his lunch tray, then tomato soup splattered across his shoes.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "The wind howled outside the cabin the wooden shutters rattled all night.",
+                        explanation: "A comma and 'and' properly connect the two complete thoughts.",
+                        options: [
+                            { text: "The wind howled outside the cabin, and the wooden shutters rattled all night.", correct: true },
+                            { text: "The wind howled outside the cabin, the wooden shutters rattled all night.", correct: false },
+                            { text: "The wind howled outside the cabin the wooden shutters, rattled all night.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "She wanted to adopt the fluffy rabbit, her apartment did not allow pets.",
+                        explanation: "Adding 'but' after the comma fixes the comma-splice Run-On.",
+                        options: [
+                            { text: "She wanted to adopt the fluffy rabbit, but her apartment did not allow pets.", correct: true },
+                            { text: "She wanted to adopt the fluffy rabbit her apartment did not allow pets.", correct: false },
+                            { text: "She wanted to adopt the fluffy rabbit, however her apartment did not allow pets.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "The paint on the bench was still wet a sign warned people not to sit.",
+                        explanation: "Adding a comma and 'so' cleanly separates and links both complete thoughts.",
+                        options: [
+                            { text: "The paint on the bench was still wet, so a sign warned people not to sit.", correct: true },
+                            { text: "The paint on the bench was still wet, a sign warned people not to sit.", correct: false },
+                            { text: "The paint on the bench was still wet, therefore a sign warned people not to sit.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "Our robotics team tested the claw arm it lifted the heavy cube easily.",
+                        explanation: "A semicolon properly joins two closely related complete thoughts.",
+                        options: [
+                            { text: "Our robotics team tested the claw arm; it lifted the heavy cube easily.", correct: true },
+                            { text: "Our robotics team tested the claw arm, it lifted the heavy cube easily.", correct: false },
+                            { text: "Our robotics team tested the claw arm it lifted, the heavy cube easily.", correct: false }
+                        ]
+                    },
+                    {
+                        text: "The alarm clock buzzed loudly, Devon pulled the blanket over his head.",
+                        explanation: "Adding 'but' after the comma turns the Run-On into a proper Complete Sentence.",
+                        options: [
+                            { text: "The alarm clock buzzed loudly, but Devon pulled the blanket over his head.", correct: true },
+                            { text: "The alarm clock buzzed loudly Devon pulled the blanket over his head.", correct: false },
+                            { text: "The alarm clock buzzed loudly, still Devon pulled the blanket over his head.", correct: false }
+                        ]
+                    }
+                ]
+            },
+            4: {
+                title: "STATION 4: BAKERY TRAY SORT",
+                mode: "sort",
+                batches: [
+                    {
+                        name: "Batch 1: Everyday Spillovers",
+                        cards: [
+                            { id: "r1-1", text: "The mail carrier tucked the package behind the flowerpot.", type: "CS", reason: "Neat Muffin! One complete thought with subject ('The mail carrier') and verb ('tucked')." },
+                            { id: "r1-2", text: "My shoelace came untied I tripped over the curb.", type: "RO", reason: "Spilled-Over Tray! Two complete thoughts joined with no punctuation between 'untied' and 'I'." },
+                            { id: "r1-3", text: "Three pelicans glided effortlessly over the calm harbor.", type: "CS", reason: "Neat Muffin! One complete thought with subject ('Three pelicans') and verb ('glided')." },
+                            { id: "r1-4", text: "The blender lid popped off smoothie sprayed the ceiling.", type: "RO", reason: "Spilled-Over Tray! Two complete thoughts smashed together between 'off' and 'smoothie'." },
+                            { id: "r1-5", text: "Every Saturday morning, my dad grills blueberry waffles.", type: "CS", reason: "Neat Muffin! Introductory phrase + one complete thought ('my dad grills...')." },
+                            { id: "r1-6", text: "The dentist checked my teeth, she said I had zero cavities.", type: "RO", reason: "Spilled-Over Tray! Two complete thoughts joined only with a comma (comma-splice RO)." },
+                            { id: "r1-7", text: "The wooden swing creaked softly in the evening breeze.", type: "CS", reason: "Neat Muffin! Complete thought with subject ('The wooden swing') and verb ('creaked')." },
+                            { id: "r1-8", text: "The movie theater was freezing I wished I had brought a hoodie.", type: "RO", reason: "Spilled-Over Tray! Two complete thoughts run together between 'freezing' and 'I'." }
+                        ]
+                    },
+                    {
+                        name: "Batch 2: Comma & Conjunction Check",
+                        cards: [
+                            { id: "r2-1", text: "The clouds looked heavy, so we moved the picnic indoors.", type: "CS", reason: "Neat Muffin! A comma + 'so' properly connects two complete thoughts." },
+                            { id: "r2-2", text: "The clouds looked heavy, we moved the picnic indoors.", type: "RO", reason: "Spilled-Over Tray! A comma alone without 'so' creates a comma-splice Run-On." },
+                            { id: "r2-3", text: "Jada wanted to join the choir, but rehearsals clashed with soccer.", type: "CS", reason: "Neat Muffin! A comma + 'but' properly joins both complete thoughts." },
+                            { id: "r2-4", text: "Jada wanted to join the choir, rehearsals clashed with soccer.", type: "RO", reason: "Spilled-Over Tray! Missing 'but' after the comma leaves two thoughts spilled together." },
+                            { id: "r2-5", text: "The old clock chimed midnight; the hallway fell completely silent.", type: "CS", reason: "Neat Muffin! A semicolon properly separates two closely related complete thoughts." },
+                            { id: "r2-6", text: "The old clock chimed midnight the hallway fell completely silent.", type: "RO", reason: "Spilled-Over Tray! Zero punctuation between two complete thoughts." },
+                            { id: "r2-7", text: "Because the bridge was under repair, traffic took a detour.", type: "CS", reason: "Neat Muffin! 'Because' makes the first part dependent, so the comma works cleanly." },
+                            { id: "r2-8", text: "The bridge was under repair, traffic took a detour.", type: "RO", reason: "Spilled-Over Tray! Both sides are complete thoughts, so a comma alone is a Run-On." }
+                        ]
+                    },
+                    {
+                        name: "Batch 3: Master Baker Mix",
+                        cards: [
+                            { id: "r3-1", text: "The golden retriever splashed into the creek and chased a floating stick.", type: "CS", reason: "Neat Muffin! One subject ('The golden retriever') with two verbs ('splashed' and 'chased') is NOT a run-on." },
+                            { id: "r3-2", text: "The golden retriever splashed into the creek it shook water all over us.", type: "RO", reason: "Spilled-Over Tray! Two complete thoughts ('The golden retriever splashed...' and 'it shook...') run together." },
+                            { id: "r3-3", text: "A tiny beetle crawled across the picnic blanket and vanished into the grass.", type: "CS", reason: "Neat Muffin! One subject doing two actions ('crawled' and 'vanished') makes one clean sentence." },
+                            { id: "r3-4", text: "The oven buzzer beeped loudly, then Mom pulled out the cinnamon rolls.", type: "RO", reason: "Spilled-Over Tray! 'Then' is not a FANBOYS conjunction—use ', and then' or a semicolon." },
+                            { id: "r3-5", text: "Our class planted tulip bulbs in October, and they bloomed in April.", type: "CS", reason: "Neat Muffin! Properly joined with a comma and 'and'." },
+                            { id: "r3-6", text: "The skateboard wobbled on the gravel I stepped off just in time.", type: "RO", reason: "Spilled-Over Tray! Two complete thoughts fused between 'gravel' and 'I'." },
+                            { id: "r3-7", text: "During the talent show, Priya juggled four neon bowling pins without dropping one.", type: "CS", reason: "Neat Muffin! Long, detailed, and still one clean Complete Sentence." },
+                            { id: "r3-8", text: "The science fair starts at nine, we still need to tape our graphs to the board.", type: "RO", reason: "Spilled-Over Tray! Two complete thoughts joined incorrectly with only a comma." }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // Application State
+        let activeStationId = null;
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let isAnswered = false;
+        let missedItems = [];
+        let bestScores = {};
+
+        // Drag & Drop Sort State (Station 4)
+        let sortBatches = [];
+        let sortBatchIndex = 0;
+        let sortCards = [];
+        let sortPlacements = {};
+        let selectedSortCardId = null;
+        let draggedSortCardId = null;
+        let sortChecked = false;
+        let sortTotalScore = 0;
+
+        // Load saved best scores safely
+        try {
+            const saved = localStorage.getItem('muffin_runon_best_scores_v1');
+            if (saved) bestScores = JSON.parse(saved);
+        } catch (err) {
+            bestScores = {};
+        }
+
+        // Fisher-Yates shuffle
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function getLabel(type) {
+            return type === 'CS' ? 'Complete Sentence (CS)' : 'Run-On (RO)';
+        }
+
+        // Update best score badges on Home Screen
+        function updateStationBadges() {
+            [1, 2, 3, 4].forEach((id) => {
+                const badge = document.getElementById(`badge-s${id}`);
+                if (!badge || bestScores[id] === undefined) return;
+                const total = id === 4
+                    ? stations[4].batches.reduce((sum, b) => sum + b.cards.length, 0)
+                    : stations[id].questions.length;
+                badge.textContent = `Best: ${bestScores[id]}/${total}`;
+                badge.classList.remove('hidden');
+            });
+        }
+
+        // Start a station
+        function startStation(id) {
+            const station = stations[id];
+            if (!station) return;
+
+            activeStationId = id;
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            isAnswered = false;
+            missedItems = [];
+
+            document.getElementById('station-selection').classList.add('hidden');
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('station-label').textContent = station.title;
+
+            if (station.mode === 'sort') {
+                sortBatches = station.batches;
+                sortBatchIndex = 0;
+                sortTotalScore = 0;
+                loadSortBatch();
+            } else {
+                activeQuestions = shuffleArray(station.questions);
+                updateHUD();
+                loadQuestion();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function retryStation() {
+            if (activeStationId) startStation(activeStationId);
+        }
+
+        function exitStation() {
+            activeStationId = null;
+            isAnswered = false;
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('station-selection').classList.remove('hidden');
+            updateStationBadges();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Update HUD for Stations 1–3
+        function updateHUD() {
+            const total = activeQuestions.length;
+            document.getElementById('progress-text').textContent = `Question ${Math.min(currentIndex + 1, total)} of ${total}`;
+            document.getElementById('live-score').textContent = score;
+            document.getElementById('progress-bar').style.width = `${(currentIndex / total) * 100}%`;
+
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                document.getElementById('streak-count').textContent = streak;
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+        }
+
+        // Render Question for Stations 1–3
+        function loadQuestion() {
+            if (currentIndex >= activeQuestions.length) {
+                showFinalResults(score, activeQuestions.length);
+                return;
+            }
+
+            isAnswered = false;
+            const station = stations[activeStationId];
+            const q = activeQuestions[currentIndex];
+            updateHUD();
+
+            // Hide all mode containers first
+            document.getElementById('feedback-panel').classList.add('hidden');
+            document.getElementById('identify-controls').classList.add('hidden');
+            document.getElementById('compare-controls').classList.add('hidden');
+            document.getElementById('fix-controls').classList.add('hidden');
+            document.getElementById('sort-controls').classList.add('hidden');
+            document.getElementById('prompt-banner').classList.add('hidden');
+            document.getElementById('sentence-card').classList.add('hidden');
+
+            if (station.mode === 'identify') {
+                document.getElementById('sentence-card').classList.remove('hidden');
+                document.getElementById('sentence-display').textContent = q.text;
+                document.getElementById('identify-controls').classList.remove('hidden');
+
+                document.querySelectorAll('#identify-controls .answer-btn').forEach((btn) => {
+                    btn.disabled = false;
+                    btn.classList.remove('ring-4', 'ring-emerald-400', 'ring-rose-400', 'opacity-50');
+                });
+            } else if (station.mode === 'compare') {
+                const banner = document.getElementById('prompt-banner');
+                const pill = document.getElementById('prompt-pill');
+                banner.classList.remove('hidden');
+
+                if (q.target === 'CS') {
+                    pill.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold border bg-emerald-50 border-emerald-300 text-emerald-800';
+                    pill.innerHTML = `<svg class="w-5 h-5" aria-hidden="true"><use href="#icon-muffin"></use></svg> Pick the Neat Muffin — Complete Sentence (CS)`;
+                } else {
+                    pill.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold border bg-rose-50 border-rose-300 text-rose-800';
+                    pill.innerHTML = `<svg class="w-7 h-5" aria-hidden="true"><use href="#icon-messy-tray"></use></svg> Pick the Messy Tray — Run-On (RO)`;
+                }
+
+                const container = document.getElementById('compare-controls');
+                container.classList.remove('hidden');
+                container.innerHTML = '';
+
+                const shuffled = shuffleArray(q.options);
+                shuffled.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'compare-btn w-full text-left p-5 rounded-2xl bg-stone-50 hover:bg-amber-50/70 border-2 border-stone-200 hover:border-amber-400 text-stone-800 text-base sm:text-lg font-medium transition-all flex items-start gap-3.5 disabled:cursor-not-allowed';
+                    btn.innerHTML = `
+                        <span class="shrink-0 w-7 h-7 rounded-lg bg-white border border-stone-300 text-stone-600 font-mono-badge text-xs font-bold flex items-center justify-center mt-0.5">${idx + 1}</span>
+                        <span class="leading-relaxed">${opt.text}</span>
+                    `;
+                    btn.onclick = () => checkCompareAnswer(opt, btn, shuffled);
+                    container.appendChild(btn);
+                });
+            } else if (station.mode === 'fix') {
+                const banner = document.getElementById('prompt-banner');
+                const pill = document.getElementById('prompt-pill');
+                banner.classList.remove('hidden');
+                pill.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold border bg-rose-50 border-rose-300 text-rose-800';
+                pill.innerHTML = `<svg class="w-7 h-5" aria-hidden="true"><use href="#icon-messy-tray"></use></svg> Spilled-Over Run-On — Pick the Neat Muffin Fix (CS)`;
+
+                document.getElementById('sentence-card').classList.remove('hidden');
+                document.getElementById('sentence-display').textContent = q.text;
+
+                const container = document.getElementById('fix-controls');
+                container.classList.remove('hidden');
+                container.innerHTML = '';
+
+                const shuffled = shuffleArray(q.options);
+                shuffled.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'fix-btn w-full text-left p-4 sm:p-5 rounded-2xl bg-stone-50 hover:bg-emerald-50/70 border-2 border-stone-200 hover:border-emerald-400 text-stone-800 text-sm sm:text-base font-medium transition-all flex items-start gap-3.5 disabled:cursor-not-allowed';
+                    btn.innerHTML = `
+                        <span class="shrink-0 w-7 h-7 rounded-lg bg-white border border-stone-300 text-stone-600 font-mono-badge text-xs font-bold flex items-center justify-center mt-0.5">${idx + 1}</span>
+                        <span class="leading-relaxed">${opt.text}</span>
+                    `;
+                    btn.onclick = () => checkFixAnswer(opt, btn, shuffled);
+                    container.appendChild(btn);
+                });
+            }
+        }
+
+        // Check Identify Mode (Station 1)
+        function checkIdentifyAnswer(choice) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = activeQuestions[currentIndex];
+            const isCorrect = choice === q.type;
+
+            document.querySelectorAll('#identify-controls .answer-btn').forEach((btn) => {
+                btn.disabled = true;
+                if (btn.dataset.choice === q.type) {
+                    btn.classList.add('ring-4', 'ring-emerald-400');
+                } else if (btn.dataset.choice === choice && !isCorrect) {
+                    btn.classList.add('ring-4', 'ring-rose-400');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+                missedItems.push({
+                    prompt: q.text,
+                    answer: getLabel(q.type),
+                    detail: q.fix ? `Fix: ${q.fix}` : q.explanation
+                });
+            }
+
+            updateHUD();
+            showFeedback(
+                isCorrect,
+                isCorrect ? `✓ Sweet! That's a ${getLabel(q.type)}.` : `✗ Oops! That's a ${getLabel(q.type)}.`,
+                q.explanation,
+                q.fix
+            );
+        }
+
+        // Check Compare Mode (Station 2)
+        function checkCompareAnswer(selectedOpt, clickedBtn, allOptions) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = activeQuestions[currentIndex];
+            const isCorrect = selectedOpt.type === q.target;
+            const correctOpt = allOptions.find((o) => o.type === q.target);
+
+            const btns = document.querySelectorAll('#compare-controls .compare-btn');
+            btns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (allOptions[idx].type === q.target) {
+                    btn.classList.remove('bg-stone-50', 'border-stone-200');
+                    btn.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-950');
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.classList.remove('bg-stone-50', 'border-stone-200');
+                    btn.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-950');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+                missedItems.push({
+                    prompt: `Find the ${getLabel(q.target)}`,
+                    answer: correctOpt.text,
+                    detail: q.explanation
+                });
+            }
+
+            updateHUD();
+            showFeedback(
+                isCorrect,
+                isCorrect ? `✓ Nice catch! You spotted the ${getLabel(q.target)}.` : `✗ Not quite! That one was a ${getLabel(selectedOpt.type)}.`,
+                q.explanation,
+                null
+            );
+        }
+
+        // Check Fix Mode (Station 3)
+        function checkFixAnswer(selectedOpt, clickedBtn, allOptions) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = activeQuestions[currentIndex];
+            const isCorrect = selectedOpt.correct;
+            const correctOpt = allOptions.find((o) => o.correct);
+
+            const btns = document.querySelectorAll('#fix-controls .fix-btn');
+            btns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (allOptions[idx].correct) {
+                    btn.classList.remove('bg-stone-50', 'border-stone-200');
+                    btn.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-950');
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.classList.remove('bg-stone-50', 'border-stone-200');
+                    btn.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-950');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+                missedItems.push({
+                    prompt: q.text,
+                    answer: correctOpt.text,
+                    detail: q.explanation
+                });
+            }
+
+            updateHUD();
+            showFeedback(
+                isCorrect,
+                isCorrect ? '✓ Neatly separated into Complete Sentences (CS)!' : '✗ Careful! That option is still a spilled-over Run-On.',
+                q.explanation,
+                correctOpt.text
+            );
+        }
+
+        // Show feedback panel for Stations 1–3
+        function showFeedback(isCorrect, title, explanation, fixText) {
+            const panel = document.getElementById('feedback-panel');
+            const titleEl = document.getElementById('feedback-title');
+            const expEl = document.getElementById('feedback-explanation');
+            const fixBox = document.getElementById('feedback-fix-box');
+            const fixEl = document.getElementById('feedback-fix');
+            const nextBtn = document.getElementById('next-btn');
+
+            panel.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+            if (isCorrect) {
+                panel.classList.add('bg-emerald-50', 'border-emerald-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-emerald-800';
+            } else {
+                panel.classList.add('bg-rose-50', 'border-rose-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-rose-800';
+            }
+
+            titleEl.textContent = title;
+            expEl.textContent = explanation;
+
+            if (fixText) {
+                fixBox.classList.remove('hidden');
+                fixEl.textContent = fixText;
+            } else {
+                fixBox.classList.add('hidden');
+                fixEl.textContent = '';
+            }
+
+            nextBtn.textContent = currentIndex === activeQuestions.length - 1 ? 'See Results →' : 'Next →';
+        }
+
+        function nextQuestion() {
+            if (!isAnswered) return;
+            currentIndex++;
+            loadQuestion();
+        }
+
+        /* =========================================================
+           STATION 4: DRAG & DROP BAKERY TRAY SORT
+           ========================================================= */
+
+        function loadSortBatch() {
+            if (sortBatchIndex >= sortBatches.length) {
+                const totalCards = sortBatches.reduce((sum, b) => sum + b.cards.length, 0);
+                showFinalResults(sortTotalScore, totalCards);
+                return;
+            }
+
+            const batch = sortBatches[sortBatchIndex];
+            sortCards = shuffleArray(batch.cards);
+            sortPlacements = {};
+            sortCards.forEach((c) => { sortPlacements[c.id] = 'unsorted'; });
+            selectedSortCardId = null;
+            draggedSortCardId = null;
+            sortChecked = false;
+
+            // Hide non-sort UI
+            document.getElementById('feedback-panel').classList.add('hidden');
+            document.getElementById('identify-controls').classList.add('hidden');
+            document.getElementById('compare-controls').classList.add('hidden');
+            document.getElementById('fix-controls').classList.add('hidden');
+            document.getElementById('sentence-card').classList.add('hidden');
+            document.getElementById('streak-badge').classList.add('hidden');
+
+            // Show sort UI
+            document.getElementById('sort-controls').classList.remove('hidden');
+            document.getElementById('prompt-banner').classList.remove('hidden');
+            const pill = document.getElementById('prompt-pill');
+            pill.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold border bg-amber-50 border-amber-300 text-amber-900';
+            pill.textContent = `🧁 ${batch.name}`;
+
+            document.getElementById('progress-text').textContent = `Batch ${sortBatchIndex + 1} of ${sortBatches.length}`;
+            document.getElementById('live-score').textContent = sortTotalScore;
+            document.getElementById('progress-bar').style.width = `${(sortBatchIndex / sortBatches.length) * 100}%`;
+
+            renderSortWorkspace();
+        }
+
+        function renderSortWorkspace() {
+            const unsortedEl = document.getElementById('unsorted-cards');
+            const trayCS = document.getElementById('tray-cards-CS');
+            const trayRO = document.getElementById('tray-cards-RO');
+
+            unsortedEl.innerHTML = '';
+            trayCS.innerHTML = '';
+            trayRO.innerHTML = '';
+
+            let unsortedCount = 0;
+            let csCount = 0;
+            let roCount = 0;
+
+            sortCards.forEach((card) => {
+                const loc = sortPlacements[card.id];
+                if (loc === 'unsorted') unsortedCount++;
+                else if (loc === 'CS') csCount++;
+                else roCount++;
+
+                const el = createSortCardElement(card, loc);
+                if (loc === 'unsorted') unsortedEl.appendChild(el);
+                else if (loc === 'CS') trayCS.appendChild(el);
+                else trayRO.appendChild(el);
+            });
+
+            if (unsortedCount === 0) {
+                unsortedEl.innerHTML = `
+                    <div class="sm:col-span-2 flex items-center justify-center py-4 text-sm font-medium text-emerald-700 bg-emerald-50/70 border border-emerald-200 rounded-xl">
+                        ✓ All 8 cards are on the trays! ${sortChecked ? 'Review your trays below.' : 'Click "Check My Trays" when ready.'}
+                    </div>
+                `;
+            }
+
+            if (csCount === 0) {
+                trayCS.innerHTML = `
+                    <div class="h-full min-h-[145px] flex flex-col items-center justify-center text-center text-emerald-700/75 text-sm px-3">
+                        <span class="font-semibold mb-1">Drop Neat Muffins (CS) here</span>
+                        <span class="text-xs opacity-80">One complete thought with a subject &amp; verb</span>
+                    </div>
+                `;
+            }
+
+            if (roCount === 0) {
+                trayRO.innerHTML = `
+                    <div class="h-full min-h-[145px] flex flex-col items-center justify-center text-center text-rose-700/75 text-sm px-3">
+                        <span class="font-semibold mb-1">Drop Messy Spillovers (RO) here</span>
+                        <span class="text-xs opacity-80">Two or more complete thoughts joined incorrectly</span>
+                    </div>
+                `;
+            }
+
+            document.getElementById('sort-remaining-badge').textContent = `${unsortedCount} left`;
+            document.getElementById('count-CS').textContent = csCount;
+            document.getElementById('count-RO').textContent = roCount;
+
+            const checkBtn = document.getElementById('sort-check-btn');
+            const nextBtn = document.getElementById('sort-next-btn');
+            const fixBtn = document.getElementById('sort-fix-btn');
+            const statusMsg = document.getElementById('sort-status-msg');
+
+            if (sortChecked) {
+                checkBtn.classList.add('hidden');
+                nextBtn.classList.remove('hidden');
+                nextBtn.textContent = sortBatchIndex === sortBatches.length - 1 ? 'See Results →' : `Next: Batch ${sortBatchIndex + 2} →`;
+
+                const missed = sortCards.filter((c) => sortPlacements[c.id] !== c.type).length;
+                if (missed > 0) {
+                    fixBtn.classList.remove('hidden');
+                    statusMsg.innerHTML = `<span class="text-rose-700 font-bold">${8 - missed}/8 sorted right!</span> Click "Fix Missed Cards" to try the red cards again, or move on.`;
+                } else {
+                    fixBtn.classList.add('hidden');
+                    statusMsg.innerHTML = `<span class="text-emerald-700 font-bold">🏆 Perfect 8/8 Batch!</span> Every muffin and spillover is on the right tray.`;
+                }
+            } else {
+                checkBtn.classList.remove('hidden');
+                checkBtn.disabled = unsortedCount > 0;
+                nextBtn.classList.add('hidden');
+                fixBtn.classList.add('hidden');
+
+                if (selectedSortCardId) {
+                    statusMsg.innerHTML = '<span class="text-sky-700 font-bold">Card selected!</span> Tap the <strong>Neat Muffin Tray</strong> or <strong>Messy Spilled Tray</strong>.';
+                } else if (unsortedCount > 0) {
+                    statusMsg.textContent = `Sort ${unsortedCount} more ${unsortedCount === 1 ? 'card' : 'cards'} to check your trays.`;
+                } else {
+                    statusMsg.innerHTML = '<span class="text-emerald-700 font-bold">All cards placed!</span> Click "Check My Trays" to see how you did.';
+                }
+            }
+        }
+
+        function createSortCardElement(card, loc) {
+            const div = document.createElement('div');
+            const isSelected = selectedSortCardId === card.id;
+
+            let styleClasses = 'bg-white border-stone-200 hover:border-amber-400 text-stone-800';
+            let badgeHtml = '';
+            let explanationHtml = '';
+
+            if (sortChecked) {
+                const isCorrect = loc === card.type;
+                if (isCorrect) {
+                    styleClasses = 'bg-emerald-50 border-emerald-400 text-emerald-950 sort-locked';
+                    badgeHtml = '<span class="shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-bold flex items-center justify-center">✓</span>';
+                } else {
+                    styleClasses = 'bg-rose-50 border-rose-400 text-rose-950 sort-locked';
+                    badgeHtml = '<span class="shrink-0 w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center">✗</span>';
+                    const target = card.type === 'CS' ? 'Neat Muffin Tray (CS)' : 'Messy Spilled Tray (RO)';
+                    explanationHtml = `
+                        <div class="mt-2 pt-2 border-t border-rose-200/80 text-xs text-rose-800 leading-snug">
+                            <strong>Belongs in ${target}:</strong> ${card.reason}
+                        </div>
+                    `;
+                }
+            } else if (isSelected) {
+                styleClasses = 'card-selected text-sky-950';
+            }
+
+            div.className = `sort-card border-2 rounded-xl p-3.5 shadow-sm ${sortChecked ? 'cursor-default' : 'cursor-grab'} ${styleClasses}`;
+            div.draggable = !sortChecked;
+            div.dataset.cardId = card.id;
+
+            const grip = !sortChecked ? `<span class="shrink-0 text-stone-400 mt-0.5 select-none" aria-hidden="true">⋮⋮</span>` : '';
+            div.innerHTML = `
+                <div class="flex items-start justify-between gap-2.5">
+                    <div class="flex items-start gap-2">
+                        ${grip}
+                        <span class="text-sm sm:text-base font-medium leading-snug">${card.text}</span>
+                    </div>
+                    ${badgeHtml}
+                </div>
+                ${explanationHtml}
+            `;
+
+            if (!sortChecked) {
+                div.addEventListener('dragstart', (e) => {
+                    draggedSortCardId = card.id;
+                    selectedSortCardId = null;
+                    div.classList.add('card-dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', card.id);
+                });
+
+                div.addEventListener('dragend', () => {
+                    draggedSortCardId = null;
+                    div.classList.remove('card-dragging');
+                    clearSortHighlights();
+                });
+
+                div.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectedSortCardId = selectedSortCardId === card.id ? null : card.id;
+                    renderSortWorkspace();
+                });
+            }
+
+            return div;
+        }
+
+        function handleZoneDragOver(e, zone) {
+            if (sortChecked) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const el = getSortZoneEl(zone);
+            if (el) el.classList.add('drop-zone-active');
+        }
+
+        function handleZoneDragLeave(e) {
+            if (e.currentTarget.contains(e.relatedTarget)) return;
+            e.currentTarget.classList.remove('drop-zone-active');
+        }
+
+        function handleZoneDrop(e, zone) {
+            if (sortChecked) return;
+            e.preventDefault();
+            clearSortHighlights();
+            const cardId = e.dataTransfer.getData('text/plain') || draggedSortCardId;
+            if (cardId && sortPlacements[cardId] !== undefined) {
+                sortPlacements[cardId] = zone;
+                selectedSortCardId = null;
+                draggedSortCardId = null;
+                renderSortWorkspace();
+            }
+        }
+
+        function handleZoneClick(zone) {
+            if (sortChecked || !selectedSortCardId) return;
+            if (sortPlacements[selectedSortCardId] !== undefined) {
+                sortPlacements[selectedSortCardId] = zone;
+                selectedSortCardId = null;
+                renderSortWorkspace();
+            }
+        }
+
+        function getSortZoneEl(zone) {
+            if (zone === 'unsorted') return document.getElementById('unsorted-zone');
+            if (zone === 'CS') return document.getElementById('tray-CS');
+            if (zone === 'RO') return document.getElementById('tray-RO');
+            return null;
+        }
+
+        function clearSortHighlights() {
+            ['unsorted-zone', 'tray-CS', 'tray-RO'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('drop-zone-active');
+            });
+        }
+
+        // Track whether this batch was already scored on first check so retries don't double-count
+        let batchFirstCheckDone = false;
+
+        function checkSortBatch() {
+            if (sortChecked) return;
+            sortChecked = true;
+            selectedSortCardId = null;
+
+            let batchCorrect = 0;
+            sortCards.forEach((card) => {
+                if (sortPlacements[card.id] === card.type) {
+                    batchCorrect++;
+                } else if (!batchFirstCheckDone) {
+                    missedItems.push({
+                        prompt: card.text,
+                        answer: getLabel(card.type),
+                        detail: card.reason
+                    });
+                }
+            });
+
+            if (!batchFirstCheckDone) {
+                sortTotalScore += batchCorrect;
+                batchFirstCheckDone = true;
+                document.getElementById('live-score').textContent = sortTotalScore;
+            }
+
+            renderSortWorkspace();
+        }
+
+        function retryMissedSortCards() {
+            if (!sortChecked) return;
+            sortCards.forEach((card) => {
+                if (sortPlacements[card.id] !== card.type) {
+                    sortPlacements[card.id] = 'unsorted';
+                }
+            });
+            sortChecked = false;
+            selectedSortCardId = null;
+            renderSortWorkspace();
+        }
+
+        function nextSortBatch() {
+            batchFirstCheckDone = false;
+            sortBatchIndex++;
+            loadSortBatch();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =========================================================
+           FINAL RESULTS SCREEN
+           ========================================================= */
+
+        function showFinalResults(finalScore, total) {
+            const accuracy = Math.round((finalScore / total) * 100);
+
+            if (bestScores[activeStationId] === undefined || finalScore > bestScores[activeStationId]) {
+                bestScores[activeStationId] = finalScore;
+                try {
+                    localStorage.setItem('muffin_runon_best_scores_v1', JSON.stringify(bestScores));
+                } catch (err) {
+                    // Ignore storage restrictions
+                }
+            }
+
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('final-screen').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = `${finalScore}/${total}`;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            let rank = 'Apprentice';
+            let emoji = '🥄';
+            let heading = 'Good Practice!';
+
+            if (accuracy === 100) {
+                rank = 'Master Baker';
+                emoji = '🏆';
+                heading = 'Zero Spillovers — Perfect!';
+            } else if (accuracy >= 80) {
+                rank = 'Head Baker';
+                emoji = '🧁';
+                heading = 'Super Clean Batch!';
+            } else if (accuracy >= 60) {
+                rank = 'Pastry Chef';
+                emoji = '🥐';
+                heading = 'Getting Cleaner!';
+            }
+
+            document.getElementById('final-emoji').textContent = emoji;
+            document.getElementById('final-heading').textContent = heading;
+            document.getElementById('final-rank').textContent = rank;
+
+            const debriefSection = document.getElementById('debrief-section');
+            const debriefList = document.getElementById('debrief-list');
+            debriefList.innerHTML = '';
+
+            if (missedItems.length > 0) {
+                debriefSection.classList.remove('hidden');
+                missedItems.forEach((item) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-stone-50 border border-stone-200 rounded-xl p-4 text-sm';
+                    card.innerHTML = `
+                        <div class="text-stone-800 font-semibold mb-1">"${item.prompt}"</div>
+                        <div class="text-xs font-mono-badge text-emerald-700 font-bold mb-1">Answer: ${item.answer}</div>
+                        <div class="text-xs text-stone-600">${item.detail}</div>
+                    `;
+                    debriefList.appendChild(card);
+                });
+            } else {
+                debriefSection.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Keyboard shortcuts for Stations 1–3
+        document.addEventListener('keydown', (e) => {
+            if (!activeStationId || activeStationId === 4) return;
+            const visible = !document.getElementById('game-screen').classList.contains('hidden');
+            if (!visible) return;
+
+            const mode = stations[activeStationId].mode;
+
+            if (!isAnswered) {
+                if (mode === 'identify') {
+                    if (e.key === '1') checkIdentifyAnswer('CS');
+                    if (e.key === '2') checkIdentifyAnswer('RO');
+                } else if (mode === 'compare') {
+                    const idx = parseInt(e.key, 10) - 1;
+                    const btns = document.querySelectorAll('#compare-controls .compare-btn');
+                    if (btns[idx]) btns[idx].click();
+                } else if (mode === 'fix') {
+                    const idx = parseInt(e.key, 10) - 1;
+                    const btns = document.querySelectorAll('#fix-controls .fix-btn');
+                    if (btns[idx]) btns[idx].click();
+                }
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                nextQuestion();
+            }
+        });
+
+        // Initialize badges on load
+        updateStationBadges();
+    </script>
+</body>
+</html>
