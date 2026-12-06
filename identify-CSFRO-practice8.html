@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sort the Bakery: Complete Sentence or Run-On?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Warm, bright bakery background */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fffbf2;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(251, 191, 36, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 14%, rgba(244, 63, 94, 0.10), transparent 36%),
+                radial-gradient(circle at 78% 88%, rgba(16, 185, 129, 0.11), transparent 40%);
+            color: #292524;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .font-mono-badge {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Draggable sentence card */
+        .sentence-card {
+            touch-action: none;
+            user-select: none;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+        }
+
+        .sentence-card:hover:not(.card-locked) {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px -10px rgba(120, 53, 15, 0.20);
+        }
+
+        .sentence-card:active:not(.card-locked) {
+            cursor: grabbing;
+        }
+
+        .card-dragging {
+            opacity: 0.45;
+            transform: scale(0.97);
+        }
+
+        /* Sorting bins (CS vs. RO) */
+        .sort-bin {
+            transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .sort-bin:hover:not(.bin-locked) {
+            transform: translateY(-2px);
+        }
+
+        .sort-bin.bin-drag-over-cs {
+            transform: scale(1.03);
+            border-color: #059669 !important;
+            background-color: #d1fae5 !important;
+            box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.25);
+        }
+
+        .sort-bin.bin-drag-over-ro {
+            transform: scale(1.03);
+            border-color: #e11d48 !important;
+            background-color: #ffe4e6 !important;
+            box-shadow: 0 0 0 5px rgba(244, 63, 94, 0.25);
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-pop {
+            animation: popIn 0.22s ease-out forwards;
+        }
+
+        @keyframes badgeBounce {
+            0% { transform: scale(0.5); opacity: 0; }
+            65% { transform: scale(1.18); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-badge {
+            animation: badgeBounce 0.22s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-6 md:p-8 selection:bg-amber-200 selection:text-amber-950">
+
+    <!-- Inline SVG Symbols: Neat Muffin (CS) & Messy Spilled Tray (RO) -->
+    <svg class="hidden" aria-hidden="true">
+        <!-- Neat Whole Muffin = Complete Sentence (CS) -->
+        <symbol id="icon-muffin" viewBox="0 0 64 64">
+            <path d="M16 34 L20 56 C20.5 58 22 59 24 59 L40 59 C42 59 43.5 58 44 56 L48 34 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="25" y1="36" x2="26.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="32" y1="36" x2="32" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="39" y1="36" x2="37.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 34 C10 25 16 14 24 12 C27 8 37 8 40 12 C48 14 54 25 52 34 C51 37 47 38 43 37 C39 39 35 39 32 37 C29 39 25 39 21 37 C17 38 13 37 12 34 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M22 17 C26 14 34 14 39 17" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="23" cy="24" r="3" fill="#4338ca"/>
+            <circle cx="35" cy="20" r="3" fill="#4338ca"/>
+            <circle cx="42" cy="28" r="2.8" fill="#4338ca"/>
+            <circle cx="29" cy="30" r="2.6" fill="#4338ca"/>
+            <circle cx="19" cy="31" r="2.2" fill="#4338ca"/>
+        </symbol>
+
+        <!-- Messy Cupcake Tray with Spilled-Over Muffins = Run-On (RO) -->
+        <symbol id="icon-messy-tray" viewBox="0 0 88 64">
+            <path d="M6 37 L82 37 L76 55 C75 57.5 73 59 70 59 L18 59 C15 59 13 57.5 12 55 Z" fill="#94a3b8" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="4" y="33" width="80" height="7" rx="3.5" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+            <ellipse cx="22" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <ellipse cx="44" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <ellipse cx="66" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <path d="M8 35 C6 25 13 15 22 15 C27 15 30 18 33 19 C36 12 42 9 47 11 C52 12 55 17 57 18 C62 13 71 14 76 20 C81 25 82 31 79 36 C77 39 73 39 71 42 C70 45 66 45 65 41 C63 38 59 38 56 40 C53 42 49 48 46 47 C43 46 43 40 39 39 C35 38 31 41 27 40 C23 39 21 44 18 43 C15 42 16 38 12 38 C9 38 8 36.5 8 35 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M46 46 C46 51 49 52 50 47" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="48" cy="54.5" r="2.2" fill="#f59e0b" stroke="#92400e" stroke-width="1.6"/>
+            <path d="M67 42 C67 46 70 46 70 42" fill="#fbbf24" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="20" cy="27" r="2.7" fill="#4338ca"/>
+            <circle cx="32" cy="29" r="2.6" fill="#4338ca"/>
+            <circle cx="44" cy="22" r="2.9" fill="#4338ca"/>
+            <circle cx="54" cy="30" r="2.5" fill="#4338ca"/>
+            <circle cx="66" cy="26" r="2.8" fill="#4338ca"/>
+        </symbol>
+    </svg>
+
+    <!-- Header Section -->
+    <header class="w-full max-w-4xl text-center mb-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300/80 text-amber-900 text-xs font-mono-badge uppercase tracking-wider mb-2.5">
+            <span>Bakery Sorting Counter</span>
+            <span>•</span>
+            <span>24 Brand-New 6th-Grade Sentences</span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-stone-800 mb-2 flex items-center justify-center flex-wrap gap-3">
+            <svg class="w-10 h-10 sm:w-11 sm:h-11 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+            <span>Sort the Bakery!</span>
+            <svg class="w-12 h-10 sm:w-14 sm:h-11 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+        </h1>
+
+        <p class="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto">
+            Read each card carefully and drag it (or tap a bin) to sort every <strong>Complete Sentence (CS)</strong> from every spilled-over <strong>Run-On (RO)</strong>. Watch out—long sentences can still be complete!
+        </p>
+
+        <!-- Compact Classroom Reminder Bar -->
+        <div class="mt-4 flex flex-wrap justify-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 bg-white border border-emerald-200 px-3.5 py-1.5 rounded-full shadow-sm">
+                <svg class="w-5 h-5" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                <span class="text-stone-700"><strong class="text-emerald-800">Complete Sentence (CS):</strong> one complete thought (or two joined properly)</span>
+            </div>
+            <div class="flex items-center gap-2 bg-white border border-rose-200 px-3.5 py-1.5 rounded-full shadow-sm">
+                <svg class="w-6 h-5" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+                <span class="text-stone-700"><strong class="text-rose-800">Run-On (RO):</strong> two or more complete thoughts fused without punctuation</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN SORTING WORKSPACE (Loads Immediately) -->
+    <main id="practice-screen" class="w-full max-w-4xl">
+        <div class="bg-white border-2 border-stone-200 rounded-3xl p-4 sm:p-7 shadow-xl shadow-amber-900/5">
+
+            <!-- Top HUD -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+                <div class="flex items-center flex-wrap gap-2.5">
+                    <span id="progress-text" class="font-display text-lg sm:text-xl font-bold text-amber-800">Card 1 of 24</span>
+                    <span id="tier-badge" class="text-xs font-mono-badge bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full font-bold">Tier 1: Warm-Up</span>
+                    <span id="best-badge" class="hidden text-xs font-mono-badge bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold"></span>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="bg-stone-50 border border-stone-200 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm text-stone-700">
+                        Sorted Right: <span id="live-score" class="text-emerald-700 font-bold">0</span>
+                    </div>
+                    <div id="streak-badge" class="hidden bg-amber-100 border border-amber-300 text-amber-800 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm font-bold">
+                        🔥 <span id="streak-count">0</span>
+                    </div>
+                    <button type="button" onclick="restartPractice()" class="text-xs sm:text-sm text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-xl font-semibold transition-colors">
+                        Restart
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden mb-6 border border-stone-200/70">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+
+            <!-- ACTIVE SENTENCE CARD DECK -->
+            <div class="bg-amber-50/55 border-2 border-amber-200/90 rounded-2xl p-4 sm:p-6 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="text-xs font-mono-badge uppercase tracking-wider font-bold text-amber-800">
+                        Drag This Card Into a Bin Below (or Tap a Bin)
+                    </span>
+                    <span class="text-xs font-mono-badge text-stone-400 hidden sm:inline">Keys: [← / C] CS &nbsp; • &nbsp; [→ / R] RO</span>
+                </div>
+
+                <!-- Draggable Sentence Card -->
+                <div id="active-card"
+                     draggable="true"
+                     ondragstart="handleCardDragStart(event)"
+                     ondragend="handleCardDragEnd()"
+                     class="sentence-card bg-white border-2 border-amber-400 rounded-2xl p-5 sm:p-7 shadow-md cursor-grab text-center">
+                    <div class="flex items-center justify-center gap-2 text-xs font-mono-badge text-stone-400 uppercase tracking-wider mb-2.5">
+                        <span aria-hidden="true">⋮⋮</span>
+                        <span id="card-drag-label">Ready to Sort</span>
+                        <span aria-hidden="true">⋮⋮</span>
+                    </div>
+                    <p id="sentence-text" class="text-xl sm:text-2xl font-bold text-stone-800 leading-relaxed max-w-2xl mx-auto">
+                        Loading sentence...
+                    </p>
+                </div>
+            </div>
+
+            <!-- TWO SORTING BINS: COMPLETE SENTENCE (CS) vs. RUN-ON (RO) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+
+                <!-- LEFT BIN: Complete Sentence (CS) -->
+                <button type="button" id="bin-cs"
+                        onclick="sortInto('CS')"
+                        ondragover="handleBinDragOver(event, 'CS')"
+                        ondragleave="handleBinDragLeave(event)"
+                        ondrop="handleBinDrop(event, 'CS')"
+                        class="sort-bin group text-left bg-emerald-50/75 hover:bg-emerald-50 border-2 border-dashed border-emerald-400 rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-h-[154px] cursor-pointer focus:outline-none focus:ring-4 focus:ring-emerald-200">
+                    <div class="flex items-center justify-between gap-3 w-full">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-white border-2 border-emerald-300 flex items-center justify-center shadow-sm shrink-0 group-hover:scale-105 transition-transform">
+                                <svg class="w-8 h-8" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                            </div>
+                            <div>
+                                <div class="font-display text-xl sm:text-2xl font-bold text-emerald-900 leading-tight">Complete Sentence</div>
+                                <div class="text-xs font-mono-badge font-bold text-emerald-700 uppercase">Neat Muffin (CS)</div>
+                            </div>
+                        </div>
+                        <span id="cs-count" class="font-mono-badge text-sm font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-full shrink-0">0</span>
+                    </div>
+
+                    <!-- Mini visual tray of sorted CS muffins -->
+                    <div id="cs-tray-icons" class="mt-4 pt-3 border-t border-emerald-200/80 flex flex-wrap items-center gap-1 min-h-[32px]">
+                        <span class="text-xs text-emerald-700/75 font-medium">Drop or click here for CS</span>
+                    </div>
+                </button>
+
+                <!-- RIGHT BIN: Run-On (RO) -->
+                <button type="button" id="bin-ro"
+                        onclick="sortInto('RO')"
+                        ondragover="handleBinDragOver(event, 'RO')"
+                        ondragleave="handleBinDragLeave(event)"
+                        ondrop="handleBinDrop(event, 'RO')"
+                        class="sort-bin group text-left bg-rose-50/75 hover:bg-rose-50 border-2 border-dashed border-rose-400 rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-h-[154px] cursor-pointer focus:outline-none focus:ring-4 focus:ring-rose-200">
+                    <div class="flex items-center justify-between gap-3 w-full">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-white border-2 border-rose-300 flex items-center justify-center shadow-sm shrink-0 group-hover:scale-105 transition-transform">
+                                <svg class="w-9 h-7" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+                            </div>
+                            <div>
+                                <div class="font-display text-xl sm:text-2xl font-bold text-rose-900 leading-tight">Run-On</div>
+                                <div class="text-xs font-mono-badge font-bold text-rose-700 uppercase">Spilled-Over Tray (RO)</div>
+                            </div>
+                        </div>
+                        <span id="ro-count" class="font-mono-badge text-sm font-bold bg-rose-600 text-white px-2.5 py-1 rounded-full shrink-0">0</span>
+                    </div>
+
+                    <!-- Mini visual tray of sorted RO messy trays -->
+                    <div id="ro-tray-icons" class="mt-4 pt-3 border-t border-rose-200/80 flex flex-wrap items-center gap-1 min-h-[32px]">
+                        <span class="text-xs text-rose-700/75 font-medium">Drop or click here for RO</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- FEEDBACK PANEL (Shown immediately after sorting a card) -->
+            <div id="feedback-panel" class="hidden mt-4 rounded-2xl p-5 border-2 animate-pop">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1.5 flex-1">
+                        <div id="feedback-title" class="font-display text-lg sm:text-xl font-bold flex items-center gap-2"></div>
+                        <p id="feedback-explanation" class="text-sm text-stone-700 leading-relaxed"></p>
+                        <div id="feedback-fix-box" class="hidden mt-2 pt-2.5 border-t border-stone-200/80 text-sm">
+                            <span class="font-mono-badge text-xs uppercase font-bold text-emerald-700 mr-2">Fixed as CS:</span>
+                            <span id="feedback-fix" class="text-stone-900 font-semibold"></span>
+                        </div>
+                    </div>
+                    <button type="button" id="next-btn" onclick="nextCard()" class="shrink-0 bg-stone-800 hover:bg-stone-900 text-white px-6 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 shadow-sm">
+                        Next Card →
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FINAL RESULTS SCREEN -->
+    <section id="final-screen" class="hidden w-full max-w-3xl animate-pop">
+        <div class="bg-white border-2 border-stone-200 p-6 sm:p-10 rounded-3xl shadow-xl text-center">
+            <div id="final-emoji" class="text-5xl sm:text-6xl mb-3">🧁</div>
+            <h2 id="final-heading" class="font-display text-3xl sm:text-4xl font-bold text-stone-800 mb-2">Bakery All Sorted!</h2>
+            <p class="text-stone-600 mb-6">Great job telling Complete Sentences apart from fused Run-Ons.</p>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto mb-8">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-emerald-700 uppercase mb-1">Score</div>
+                    <div id="final-score" class="font-display text-2xl sm:text-3xl font-bold text-emerald-800">0/24</div>
+                </div>
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-sky-700 uppercase mb-1">Accuracy</div>
+                    <div id="final-accuracy" class="font-display text-2xl sm:text-3xl font-bold text-sky-800">0%</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-amber-700 uppercase mb-1">Rank</div>
+                    <div id="final-rank" class="font-display text-lg sm:text-xl font-bold text-amber-800 mt-1">Head Baker</div>
+                </div>
+            </div>
+
+            <!-- Missed Items Review -->
+            <div id="review-section" class="hidden text-left mb-8">
+                <h3 class="text-xs font-mono-badge uppercase tracking-wider text-rose-700 font-bold mb-3">Cards to Review</h3>
+                <div id="review-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+
+            <button type="button" onclick="restartPractice()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-9 py-3.5 rounded-full font-display font-bold text-lg shadow-md transition-all transform active:scale-95">
+                Sort a Fresh Batch (Shuffle All 24) 🧁
+            </button>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * 24 Brand-New 6th-Grade Sorting Cards (12 CS, 12 Fused RO — zero comma splices!)
+         * Organized into 3 Progressive Difficulty Tiers (4 CS + 4 RO in each tier):
+         * - Tier 1 (Cards 1–8): Warm-Up — clear, straightforward 6th-grade CS vs. obvious 2-thought fused RO.
+         * - Tier 2 (Cards 9–16): Getting Trickier — longer CS with compound predicates, intro phrases, or proper ", and/but/so"; longer 2-thought ROs.
+         * - Tier 3 (Cards 17–24): Challenge — long complex CS sentences that *look* long vs. sneaky 2-thought & 3-thought fused ROs.
+         */
+        const cards = [
+            // --- TIER 1: Warm-Up (4 CS, 4 RO) ---
+            {
+                id: 1,
+                tier: 1,
+                type: "CS",
+                text: "Our sixth-grade class built a working rain gauge for the school garden.",
+                explanation: "Complete Sentence (CS)! It expresses one complete thought with a clear subject ('Our sixth-grade class') and verb ('built')."
+            },
+            {
+                id: 2,
+                tier: 1,
+                type: "RO",
+                text: "The gymnasium scoreboard flickered twice the whole display went dark.",
+                explanation: "Run-On (RO)! Two complete thoughts are fused together between 'twice' and 'the' with no punctuation.",
+                fix: "The gymnasium scoreboard flickered twice. The whole display went dark."
+            },
+            {
+                id: 3,
+                tier: 1,
+                type: "CS",
+                text: "Elena practiced her clarinet solo for thirty minutes before dinner.",
+                explanation: "Complete Sentence (CS)! One complete thought with a subject ('Elena') and verb ('practiced')."
+            },
+            {
+                id: 4,
+                tier: 1,
+                type: "RO",
+                text: "My backpack zipper snapped open my math folders slid down the stairs.",
+                explanation: "Run-On (RO)! Two complete thoughts run right into each other between 'open' and 'my'.",
+                fix: "My backpack zipper snapped open. My math folders slid down the stairs."
+            },
+            {
+                id: 5,
+                tier: 1,
+                type: "CS",
+                text: "The science museum opens a new dinosaur exhibit next Saturday.",
+                explanation: "Complete Sentence (CS)! One neat, complete thought with a subject ('The science museum') and verb ('opens')."
+            },
+            {
+                id: 6,
+                tier: 1,
+                type: "RO",
+                text: "Noah forgot his umbrella at home he walked back from bus drop-off completely soaked.",
+                explanation: "Run-On (RO)! Two complete thoughts collide between 'home' and 'he'.",
+                fix: "Noah forgot his umbrella at home. He walked back from bus drop-off completely soaked."
+            },
+            {
+                id: 7,
+                tier: 1,
+                type: "CS",
+                text: "Every locker in the west hallway got a fresh coat of navy blue paint.",
+                explanation: "Complete Sentence (CS)! It has one complete subject ('Every locker in the west hallway') and one main verb ('got')."
+            },
+            {
+                id: 8,
+                tier: 1,
+                type: "RO",
+                text: "The cafeteria ran out of pepperoni pizza everyone grabbed the warm garlic knots instead.",
+                explanation: "Run-On (RO)! Two complete thoughts are jammed together between 'pizza' and 'everyone'.",
+                fix: "The cafeteria ran out of pepperoni pizza. Everyone grabbed the warm garlic knots instead."
+            },
+
+            // --- TIER 2: Getting Trickier (4 CS, 4 RO) ---
+            {
+                id: 9,
+                tier: 2,
+                type: "CS",
+                text: "Before the morning announcements began, Mr. Brooks handed back our graded geography maps.",
+                explanation: "Complete Sentence (CS)! 'Before the morning announcements began,' is an introductory clause properly separated by a comma from one main thought."
+            },
+            {
+                id: 10,
+                tier: 2,
+                type: "RO",
+                text: "Our robotics rover cleared the wooden ramp easily it then crashed straight into a stack of traffic cones.",
+                explanation: "Run-On (RO)! Two complete thoughts are fused together between 'easily' and 'it'.",
+                fix: "Our robotics rover cleared the wooden ramp easily. It then crashed straight into a stack of traffic cones."
+            },
+            {
+                id: 11,
+                tier: 2,
+                type: "CS",
+                text: "Tessa wanted to sit by the bus window, so she lined up near the front doors early.",
+                explanation: "Complete Sentence (CS)! Two complete thoughts are joined *properly* using a comma + FANBOYS conjunction (', so')."
+            },
+            {
+                id: 12,
+                tier: 2,
+                type: "RO",
+                text: "The substitute teacher wrote the homework assignment on the whiteboard nobody noticed the back page of the packet.",
+                explanation: "Run-On (RO)! Two complete thoughts collide between 'whiteboard' and 'nobody' with no punctuation or joining word.",
+                fix: "The substitute teacher wrote the homework assignment on the whiteboard. Nobody noticed the back page of the packet."
+            },
+            {
+                id: 13,
+                tier: 2,
+                type: "CS",
+                text: "During fourth-period art class, Mateo sketched a detailed comic strip and inked every speech bubble.",
+                explanation: "Complete Sentence (CS)! It's long, but it only has one subject ('Mateo') doing two actions ('sketched... and inked...')."
+            },
+            {
+                id: 14,
+                tier: 2,
+                type: "RO",
+                text: "My little brother hid the television remote inside a cereal box we searched the living room cushions for an hour.",
+                explanation: "Run-On (RO)! Two complete thoughts spill into each other between 'box' and 'we'.",
+                fix: "My little brother hid the television remote inside a cereal box. We searched the living room cushions for an hour."
+            },
+            {
+                id: 15,
+                tier: 2,
+                type: "CS",
+                text: "The thunderstorm rattled the classroom windows, but the sixth-grade choir never missed a single note.",
+                explanation: "Complete Sentence (CS)! Two complete thoughts are joined *correctly* with a comma and the conjunction 'but'."
+            },
+            {
+                id: 16,
+                tier: 2,
+                type: "RO",
+                text: "The library's newest graphic novel already had twelve students on the waitlist I put my name down anyway.",
+                explanation: "Run-On (RO)! Two complete thoughts are fused between 'waitlist' and 'I'.",
+                fix: "The library's newest graphic novel already had twelve students on the waitlist. I put my name down anyway."
+            },
+
+            // --- TIER 3: Challenge (4 long/complex CS, 4 sneaky 2- & 3-thought RO) ---
+            {
+                id: 17,
+                tier: 3,
+                type: "CS",
+                text: "Although the trail up to the fire tower looked steep and muddy after Tuesday's rain, every camper reached the top before noon.",
+                explanation: "Complete Sentence (CS)! Don't let the length fool you—the 'Although...' clause leads smoothly into one complete main thought."
+            },
+            {
+                id: 18,
+                tier: 3,
+                type: "RO",
+                text: "The fire alarm blared during lab everyone dropped their pencils we lined up along the soccer fence in under two minutes.",
+                explanation: "Triple Run-On (RO)! Three complete thoughts are fused together after 'lab' and after 'pencils'.",
+                fix: "The fire alarm blared during lab. Everyone dropped their pencils. We lined up along the soccer fence in under two minutes."
+            },
+            {
+                id: 19,
+                tier: 3,
+                type: "CS",
+                text: "Whenever our neighborhood skate park gets too crowded on Saturday afternoons, my cousin and I practice ollies in the empty church parking lot.",
+                explanation: "Complete Sentence (CS)! 'Whenever...' is a dependent clause properly followed by a comma and one complete thought."
+            },
+            {
+                id: 20,
+                tier: 3,
+                type: "RO",
+                text: "Because the projector bulb burned out right before our presentation, Sam improvised on the chalkboard the whole class applauded his drawings.",
+                explanation: "Sneaky Run-On (RO)! The first part is fine up to 'chalkboard', but a second complete thought ('the whole class applauded...') is fused right onto the end!",
+                fix: "Because the projector bulb burned out right before our presentation, Sam improvised on the chalkboard. The whole class applauded his drawings."
+            },
+            {
+                id: 21,
+                tier: 3,
+                type: "CS",
+                text: "After checking the weather radar twice on her phone, Coach Ramirez moved soccer practice inside the auxiliary gym and set up a passing drill.",
+                explanation: "Complete Sentence (CS)! Long doesn't mean run-on! One subject ('Coach Ramirez') has a compound predicate ('moved... and set up...')."
+            },
+            {
+                id: 22,
+                tier: 3,
+                type: "RO",
+                text: "A squirrel darted across the courtyard clutching a whole bagel three sixth graders chased it with their cameras it vanished up an oak tree.",
+                explanation: "Triple Run-On (RO)! Three complete thoughts are smashed together after 'bagel' and after 'cameras'.",
+                fix: "A squirrel darted across the courtyard clutching a whole bagel. Three sixth graders chased it with their cameras. It vanished up an oak tree."
+            },
+            {
+                id: 23,
+                tier: 3,
+                type: "CS",
+                text: "Our science fair volcano barely bubbled during the practice run, yet it erupted over the entire poster board in front of the judges.",
+                explanation: "Complete Sentence (CS)! Both complete thoughts are properly connected by a comma + FANBOYS conjunction (', yet')."
+            },
+            {
+                id: 24,
+                tier: 3,
+                type: "RO",
+                text: "The winter band concert started right on time the trumpet section nailed the fanfare my grandparents stood up cheering from the balcony.",
+                explanation: "Triple Run-On (RO)! Three complete thoughts run straight into each other after 'time' and after 'fanfare'.",
+                fix: "The winter band concert started right on time. The trumpet section nailed the fanfare. My grandparents stood up cheering from the balcony."
+            }
+        ];
+
+        // Application State
+        let activeDeck = [];
+        let currentIndex = 0;
+        let isAnswered = false;
+        let score = 0;
+        let streak = 0;
+        let csSortedCount = 0;
+        let roSortedCount = 0;
+        let missedCards = [];
+        let bestScore = null;
+
+        // Safely load best score from localStorage
+        try {
+            const saved = localStorage.getItem('sort_cs_runons_best_v1');
+            if (saved !== null) bestScore = parseInt(saved, 10);
+        } catch (err) {
+            bestScore = null;
+        }
+
+        // Fisher-Yates shuffle
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Start or restart all 24 cards (shuffled within each difficulty tier)
+        function restartPractice() {
+            const tier1 = shuffleArray(cards.filter((c) => c.tier === 1));
+            const tier2 = shuffleArray(cards.filter((c) => c.tier === 2));
+            const tier3 = shuffleArray(cards.filter((c) => c.tier === 3));
+            activeDeck = [...tier1, ...tier2, ...tier3];
+
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            csSortedCount = 0;
+            roSortedCount = 0;
+            missedCards = [];
+
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('practice-screen').classList.remove('hidden');
+
+            resetBinTrays();
+            updateBestBadge();
+            loadCard();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateBestBadge() {
+            const badge = document.getElementById('best-badge');
+            if (bestScore !== null && !Number.isNaN(bestScore)) {
+                badge.textContent = `Best: ${bestScore}/${cards.length}`;
+                badge.classList.remove('hidden');
+            }
+        }
+
+        function resetBinTrays() {
+            document.getElementById('cs-count').textContent = '0';
+            document.getElementById('ro-count').textContent = '0';
+            document.getElementById('cs-tray-icons').innerHTML = '<span class="text-xs text-emerald-700/75 font-medium">Drop or click here for CS</span>';
+            document.getElementById('ro-tray-icons').innerHTML = '<span class="text-xs text-rose-700/75 font-medium">Drop or click here for RO</span>';
+        }
+
+        // Append a mini muffin or messy tray icon into the correct bin as cards are sorted
+        function addIconToBin(binType) {
+            if (binType === 'CS') {
+                csSortedCount++;
+                document.getElementById('cs-count').textContent = csSortedCount;
+                const tray = document.getElementById('cs-tray-icons');
+                if (csSortedCount === 1) tray.innerHTML = '';
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('class', 'w-6 h-6 animate-badge');
+                svg.setAttribute('aria-hidden', 'true');
+                svg.innerHTML = '<use href="#icon-muffin"></use>';
+                tray.appendChild(svg);
+            } else {
+                roSortedCount++;
+                document.getElementById('ro-count').textContent = roSortedCount;
+                const tray = document.getElementById('ro-tray-icons');
+                if (roSortedCount === 1) tray.innerHTML = '';
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('class', 'w-7 h-5 animate-badge');
+                svg.setAttribute('aria-hidden', 'true');
+                svg.innerHTML = '<use href="#icon-messy-tray"></use>';
+                tray.appendChild(svg);
+            }
+        }
+
+        // Load the current sentence card
+        function loadCard() {
+            if (currentIndex >= activeDeck.length) {
+                showFinalResults();
+                return;
+            }
+
+            const card = activeDeck[currentIndex];
+            isAnswered = false;
+
+            // Update HUD
+            document.getElementById('progress-text').textContent = `Card ${currentIndex + 1} of ${activeDeck.length}`;
+            document.getElementById('live-score').textContent = score;
+            document.getElementById('progress-bar').style.width = `${(currentIndex / activeDeck.length) * 100}%`;
+
+            // Progressive difficulty tier badge
+            const tierBadge = document.getElementById('tier-badge');
+            if (card.tier === 1) {
+                tierBadge.textContent = 'Tier 1: Warm-Up';
+                tierBadge.className = 'text-xs font-mono-badge bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full font-bold';
+            } else if (card.tier === 2) {
+                tierBadge.textContent = 'Tier 2: Getting Trickier';
+                tierBadge.className = 'text-xs font-mono-badge bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full font-bold';
+            } else {
+                tierBadge.textContent = 'Tier 3: Challenge';
+                tierBadge.className = 'text-xs font-mono-badge bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-0.5 rounded-full font-bold';
+            }
+
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                document.getElementById('streak-count').textContent = streak;
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+
+            // Reset card styling & content
+            const cardEl = document.getElementById('active-card');
+            cardEl.draggable = true;
+            cardEl.className = 'sentence-card bg-white border-2 border-amber-400 rounded-2xl p-5 sm:p-7 shadow-md cursor-grab text-center animate-pop';
+            document.getElementById('card-drag-label').textContent = 'Drag or Tap a Bin Below';
+            document.getElementById('sentence-text').textContent = card.text;
+
+            // Unlock bins
+            ['bin-cs', 'bin-ro'].forEach((id) => {
+                const bin = document.getElementById(id);
+                bin.disabled = false;
+                bin.classList.remove('bin-locked', 'opacity-50', 'ring-4', 'ring-emerald-400', 'ring-rose-400');
+            });
+
+            // Hide feedback panel
+            document.getElementById('feedback-panel').classList.add('hidden');
+        }
+
+        // Drag-and-drop handlers for the active sentence card
+        function handleCardDragStart(e) {
+            if (isAnswered) {
+                e.preventDefault();
+                return;
+            }
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', 'active-card');
+            document.getElementById('active-card').classList.add('card-dragging');
+        }
+
+        function handleCardDragEnd() {
+            document.getElementById('active-card').classList.remove('card-dragging');
+            clearBinDragHighlights();
+        }
+
+        function handleBinDragOver(e, binType) {
+            if (isAnswered) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const binEl = document.getElementById(binType === 'CS' ? 'bin-cs' : 'bin-ro');
+            binEl.classList.add(binType === 'CS' ? 'bin-drag-over-cs' : 'bin-drag-over-ro');
+        }
+
+        function handleBinDragLeave(e) {
+            if (e.currentTarget.contains(e.relatedTarget)) return;
+            e.currentTarget.classList.remove('bin-drag-over-cs', 'bin-drag-over-ro');
+        }
+
+        function handleBinDrop(e, binType) {
+            if (isAnswered) return;
+            e.preventDefault();
+            clearBinDragHighlights();
+            sortInto(binType);
+        }
+
+        function clearBinDragHighlights() {
+            document.getElementById('bin-cs').classList.remove('bin-drag-over-cs');
+            document.getElementById('bin-ro').classList.remove('bin-drag-over-ro');
+        }
+
+        // Handle sorting the active card into 'CS' or 'RO'
+        function sortInto(chosenType) {
+            if (isAnswered) return;
+            isAnswered = true;
+            clearBinDragHighlights();
+
+            const card = activeDeck[currentIndex];
+            const isCorrect = chosenType === card.type;
+
+            if (isCorrect) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+                missedCards.push({
+                    text: card.text,
+                    correctType: card.type,
+                    explanation: card.explanation,
+                    fix: card.fix || null
+                });
+            }
+
+            // Always place the visual icon into the TRUE bin so the bakery stays neatly sorted
+            addIconToBin(card.type);
+
+            // Update score & streak HUD
+            document.getElementById('live-score').textContent = score;
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                document.getElementById('streak-count').textContent = streak;
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+
+            // Lock card & style with result
+            const cardEl = document.getElementById('active-card');
+            cardEl.draggable = false;
+            cardEl.classList.remove('cursor-grab', 'card-dragging', 'border-amber-400');
+            cardEl.classList.add(
+                'card-locked',
+                'cursor-default',
+                isCorrect ? 'border-emerald-500' : 'border-rose-400',
+                isCorrect ? 'bg-emerald-50/40' : 'bg-rose-50/40'
+            );
+            document.getElementById('card-drag-label').textContent =
+                card.type === 'CS' ? 'Complete Sentence (CS)' : 'Run-On (RO)';
+
+            // Lock bins & highlight the true bin
+            const binCs = document.getElementById('bin-cs');
+            const binRo = document.getElementById('bin-ro');
+            [binCs, binRo].forEach((b) => {
+                b.disabled = true;
+                b.classList.add('bin-locked');
+            });
+
+            if (card.type === 'CS') {
+                binCs.classList.add('ring-4', 'ring-emerald-400');
+                binRo.classList.add('opacity-50');
+            } else {
+                binRo.classList.add('ring-4', 'ring-rose-400');
+                binCs.classList.add('opacity-50');
+            }
+
+            // Populate & reveal feedback panel
+            const panel = document.getElementById('feedback-panel');
+            const titleEl = document.getElementById('feedback-title');
+            const expEl = document.getElementById('feedback-explanation');
+            const fixBox = document.getElementById('feedback-fix-box');
+            const fixEl = document.getElementById('feedback-fix');
+            const nextBtn = document.getElementById('next-btn');
+
+            panel.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+            if (isCorrect) {
+                panel.classList.add('bg-emerald-50', 'border-emerald-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-emerald-800 flex items-center gap-2';
+                const iconId = card.type === 'CS' ? '#icon-muffin' : '#icon-messy-tray';
+                const iconSize = card.type === 'CS' ? 'w-6 h-6' : 'w-7 h-5';
+                titleEl.innerHTML = `<svg class="${iconSize}" aria-hidden="true"><use href="${iconId}"></use></svg> Sorted Right! That's a ${card.type === 'CS' ? 'Complete Sentence (CS)' : 'Run-On (RO)'}!`;
+            } else {
+                panel.classList.add('bg-rose-50', 'border-rose-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-rose-800 flex items-center gap-2';
+                titleEl.innerHTML = `✗ Not Quite! That belongs in ${card.type === 'CS' ? 'Complete Sentence (CS)' : 'Run-On (RO)'}.`;
+            }
+
+            expEl.textContent = card.explanation;
+
+            if (card.fix) {
+                fixEl.textContent = card.fix;
+                fixBox.classList.remove('hidden');
+            } else {
+                fixBox.classList.add('hidden');
+            }
+
+            nextBtn.textContent = currentIndex === activeDeck.length - 1 ? 'See Final Results →' : 'Next Card →';
+        }
+
+        function nextCard() {
+            if (!isAnswered) return;
+            currentIndex++;
+            loadCard();
+        }
+
+        function showFinalResults() {
+            const total = activeDeck.length;
+            const accuracy = Math.round((score / total) * 100);
+
+            if (bestScore === null || score > bestScore) {
+                bestScore = score;
+                try {
+                    localStorage.setItem('sort_cs_runons_best_v1', String(bestScore));
+                } catch (err) {
+                    // Ignore storage restrictions
+                }
+            }
+
+            document.getElementById('practice-screen').classList.add('hidden');
+            document.getElementById('final-screen').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = `${score}/${total}`;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            let rank = 'Apprentice';
+            let emoji = '🥄';
+            let heading = 'Nice Sorting!';
+
+            if (accuracy === 100) {
+                rank = 'Master Baker';
+                emoji = '🏆';
+                heading = 'Every Single Card Sorted Perfectly!';
+            } else if (accuracy >= 80) {
+                rank = 'Head Baker';
+                emoji = '🧁';
+                heading = 'Super Sharp Eye!';
+            } else if (accuracy >= 60) {
+                rank = 'Pastry Chef';
+                emoji = '🥐';
+                heading = 'Getting Stronger!';
+            }
+
+            document.getElementById('final-emoji').textContent = emoji;
+            document.getElementById('final-heading').textContent = heading;
+            document.getElementById('final-rank').textContent = rank;
+
+            const reviewSection = document.getElementById('review-section');
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            if (missedCards.length > 0) {
+                reviewSection.classList.remove('hidden');
+                missedCards.forEach((item) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-stone-50 border border-stone-200 rounded-xl p-4 text-sm';
+                    const badgeClass = item.correctType === 'CS'
+                        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                        : 'bg-rose-100 text-rose-800 border-rose-200';
+                    const badgeText = item.correctType === 'CS' ? 'Complete Sentence (CS)' : 'Run-On (RO)';
+                    const fixHtml = item.fix
+                        ? `<div class="mt-1.5 text-emerald-800 font-semibold text-xs">✓ Fixed: ${item.fix}</div>`
+                        : '';
+
+                    card.innerHTML = `
+                        <div class="inline-block text-[11px] font-mono-badge font-bold px-2 py-0.5 rounded-full border ${badgeClass} mb-1.5">${badgeText}</div>
+                        <div class="text-stone-900 font-semibold mb-1">"${item.text}"</div>
+                        <div class="text-xs text-stone-600">${item.explanation}</div>
+                        ${fixHtml}
+                    `;
+                    reviewList.appendChild(card);
+                });
+            } else {
+                reviewSection.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Keyboard shortcuts: Left Arrow / C for CS, Right Arrow / R for RO, Enter / Space for Next Card
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('practice-screen').classList.contains('hidden')) return;
+
+            if (!isAnswered) {
+                if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'c') {
+                    e.preventDefault();
+                    sortInto('CS');
+                } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'r') {
+                    e.preventDefault();
+                    sortInto('RO');
+                }
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                nextCard();
+            }
+        });
+
+        // Start immediately on load
+        restartPractice();
+    </script>
+</body>
+</html>
