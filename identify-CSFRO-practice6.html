@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bake the Crumb: Build a Complete Sentence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Warm, bright bakery background */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fffbf2;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(251, 191, 36, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 14%, rgba(16, 185, 129, 0.11), transparent 36%),
+                radial-gradient(circle at 78% 88%, rgba(249, 115, 22, 0.11), transparent 40%);
+            color: #292524;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .font-mono-badge {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Draggable completion option tiles */
+        .option-tile {
+            touch-action: manipulation;
+            user-select: none;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .option-tile:hover:not(.tile-locked) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -8px rgba(120, 53, 15, 0.18);
+        }
+
+        .option-tile:active:not(.tile-locked) {
+            cursor: grabbing;
+        }
+
+        .tile-dragging {
+            opacity: 0.45;
+            transform: scale(0.97);
+        }
+
+        .tile-selected {
+            border-color: #0284c7 !important;
+            background-color: #f0f9ff !important;
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.25);
+        }
+
+        /* Drop slots (Before / After the fragment) */
+        .drop-slot {
+            transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .drop-slot-active {
+            transform: scale(1.02);
+            border-color: #0284c7 !important;
+            background-color: #e0f2fe !important;
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.24);
+        }
+
+        .slot-invite {
+            border-color: #38bdf8;
+            background-color: #f0f9ff;
+            animation: gentlePulse 1.6s infinite;
+        }
+
+        @keyframes gentlePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.24); }
+            50% { box-shadow: 0 0 0 6px rgba(14, 165, 233, 0); }
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-pop {
+            animation: popIn 0.24s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-6 md:p-8 selection:bg-amber-200 selection:text-amber-950">
+
+    <!-- Inline SVG Symbols: Whole Muffin (Complete Sentence) & Crumb (Fragment) -->
+    <svg class="hidden" aria-hidden="true">
+        <!-- Muffin = Complete Sentence (CS) -->
+        <symbol id="icon-muffin" viewBox="0 0 64 64">
+            <path d="M16 34 L20 56 C20.5 58 22 59 24 59 L40 59 C42 59 43.5 58 44 56 L48 34 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="25" y1="36" x2="26.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="32" y1="36" x2="32" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="39" y1="36" x2="37.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 34 C10 25 16 14 24 12 C27 8 37 8 40 12 C48 14 54 25 52 34 C51 37 47 38 43 37 C39 39 35 39 32 37 C29 39 25 39 21 37 C17 38 13 37 12 34 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M22 17 C26 14 34 14 39 17" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="23" cy="24" r="3" fill="#4338ca"/>
+            <circle cx="35" cy="20" r="3" fill="#4338ca"/>
+            <circle cx="42" cy="28" r="2.8" fill="#4338ca"/>
+            <circle cx="29" cy="30" r="2.6" fill="#4338ca"/>
+            <circle cx="19" cy="31" r="2.2" fill="#4338ca"/>
+        </symbol>
+
+        <!-- Crumb = Fragment (F) -->
+        <symbol id="icon-crumb" viewBox="0 0 64 64">
+            <path d="M16 42 L22 28 L35 24 L43 33 L39 45 L25 48 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="29" cy="35" r="2.6" fill="#4338ca"/>
+            <path d="M44 43 L51 37 L56 44 L51 50 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M10 49 L14 45 L18 50 L13 54 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="45" cy="23" r="2.8" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+            <circle cx="17" cy="22" r="2.2" fill="#fcd34d" stroke="#92400e" stroke-width="1.8"/>
+            <circle cx="34" cy="54" r="2.3" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+        </symbol>
+    </svg>
+
+    <!-- Header Section -->
+    <header class="w-full max-w-4xl text-center mb-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300/80 text-amber-800 text-xs font-mono-badge uppercase tracking-wider mb-2.5">
+            <span>Sentence Builder Practice</span>
+            <span>•</span>
+            <span>25 Brand-New Fragments</span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-stone-800 mb-2 flex items-center justify-center flex-wrap gap-3">
+            <svg class="w-10 h-10 sm:w-11 sm:h-11 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-crumb"></use></svg>
+            <span>Bake the Crumb!</span>
+            <svg class="w-10 h-10 sm:w-11 sm:h-11 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+        </h1>
+
+        <p class="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto">
+            Turn each <strong>Fragment (F)</strong> into a <strong>Complete Sentence (CS)</strong> by dragging the right piece <strong>before</strong> or <strong>after</strong> the crumb.
+        </p>
+
+        <!-- Compact Classroom Reminder Bar -->
+        <div class="mt-4 flex flex-wrap justify-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 bg-white border border-amber-200 px-3.5 py-1.5 rounded-full shadow-sm">
+                <svg class="w-5 h-5" aria-hidden="true"><use href="#icon-crumb"></use></svg>
+                <span class="text-stone-700"><strong class="text-amber-800">Fragment (F):</strong> an incomplete thought</span>
+            </div>
+            <div class="flex items-center gap-2 bg-white border border-emerald-200 px-3.5 py-1.5 rounded-full shadow-sm">
+                <svg class="w-5 h-5" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                <span class="text-stone-700"><strong class="text-emerald-800">Complete Sentence (CS):</strong> a complete thought with a subject &amp; verb</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN PRACTICE WORKSPACE (Loads Immediately) -->
+    <main id="practice-screen" class="w-full max-w-4xl">
+        <div class="bg-white border-2 border-stone-200 rounded-3xl p-4 sm:p-7 shadow-xl shadow-amber-900/5">
+
+            <!-- Top HUD -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+                <div class="flex items-center gap-3">
+                    <span id="progress-text" class="font-display text-lg sm:text-xl font-bold text-amber-800">Crumb 1 of 25</span>
+                    <span id="best-badge" class="hidden text-xs font-mono-badge bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold"></span>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="bg-stone-50 border border-stone-200 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm text-stone-700">
+                        Muffins Baked: <span id="live-score" class="text-emerald-700 font-bold">0</span>
+                    </div>
+                    <div id="streak-badge" class="hidden bg-amber-100 border border-amber-300 text-amber-800 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm font-bold">
+                        🔥 <span id="streak-count">0</span>
+                    </div>
+                    <button type="button" onclick="restartPractice()" class="text-xs sm:text-sm text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-xl font-semibold transition-colors">
+                        Restart
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden mb-6 border border-stone-200/70">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+
+            <!-- SENTENCE BUILDER TRAY: [ BEFORE SLOT ] + [ FRAGMENT ] + [ AFTER SLOT ] -->
+            <div class="bg-amber-50/55 border-2 border-amber-200/90 rounded-2xl p-4 sm:p-6 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                    <span class="text-xs font-mono-badge uppercase tracking-wider font-bold text-amber-800">
+                        Sentence Baking Tray
+                    </span>
+                    <span class="text-xs text-stone-500">
+                        Drag a piece into <strong>Before</strong> or <strong>After</strong> (or tap a piece, then tap a slot)
+                    </span>
+                </div>
+
+                <!-- 3-Part Horizontal Builder (Stacks cleanly on narrow mobile) -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+
+                    <!-- BEFORE DROP SLOT -->
+                    <div id="slot-before"
+                         ondragover="handleSlotDragOver(event, 'before')"
+                         ondragleave="handleSlotDragLeave(event)"
+                         ondrop="handleSlotDrop(event, 'before')"
+                         onclick="handleSlotClick('before')"
+                         class="drop-slot md:col-span-4 min-h-[86px] rounded-2xl border-2 border-dashed border-stone-300 bg-white/80 p-3 flex flex-col items-center justify-center text-center cursor-pointer">
+                        <!-- Rendered dynamically -->
+                    </div>
+
+                    <!-- CENTER FRAGMENT (CRUMB) CARD -->
+                    <div id="fragment-box" class="md:col-span-4 rounded-2xl border-2 border-amber-400 bg-white p-4 shadow-sm flex flex-col items-center justify-center text-center">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-mono-badge font-bold uppercase tracking-wider mb-2">
+                            <svg class="w-4 h-4" aria-hidden="true"><use href="#icon-crumb"></use></svg>
+                            <span>Fragment (F)</span>
+                        </div>
+                        <p id="fragment-display" class="text-base sm:text-lg font-bold text-stone-800 leading-snug">
+                            Loading...
+                        </p>
+                    </div>
+
+                    <!-- AFTER DROP SLOT -->
+                    <div id="slot-after"
+                         ondragover="handleSlotDragOver(event, 'after')"
+                         ondragleave="handleSlotDragLeave(event)"
+                         ondrop="handleSlotDrop(event, 'after')"
+                         onclick="handleSlotClick('after')"
+                         class="drop-slot md:col-span-4 min-h-[86px] rounded-2xl border-2 border-dashed border-stone-300 bg-white/80 p-3 flex flex-col items-center justify-center text-center cursor-pointer">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- LIVE ASSEMBLED SENTENCE PREVIEW -->
+                <div id="preview-box" class="mt-4 bg-white border border-stone-200 rounded-xl px-4 py-3 flex items-center gap-3">
+                    <div id="preview-icon-wrap" class="shrink-0 w-9 h-9 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center">
+                        <svg id="preview-icon" class="w-6 h-6" aria-hidden="true"><use href="#icon-crumb"></use></svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div id="preview-label" class="text-[11px] font-mono-badge uppercase tracking-wider text-stone-400 font-bold">
+                            Your Sentence Preview
+                        </div>
+                        <p id="preview-text" class="text-sm sm:text-base font-medium text-stone-600 leading-snug">
+                            Drop a piece before or after the fragment to preview your complete sentence.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMPLETION OPTION TILES BANK -->
+            <div id="options-bank"
+                 ondragover="handleBankDragOver(event)"
+                 ondrop="handleBankDrop(event)"
+                 class="mb-5">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <h2 class="font-display text-base sm:text-lg font-bold text-stone-700">
+                        Choose a Piece to Complete the Thought:
+                    </h2>
+                    <button type="button" id="clear-slot-btn" onclick="clearPlacedTile()" class="hidden text-xs font-semibold text-sky-700 hover:text-sky-900 underline">
+                        Return piece to tray
+                    </button>
+                </div>
+                <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Draggable option tiles rendered here -->
+                </div>
+            </div>
+
+            <!-- ACTION FOOTER (Check Button) -->
+            <div id="action-footer" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-stone-100">
+                <p id="helper-status" class="text-sm text-stone-500 font-medium">
+                    Drag an option into the <strong>Before</strong> or <strong>After</strong> box above.
+                </p>
+                <button type="button" id="check-btn" onclick="checkAnswer()" disabled
+                        class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-display text-lg font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed shadow-md transition-all transform active:scale-95">
+                    Check My Muffin ✓
+                </button>
+            </div>
+
+            <!-- FEEDBACK PANEL (Shown after checking) -->
+            <div id="feedback-panel" class="hidden mt-4 rounded-2xl p-5 border-2 animate-pop">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div id="feedback-title" class="font-display text-lg sm:text-xl font-bold flex items-center gap-2"></div>
+                        <p id="feedback-explanation" class="text-sm text-stone-700 leading-relaxed"></p>
+                        <div id="feedback-model-box" class="mt-2 pt-2 border-t border-stone-200/80 text-sm">
+                            <span class="font-mono-badge text-xs uppercase font-bold text-emerald-700 mr-2">Complete Sentence (CS):</span>
+                            <span id="feedback-model" class="text-stone-900 font-semibold"></span>
+                        </div>
+                    </div>
+                    <button type="button" id="next-btn" onclick="nextQuestion()" class="shrink-0 bg-stone-800 hover:bg-stone-900 text-white px-6 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 shadow-sm">
+                        Next Crumb →
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FINAL RESULTS SCREEN (Hidden until all 25 are done) -->
+    <section id="final-screen" class="hidden w-full max-w-3xl animate-pop">
+        <div class="bg-white border-2 border-stone-200 p-6 sm:p-10 rounded-3xl shadow-xl text-center">
+            <div id="final-emoji" class="text-5xl sm:text-6xl mb-3">🧁</div>
+            <h2 id="final-heading" class="font-display text-3xl sm:text-4xl font-bold text-stone-800 mb-2">All Crumbs Baked!</h2>
+            <p class="text-stone-600 mb-6">Great job building Complete Sentences with subjects and verbs.</p>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto mb-8">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-emerald-700 uppercase mb-1">Score</div>
+                    <div id="final-score" class="font-display text-2xl sm:text-3xl font-bold text-emerald-800">0/25</div>
+                </div>
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-sky-700 uppercase mb-1">Accuracy</div>
+                    <div id="final-accuracy" class="font-display text-2xl sm:text-3xl font-bold text-sky-800">0%</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-amber-700 uppercase mb-1">Rank</div>
+                    <div id="final-rank" class="font-display text-lg sm:text-xl font-bold text-amber-800 mt-1">Head Baker</div>
+                </div>
+            </div>
+
+            <!-- Missed Items Review -->
+            <div id="review-section" class="hidden text-left mb-8">
+                <h3 class="text-xs font-mono-badge uppercase tracking-wider text-rose-700 font-bold mb-3">Crumbs to Review</h3>
+                <div id="review-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+
+            <button type="button" onclick="restartPractice()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-9 py-3.5 rounded-full font-display font-bold text-lg shadow-md transition-all transform active:scale-95">
+                Bake a Fresh Batch (Shuffle All 25) 🧁
+            </button>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * 25 Brand-New Fragment Completion Problems
+         * - fragment: The starting Fragment (Crumb)
+         * - introComma: If true, when placed BEFORE the completion (i.e., completion is in AFTER slot), add a comma after the fragment.
+         * - options: 4 draggable tiles. Exactly 1 has `validSlots` (['before'], ['after'], or ['before', 'after']).
+         *   Distractors have `validSlots: []` and a `wrongReason` explaining why they don't make a Complete Sentence.
+         */
+        const problems = [
+            {
+                id: 1,
+                fragment: "the silver robot in the science lab",
+                introComma: false,
+                explanation: "The fragment already has a subject ('the silver robot'), so adding a verb phrase ('waved its mechanical arm') AFTER it makes a Complete Sentence (CS).",
+                options: [
+                    { id: "o1", text: "waved its mechanical arm", validSlots: ["after"], wrongSlotMsg: "Good piece, wrong spot! The subject ('the silver robot') belongs first, with the action ('waved...') AFTER it." },
+                    { id: "o2", text: "with blinking green buttons", validSlots: [], wrongReason: "Adding a prepositional phrase still leaves the sentence without a main verb." },
+                    { id: "o3", text: "spinning slowly in circles", validSlots: [], wrongReason: "An '-ing' phrase without a helping verb (like 'was') is still a Fragment (F)." },
+                    { id: "o4", text: "before the morning bell rang", validSlots: [], wrongReason: "Adding a 'before' clause still leaves 'the silver robot' with no main verb." }
+                ]
+            },
+            {
+                id: 2,
+                fragment: "chasing a bright orange butterfly",
+                introComma: false,
+                explanation: "Adding a subject and helping verb ('The playful tabby cat was') BEFORE the '-ing' fragment creates a Complete Sentence (CS).",
+                options: [
+                    { id: "o1", text: "The playful tabby cat was", validSlots: ["before"], wrongSlotMsg: "Right piece, wrong spot! Put the subject and helping verb ('The playful tabby cat was') BEFORE 'chasing...'." },
+                    { id: "o2", text: "across the sunny flower garden", validSlots: [], wrongReason: "That only tells where—it is still missing a subject and main verb." },
+                    { id: "o3", text: "without making a single sound", validSlots: [], wrongReason: "Two crumbs together still make a Fragment (F)—there is no subject or main verb." },
+                    { id: "o4", text: "on a warm Saturday afternoon", validSlots: [], wrongReason: "That only tells when—we still don't know who was chasing the butterfly." }
+                ]
+            },
+            {
+                id: 3,
+                fragment: "because the ferry boat arrived late",
+                introComma: true,
+                explanation: "Adding a complete main clause ('our family missed the dolphin tour') either BEFORE or AFTER the 'because' fragment finishes the thought!",
+                options: [
+                    { id: "o1", text: "our family missed the dolphin tour", validSlots: ["before", "after"] },
+                    { id: "o2", text: "standing beside the wooden pier", validSlots: [], wrongReason: "That's an '-ing' fragment—still no main subject and verb." },
+                    { id: "o3", text: "with heavy backpacks and cameras", validSlots: [], wrongReason: "A prepositional phrase cannot finish a 'because' fragment." },
+                    { id: "o4", text: "until the thick fog finally lifted", validSlots: [], wrongReason: "Joining two dependent clauses ('because...' and 'until...') still leaves an incomplete thought." }
+                ]
+            },
+            {
+                id: 4,
+                fragment: "a stack of freshly ironed soccer jerseys",
+                introComma: false,
+                explanation: "The fragment names the subject ('a stack of... jerseys'), so putting the verb ('sat neatly on the locker bench') AFTER it completes the sentence.",
+                options: [
+                    { id: "o1", text: "sat neatly on the locker bench", validSlots: ["after"], wrongSlotMsg: "Right piece, wrong spot! The verb phrase ('sat neatly...') belongs AFTER the subject." },
+                    { id: "o2", text: "inside the blue duffel bag", validSlots: [], wrongReason: "This only tells where—it is still missing a verb." },
+                    { id: "o3", text: "ready for the championship game", validSlots: [], wrongReason: "This describes the jerseys, but there is still no main verb." },
+                    { id: "o4", text: "near the coach's silver whistle", validSlots: [], wrongReason: "A prepositional phrase has no verb, so it remains a Fragment (F)." }
+                ]
+            },
+            {
+                id: 5,
+                fragment: "balancing three ripe oranges on its nose",
+                introComma: false,
+                explanation: "Putting a subject and helping verb ('The clever sea lion was') BEFORE 'balancing...' turns the crumb into a whole Muffin (CS).",
+                options: [
+                    { id: "o1", text: "The clever sea lion was", validSlots: ["before"], wrongSlotMsg: "Right piece, wrong spot! Put 'The clever sea lion was' BEFORE 'balancing...'." },
+                    { id: "o2", text: "in front of the cheering crowd", validSlots: [], wrongReason: "This tells where, not who is doing the action—still a Fragment (F)." },
+                    { id: "o3", text: "during the afternoon aquarium show", validSlots: [], wrongReason: "This tells when, but there is still no subject or main verb." },
+                    { id: "o4", text: "without dropping a single one", validSlots: [], wrongReason: "Still missing who is balancing the oranges and a helping verb." }
+                ]
+            },
+            {
+                id: 6,
+                fragment: "underneath the giant weeping willow tree",
+                introComma: true,
+                explanation: "Adding a subject and verb ('we spread out our checkered picnic blanket') BEFORE or AFTER this location phrase makes a Complete Sentence (CS).",
+                options: [
+                    { id: "o1", text: "we spread out our checkered picnic blanket", validSlots: ["before", "after"] },
+                    { id: "o2", text: "beside the quiet sparkling pond", validSlots: [], wrongReason: "Two location phrases together still have no subject or verb." },
+                    { id: "o3", text: "eating crispy peanut butter sandwiches", validSlots: [], wrongReason: "An '-ing' phrase with no subject or helping verb is still a Fragment (F)." },
+                    { id: "o4", text: "with a wicker basket full of peaches", validSlots: [], wrongReason: "This adds detail, but still has no subject or main verb." }
+                ]
+            },
+            {
+                id: 7,
+                fragment: "although the hiking trail grew steep",
+                introComma: true,
+                explanation: "Adding a main clause ('every scout reached the rocky summit') BEFORE or AFTER the 'although' clause completes the thought.",
+                options: [
+                    { id: "o1", text: "every scout reached the rocky summit", validSlots: ["before", "after"] },
+                    { id: "o2", text: "carrying heavy canteens of water", validSlots: [], wrongReason: "An '-ing' phrase cannot complete an 'although' clause." },
+                    { id: "o3", text: "past the tall swaying pine trees", validSlots: [], wrongReason: "That's a prepositional phrase with no subject or verb." },
+                    { id: "o4", text: "before the bright orange sun set", validSlots: [], wrongReason: "Two dependent clauses together still leave an incomplete thought." }
+                ]
+            },
+            {
+                id: 8,
+                fragment: "the dusty grandfather clock in the hallway",
+                introComma: false,
+                explanation: "Putting the verb phrase ('chimed twelve times at midnight') AFTER the subject completes the sentence.",
+                options: [
+                    { id: "o1", text: "chimed twelve times at midnight", validSlots: ["after"], wrongSlotMsg: "Right piece, wrong spot! Place the action ('chimed...') AFTER the subject ('the dusty grandfather clock...')." },
+                    { id: "o2", text: "with a shiny brass pendulum", validSlots: [], wrongReason: "This describes the clock, but there is still no main verb." },
+                    { id: "o3", text: "standing near the wooden staircase", validSlots: [], wrongReason: "'Standing' needs a helping verb like 'was' to become a main verb." },
+                    { id: "o4", text: "ticking softly in the quiet shadows", validSlots: [], wrongReason: "'Ticking' alone without a helping verb leaves this a Fragment (F)." }
+                ]
+            },
+            {
+                id: 9,
+                fragment: "painting tiny silver stars on the ceiling",
+                introComma: false,
+                explanation: "Placing the subject and helping verb ('My older cousin was') BEFORE 'painting...' builds a Complete Sentence (CS).",
+                options: [
+                    { id: "o1", text: "My older cousin was", validSlots: ["before"], wrongSlotMsg: "Right piece, wrong spot! Put 'My older cousin was' BEFORE 'painting...'." },
+                    { id: "o2", text: "using a thin wooden paintbrush", validSlots: [], wrongReason: "That's another '-ing' phrase with no subject or helping verb." },
+                    { id: "o3", text: "high up on the metal stepladder", validSlots: [], wrongReason: "This tells where, but we still need a subject and main verb." },
+                    { id: "o4", text: "throughout the entire rainy weekend", validSlots: [], wrongReason: "This tells when, but leaves the thought incomplete." }
+                ]
+            },
+            {
+                id: 10,
+                fragment: "before the magician pulled the curtain back",
+                introComma: true,
+                explanation: "Adding a subject and verb ('the audience hushed in excitement') BEFORE or AFTER the 'before' clause finishes the thought.",
+                options: [
+                    { id: "o1", text: "the audience hushed in excitement", validSlots: ["before", "after"] },
+                    { id: "o2", text: "holding a shiny velvet top hat", validSlots: [], wrongReason: "An '-ing' phrase has no main subject or verb." },
+                    { id: "o3", text: "on the brightly lit wooden stage", validSlots: [], wrongReason: "A prepositional phrase cannot finish a dependent clause." },
+                    { id: "o4", text: "while tapping a sparkling wand", validSlots: [], wrongReason: "Adding another dependent phrase still leaves a Fragment (F)." }
+                ]
+            },
+            {
+                id: 11,
+                fragment: "a flock of noisy Canadian geese",
+                introComma: false,
+                explanation: "The fragment is the subject, so placing the verb ('flew south in a neat V-shape') AFTER it creates a Complete Sentence (CS).",
+                options: [
+                    { id: "o1", text: "flew south in a neat V-shape", validSlots: ["after"], wrongSlotMsg: "Right piece, wrong spot! Put the action ('flew south...') AFTER the subject ('a flock of noisy Canadian geese')." },
+                    { id: "o2", text: "honking loudly above the rooftops", validSlots: [], wrongReason: "'Honking' needs a helping verb like 'were'—otherwise it's still a Fragment (F)." },
+                    { id: "o3", text: "across the chilly autumn sky", validSlots: [], wrongReason: "This tells where, but gives the geese no verb." },
+                    { id: "o4", text: "toward the warm southern lakes", validSlots: [], wrongReason: "Just a prepositional phrase—still no verb!" }
+                ]
+            },
+            {
+                id: 12,
+                fragment: "digging a deep tunnel under the fence",
+                introComma: false,
+                explanation: "Adding a subject and helping verb ('Our mischievous beagle was') BEFORE 'digging...' completes the thought.",
+                options: [
+                    { id: "o1", text: "Our mischievous beagle was", validSlots: ["before"], wrongSlotMsg: "Right piece, wrong spot! Put 'Our mischievous beagle was' BEFORE 'digging...'." },
+                    { id: "o2", text: "with mud all over his paws", validSlots: [], wrongReason: "That's a prepositional phrase—still missing a subject and main verb." },
+                    { id: "o3", text: "behind the red wooden garden shed", validSlots: [], wrongReason: "This tells where, not who was digging." },
+                    { id: "o4", text: "searching for a buried rubber bone", validSlots: [], wrongReason: "Two '-ing' phrases together still make a Fragment (F)." }
+                ]
+            },
+            {
+                id: 13,
+                fragment: "when the fireflies began to glow",
+                introComma: true,
+                explanation: "Adding a complete thought ('the kids raced across the yard with jars') BEFORE or AFTER the 'when' clause makes a whole Muffin (CS).",
+                options: [
+                    { id: "o1", text: "the kids raced across the yard with jars", validSlots: ["before", "after"] },
+                    { id: "o2", text: "hovering above the tall green clover", validSlots: [], wrongReason: "An '-ing' phrase has no main subject and verb." },
+                    { id: "o3", text: "on a warm July evening", validSlots: [], wrongReason: "This tells when, but still doesn't say what happened." },
+                    { id: "o4", text: "blinking like tiny golden lanterns", validSlots: [], wrongReason: "Still an incomplete thought—no main subject or verb." }
+                ]
+            },
+            {
+                id: 14,
+                fragment: "the brand-new skateboard with neon wheels",
+                introComma: false,
+                explanation: "Placing the verb ('rolled smoothly down the concrete ramp') AFTER the subject makes a Complete Sentence (CS).",
+                options: [
+                    { id: "o1", text: "rolled smoothly down the concrete ramp", validSlots: ["after"], wrongSlotMsg: "Right piece, wrong spot! The verb ('rolled...') belongs AFTER the subject ('the brand-new skateboard...')." },
+                    { id: "o2", text: "covered in colorful dragon stickers", validSlots: [], wrongReason: "This describes the skateboard, but there is no main verb." },
+                    { id: "o3", text: "leaning against the open garage door", validSlots: [], wrongReason: "'Leaning' needs a helping verb like 'was' to be a complete verb." },
+                    { id: "o4", text: "from the neighborhood sports shop", validSlots: [], wrongReason: "A prepositional phrase leaves the subject without an action." }
+                ]
+            },
+            {
+                id: 15,
+                fragment: "to bake the fluffiest blueberry muffins",
+                introComma: true,
+                explanation: "Adding a subject and verb ('Grandma sifted the flour twice') BEFORE or AFTER this 'to...' phrase completes the sentence.",
+                options: [
+                    { id: "o1", text: "Grandma sifted the flour twice", validSlots: ["before", "after"] },
+                    { id: "o2", text: "using fresh berries from the farm", validSlots: [], wrongReason: "An '-ing' phrase with no subject or main verb is still a Fragment (F)." },
+                    { id: "o3", text: "in the warm sunlit kitchen", validSlots: [], wrongReason: "This only tells where—still missing who did what." },
+                    { id: "o4", text: "before preheating the bakery oven", validSlots: [], wrongReason: "Two incomplete phrases together still make a Fragment (F)." }
+                ]
+            },
+            {
+                id: 16,
+                fragment: "practicing a tricky cartwheel on the mat",
+                introComma: false,
+                explanation: "Putting a subject and helping verb ('The young gymnast was') BEFORE 'practicing...' turns the crumb into a Muffin (CS).",
+                options: [
+                    { id: "o1", text: "The young gymnast was", validSlots: ["before"], wrongSlotMsg: "Right piece, wrong spot! Put 'The young gymnast was' BEFORE 'practicing...'." },
+                    { id: "o2", text: "inside the bustling neighborhood gym", validSlots: [], wrongReason: "This tells where, but we still don't have a subject or main verb." },
+                    { id: "o3", text: "for nearly two hours straight", validSlots: [], wrongReason: "This tells how long, leaving the thought incomplete." },
+                    { id: "o4", text: "with her coach watching closely", validSlots: [], wrongReason: "Still missing who was practicing the cartwheel!" }
+                ]
+            },
+            {
+                id: 17,
+                fragment: "since the ice-skating rink just opened",
+                introComma: true,
+                explanation: "Adding a main clause ('Liam laced up his rental skates') BEFORE or AFTER the 'since' clause finishes the thought.",
+                options: [
+                    { id: "o1", text: "Liam laced up his rental skates", validSlots: ["before", "after"] },
+                    { id: "o2", text: "gliding smoothly around the corners", validSlots: [], wrongReason: "An '-ing' phrase has no subject or helping verb." },
+                    { id: "o3", text: "wearing thick knitted wool mittens", validSlots: [], wrongReason: "Still missing a main subject and verb!" },
+                    { id: "o4", text: "with hot cocoa waiting at the counter", validSlots: [], wrongReason: "A prepositional phrase cannot finish a 'since' clause." }
+                ]
+            },
+            {
+                id: 18,
+                fragment: "two bright green tree frogs",
+                introComma: false,
+                explanation: "The fragment is the subject, so adding the verb ('clung tightly to the wet windowpane') AFTER it creates a Complete Sentence (CS).",
+                options: [
+                    { id: "o1", text: "clung tightly to the wet windowpane", validSlots: ["after"], wrongSlotMsg: "Right piece, wrong spot! Put the action ('clung tightly...') AFTER the subject ('two bright green tree frogs')." },
+                    { id: "o2", text: "croaking loudly in the pouring rain", validSlots: [], wrongReason: "'Croaking' needs a helping verb like 'were' to complete the sentence." },
+                    { id: "o3", text: "with tiny sticky suction-cup toes", validSlots: [], wrongReason: "This describes the frogs, but gives them no action verb." },
+                    { id: "o4", text: "outside the screened-in back porch", validSlots: [], wrongReason: "Just a location phrase—still a Fragment (F)." }
+                ]
+            },
+            {
+                id: 19,
+                fragment: "whispering secret clues to her teammate",
+                introComma: false,
+                explanation: "Putting a subject and helping verb ('Maya was') BEFORE 'whispering...' completes the thought.",
+                options: [
+                    { id: "o1", text: "Maya was", validSlots: ["before"], wrongSlotMsg: "Right piece, wrong spot! Put 'Maya was' BEFORE 'whispering...'." },
+                    { id: "o2", text: "during the school scavenger hunt", validSlots: [], wrongReason: "This tells when, not who was whispering." },
+                    { id: "o3", text: "near the tall library bookshelves", validSlots: [], wrongReason: "This tells where, still missing a subject and main verb." },
+                    { id: "o4", text: "holding a folded paper treasure map", validSlots: [], wrongReason: "Two '-ing' phrases together still make a Fragment (F)." }
+                ]
+            },
+            {
+                id: 20,
+                fragment: "after the referee blew the final whistle",
+                introComma: true,
+                explanation: "Adding a complete thought ('both teams shook hands at midfield') BEFORE or AFTER the 'after' clause makes a Complete Sentence (CS).",
+                options: [
+                    { id: "o1", text: "both teams shook hands at midfield", validSlots: ["before", "after"] },
+                    { id: "o2", text: "cheering wildly from the muddy sidelines", validSlots: [], wrongReason: "An '-ing' phrase with no subject or helping verb is still a Fragment (F)." },
+                    { id: "o3", text: "under the bright stadium floodlights", validSlots: [], wrongReason: "This only tells where—still missing what happened." },
+                    { id: "o4", text: "covered in grass stains and sweat", validSlots: [], wrongReason: "This describes the players, but has no subject or main verb." }
+                ]
+            },
+            {
+                id: 21,
+                fragment: "a tiny wooden sailboat with striped sails",
+                introComma: false,
+                explanation: "Placing the verb ('drifted gently across the duck pond') AFTER the subject turns the crumb into a whole Muffin (CS).",
+                options: [
+                    { id: "o1", text: "drifted gently across the duck pond", validSlots: ["after"], wrongSlotMsg: "Right piece, wrong spot! Put the verb ('drifted...') AFTER the subject ('a tiny wooden sailboat...')." },
+                    { id: "o2", text: "carved carefully from soft cedar wood", validSlots: [], wrongReason: "This describes the boat, but there is still no main verb." },
+                    { id: "o3", text: "bobbing up and down on the ripples", validSlots: [], wrongReason: "'Bobbing' needs a helping verb like 'was' to make a Complete Sentence." },
+                    { id: "o4", text: "in the cool afternoon park breeze", validSlots: [], wrongReason: "A prepositional phrase gives the sailboat no main verb." }
+                ]
+            },
+            {
+                id: 22,
+                fragment: "stretching its long neck toward the treetops",
+                introComma: false,
+                explanation: "Putting a subject and helping verb ('The hungry giraffe was') BEFORE 'stretching...' makes a Complete Sentence (CS).",
+                options: [
+                    { id: "o1", text: "The hungry giraffe was", validSlots: ["before"], wrongSlotMsg: "Right piece, wrong spot! Put 'The hungry giraffe was' BEFORE 'stretching...'." },
+                    { id: "o2", text: "behind the tall wooden safari fence", validSlots: [], wrongReason: "This tells where, but has no subject or main verb." },
+                    { id: "o3", text: "looking for tender green leaves", validSlots: [], wrongReason: "Two '-ing' phrases together still make a Fragment (F)." },
+                    { id: "o4", text: "on a bright sunny morning", validSlots: [], wrongReason: "This tells when, leaving the thought unfinished." }
+                ]
+            },
+            {
+                id: 23,
+                fragment: "unless the stormy weather clears soon",
+                introComma: true,
+                explanation: "Adding a main clause ('the outdoor concert will move indoors') BEFORE or AFTER the 'unless' clause completes the thought.",
+                options: [
+                    { id: "o1", text: "the outdoor concert will move indoors", validSlots: ["before", "after"] },
+                    { id: "o2", text: "with dark thunderclouds gathering overhead", validSlots: [], wrongReason: "A prepositional phrase cannot finish an 'unless' clause." },
+                    { id: "o3", text: "canceling the evening fireworks display", validSlots: [], wrongReason: "An '-ing' phrase with no subject or helping verb is still a Fragment (F)." },
+                    { id: "o4", text: "before the brass band finishes tuning", validSlots: [], wrongReason: "Two dependent clauses together still leave an incomplete thought." }
+                ]
+            },
+            {
+                id: 24,
+                fragment: "the cheerful crossing guard in a bright vest",
+                introComma: false,
+                explanation: "Putting the verb phrase ('stopped traffic for the walking students') AFTER the subject builds a Complete Sentence (CS).",
+                options: [
+                    { id: "o1", text: "stopped traffic for the walking students", validSlots: ["after"], wrongSlotMsg: "Right piece, wrong spot! Put the action ('stopped traffic...') AFTER the subject." },
+                    { id: "o2", text: "holding a red octagonal stop sign", validSlots: [], wrongReason: "'Holding' needs a helping verb like 'was' to form a main verb." },
+                    { id: "o3", text: "at the busy corner near school", validSlots: [], wrongReason: "This only tells where—the subject still has no verb." },
+                    { id: "o4", text: "smiling warmly every single morning", validSlots: [], wrongReason: "'Smiling' without a helping verb leaves this a Fragment (F)." }
+                ]
+            },
+            {
+                id: 25,
+                fragment: "folding crisp squares of colored paper",
+                introComma: false,
+                explanation: "Adding a subject and helping verb ('The art students were') BEFORE 'folding...' turns the crumb into a Complete Sentence (CS).",
+                options: [
+                    { id: "o1", text: "The art students were", validSlots: ["before"], wrongSlotMsg: "Right piece, wrong spot! Put 'The art students were' BEFORE 'folding...'." },
+                    { id: "o2", text: "into dozens of tiny origami cranes", validSlots: [], wrongReason: "This tells what they are making, but there is no subject or main verb." },
+                    { id: "o3", text: "around the large wooden craft table", validSlots: [], wrongReason: "This tells where—still missing a subject and main verb." },
+                    { id: "o4", text: "following the step-by-step diagrams", validSlots: [], wrongReason: "Two '-ing' phrases together still make a Fragment (F)." }
+                ]
+            }
+        ];
+
+        // Application State
+        let activeDeck = [];
+        let currentIndex = 0;
+        let currentOptions = [];
+        let placedTileId = null;     // Which option id is currently placed in a slot
+        let placedSlot = null;       // 'before' | 'after' | null
+        let selectedTileId = null;   // For tap-to-place mode
+        let draggedTileId = null;    // For drag-and-drop mode
+        let isChecked = false;
+        let score = 0;
+        let streak = 0;
+        let missedItems = [];
+        let bestScore = null;
+
+        // Safely load best score from localStorage
+        try {
+            const saved = localStorage.getItem('bake_the_crumb_best_v1');
+            if (saved !== null) bestScore = parseInt(saved, 10);
+        } catch (err) {
+            bestScore = null;
+        }
+
+        // Fisher-Yates shuffle
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Capitalize first letter cleanly
+        function capitalizeFirst(str) {
+            if (!str) return '';
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // Assemble a grammatically formatted preview sentence
+        function assembleSentence(problem, tileText, slot) {
+            if (!tileText || !slot) return '';
+            if (slot === 'before') {
+                return `${capitalizeFirst(tileText)} ${problem.fragment}.`;
+            } else {
+                const connector = problem.introComma ? ', ' : ' ';
+                return `${capitalizeFirst(problem.fragment)}${connector}${tileText}.`;
+            }
+        }
+
+        // Start or restart the 25-problem practice
+        function restartPractice() {
+            activeDeck = shuffleArray(problems);
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            missedItems = [];
+
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('practice-screen').classList.remove('hidden');
+
+            updateBestBadge();
+            loadProblem();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateBestBadge() {
+            const badge = document.getElementById('best-badge');
+            if (bestScore !== null && !Number.isNaN(bestScore)) {
+                badge.textContent = `Best: ${bestScore}/${problems.length}`;
+                badge.classList.remove('hidden');
+            }
+        }
+
+        // Load the current problem
+        function loadProblem() {
+            if (currentIndex >= activeDeck.length) {
+                showFinalResults();
+                return;
+            }
+
+            const problem = activeDeck[currentIndex];
+            currentOptions = shuffleArray(problem.options);
+            placedTileId = null;
+            placedSlot = null;
+            selectedTileId = null;
+            draggedTileId = null;
+            isChecked = false;
+
+            // Update HUD
+            document.getElementById('progress-text').textContent = `Crumb ${currentIndex + 1} of ${activeDeck.length}`;
+            document.getElementById('live-score').textContent = score;
+            document.getElementById('progress-bar').style.width = `${(currentIndex / activeDeck.length) * 100}%`;
+
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                document.getElementById('streak-count').textContent = streak;
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+
+            // Set fragment text
+            document.getElementById('fragment-display').textContent = `"${problem.fragment}"`;
+
+            // Reset feedback & footer
+            document.getElementById('feedback-panel').classList.add('hidden');
+            document.getElementById('action-footer').classList.remove('hidden');
+
+            renderWorkspace();
+        }
+
+        // Render slots, option bank, live preview, and button state
+        function renderWorkspace() {
+            const problem = activeDeck[currentIndex];
+            const slotBefore = document.getElementById('slot-before');
+            const slotAfter = document.getElementById('slot-after');
+            const optionsGrid = document.getElementById('options-grid');
+            const clearBtn = document.getElementById('clear-slot-btn');
+            const checkBtn = document.getElementById('check-btn');
+            const helperStatus = document.getElementById('helper-status');
+
+            const placedOption = currentOptions.find((o) => o.id === placedTileId) || null;
+
+            // Helper to render either Before or After slot
+            function renderSlot(slotEl, slotName, labelText) {
+                const hasTile = placedSlot === slotName && placedOption;
+                const isInvited = !isChecked && selectedTileId && !hasTile;
+
+                slotEl.className = 'drop-slot md:col-span-4 min-h-[92px] rounded-2xl border-2 p-3 flex flex-col items-center justify-center text-center';
+
+                if (hasTile) {
+                    if (isChecked) {
+                        const isRight = placedOption.validSlots.includes(slotName);
+                        slotEl.classList.add(
+                            isRight ? 'border-emerald-500' : 'border-rose-500',
+                            isRight ? 'bg-emerald-50' : 'bg-rose-50',
+                            'cursor-default'
+                        );
+                    } else {
+                        slotEl.classList.add('border-sky-400', 'bg-sky-50/90', 'cursor-grab');
+                    }
+
+                    slotEl.innerHTML = `
+                        <div class="w-full flex flex-col items-center">
+                            <span class="text-[11px] font-mono-badge uppercase tracking-wider font-bold ${isChecked ? (placedOption.validSlots.includes(slotName) ? 'text-emerald-700' : 'text-rose-700') : 'text-sky-700'} mb-1">
+                                ${labelText}
+                            </span>
+                            <div ${!isChecked ? 'draggable="true"' : ''} id="placed-tile-chip" class="text-sm sm:text-base font-bold text-stone-800 leading-snug">
+                                ${placedOption.text}
+                            </div>
+                            ${!isChecked ? '<span class="mt-1.5 text-[11px] text-sky-600 font-medium">Tap to remove or drag to other side</span>' : ''}
+                        </div>
+                    `;
+
+                    // Allow dragging the placed chip straight to the opposite slot
+                    if (!isChecked) {
+                        const chip = slotEl.querySelector('#placed-tile-chip');
+                        if (chip) {
+                            chip.addEventListener('dragstart', (e) => {
+                                draggedTileId = placedOption.id;
+                                e.dataTransfer.effectAllowed = 'move';
+                                e.dataTransfer.setData('text/plain', placedOption.id);
+                            });
+                        }
+                    }
+                } else {
+                    slotEl.classList.add('border-dashed', isChecked ? 'border-stone-200' : 'border-stone-300', 'bg-white/75');
+                    if (isInvited) {
+                        slotEl.classList.add('slot-invite', 'cursor-pointer');
+                    } else if (!isChecked) {
+                        slotEl.classList.add('hover:border-sky-400', 'hover:bg-sky-50/40', 'cursor-pointer');
+                    } else {
+                        slotEl.classList.add('opacity-55', 'cursor-default');
+                    }
+
+                    slotEl.innerHTML = `
+                        <span class="text-xs font-mono-badge uppercase tracking-wider font-bold ${isInvited ? 'text-sky-700' : 'text-stone-400'} mb-1">
+                            ${labelText}
+                        </span>
+                        <span class="text-xs ${isInvited ? 'text-sky-700 font-semibold' : 'text-stone-400'}">
+                            ${isInvited ? 'Tap here to place!' : 'Drop piece here'}
+                        </span>
+                    `;
+                }
+            }
+
+            renderSlot(slotBefore, 'before', '← Before Fragment');
+            renderSlot(slotAfter, 'after', 'After Fragment →');
+
+            // Render Live Preview Bar
+            const previewBox = document.getElementById('preview-box');
+            const previewIconWrap = document.getElementById('preview-icon-wrap');
+            const previewIcon = document.getElementById('preview-icon');
+            const previewLabel = document.getElementById('preview-label');
+            const previewText = document.getElementById('preview-text');
+
+            if (placedOption && placedSlot) {
+                const fullSentence = assembleSentence(problem, placedOption.text, placedSlot);
+                previewText.textContent = fullSentence;
+                previewText.className = 'text-base sm:text-lg font-bold text-stone-800 leading-snug';
+
+                if (isChecked) {
+                    const isRight = placedOption.validSlots.includes(placedSlot);
+                    previewBox.className = `mt-4 rounded-xl px-4 py-3 flex items-center gap-3 border-2 ${isRight ? 'bg-emerald-50 border-emerald-400' : 'bg-rose-50 border-rose-300'}`;
+                    previewIconWrap.className = `shrink-0 w-10 h-10 rounded-xl flex items-center justify-center border ${isRight ? 'bg-white border-emerald-300' : 'bg-white border-rose-300'}`;
+                    previewIcon.innerHTML = isRight ? '<use href="#icon-muffin"></use>' : '<use href="#icon-crumb"></use>';
+                    previewLabel.className = `text-[11px] font-mono-badge uppercase tracking-wider font-bold ${isRight ? 'text-emerald-700' : 'text-rose-700'}`;
+                    previewLabel.textContent = isRight ? 'Whole Muffin — Complete Sentence (CS)!' : 'Still a Crumb — Not a Complete Sentence';
+                } else {
+                    previewBox.className = 'mt-4 bg-white border-2 border-sky-200 rounded-xl px-4 py-3 flex items-center gap-3';
+                    previewIconWrap.className = 'shrink-0 w-9 h-9 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center';
+                    previewIcon.innerHTML = '<use href="#icon-crumb"></use>';
+                    previewLabel.className = 'text-[11px] font-mono-badge uppercase tracking-wider text-sky-700 font-bold';
+                    previewLabel.textContent = 'Read Your Sentence Out Loud:';
+                }
+            } else {
+                previewBox.className = 'mt-4 bg-white border border-stone-200 rounded-xl px-4 py-3 flex items-center gap-3';
+                previewIconWrap.className = 'shrink-0 w-9 h-9 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center';
+                previewIcon.innerHTML = '<use href="#icon-crumb"></use>';
+                previewLabel.className = 'text-[11px] font-mono-badge uppercase tracking-wider text-stone-400 font-bold';
+                previewLabel.textContent = 'Your Sentence Preview';
+                previewText.className = 'text-sm sm:text-base font-medium text-stone-400 leading-snug';
+                previewText.textContent = 'Drop a piece before or after the fragment to preview your complete sentence.';
+            }
+
+            // Render Option Tiles Bank
+            optionsGrid.innerHTML = '';
+            currentOptions.forEach((opt) => {
+                const isPlaced = placedTileId === opt.id;
+                const isSelected = selectedTileId === opt.id;
+                const isCorrectOption = opt.validSlots.length > 0;
+
+                const tile = document.createElement('div');
+
+                if (isPlaced && !isChecked) {
+                    // Ghost placeholder in bank while tile is sitting in a slot
+                    tile.className = 'border-2 border-dashed border-stone-200 rounded-xl p-3.5 text-center text-xs font-mono-badge text-stone-400 bg-stone-50/70 flex items-center justify-center min-h-[58px]';
+                    tile.textContent = `Placed in ${placedSlot.toUpperCase()} slot`;
+                    optionsGrid.appendChild(tile);
+                    return;
+                }
+
+                let styleClasses = 'bg-white border-stone-200 hover:border-amber-400 text-stone-800';
+                let badgeHtml = '';
+
+                if (isChecked) {
+                    if (isCorrectOption) {
+                        styleClasses = 'bg-emerald-50 border-emerald-400 text-emerald-950 tile-locked';
+                        const slotHint = opt.validSlots.length === 2 ? 'Before or After' : (opt.validSlots[0] === 'before' ? 'Before' : 'After');
+                        badgeHtml = `<span class="shrink-0 text-[11px] font-mono-badge font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">✓ ${slotHint}</span>`;
+                    } else if (isPlaced) {
+                        styleClasses = 'bg-rose-50 border-rose-400 text-rose-950 tile-locked';
+                        badgeHtml = '<span class="shrink-0 text-[11px] font-mono-badge font-bold bg-rose-500 text-white px-2 py-0.5 rounded-full">✗</span>';
+                    } else {
+                        styleClasses = 'bg-stone-50 border-stone-200 text-stone-400 opacity-65 tile-locked';
+                    }
+                } else if (isSelected) {
+                    styleClasses = 'tile-selected text-sky-950';
+                }
+
+                tile.className = `option-tile border-2 rounded-xl p-3.5 shadow-sm flex items-center justify-between gap-2.5 ${isChecked ? 'cursor-default' : 'cursor-grab'} ${styleClasses}`;
+                tile.draggable = !isChecked;
+
+                const grip = !isChecked ? '<span class="shrink-0 text-stone-400 select-none" aria-hidden="true">⋮⋮</span>' : '';
+                tile.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        ${grip}
+                        <span class="text-sm sm:text-base font-semibold leading-snug">${opt.text}</span>
+                    </div>
+                    ${badgeHtml}
+                `;
+
+                if (!isChecked) {
+                    tile.addEventListener('dragstart', (e) => {
+                        draggedTileId = opt.id;
+                        selectedTileId = null;
+                        tile.classList.add('tile-dragging');
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', opt.id);
+                    });
+
+                    tile.addEventListener('dragend', () => {
+                        draggedTileId = null;
+                        tile.classList.remove('tile-dragging');
+                        clearSlotHighlights();
+                    });
+
+                    tile.addEventListener('click', () => {
+                        selectedTileId = selectedTileId === opt.id ? null : opt.id;
+                        renderWorkspace();
+                    });
+                }
+
+                optionsGrid.appendChild(tile);
+            });
+
+            // Toggle Return button & Check button
+            if (placedTileId && !isChecked) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            checkBtn.disabled = !placedTileId || !placedSlot || isChecked;
+
+            // Update helper status message
+            if (!isChecked) {
+                if (selectedTileId) {
+                    helperStatus.innerHTML = '<span class="text-sky-700 font-bold">Piece selected!</span> Now tap the <strong>Before</strong> or <strong>After</strong> box above.';
+                } else if (placedTileId) {
+                    helperStatus.innerHTML = '<span class="text-emerald-700 font-bold">Looks ready!</span> Read your preview sentence, then click <strong>Check My Muffin</strong>.';
+                } else {
+                    helperStatus.innerHTML = 'Drag an option into the <strong>Before</strong> or <strong>After</strong> box above.';
+                }
+            }
+        }
+
+        // Drag-and-drop handlers for Before/After slots
+        function handleSlotDragOver(e, slotName) {
+            if (isChecked) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const el = document.getElementById(`slot-${slotName}`);
+            if (el) el.classList.add('drop-slot-active');
+        }
+
+        function handleSlotDragLeave(e) {
+            if (e.currentTarget.contains(e.relatedTarget)) return;
+            e.currentTarget.classList.remove('drop-slot-active');
+        }
+
+        function handleSlotDrop(e, slotName) {
+            if (isChecked) return;
+            e.preventDefault();
+            clearSlotHighlights();
+            const tileId = e.dataTransfer.getData('text/plain') || draggedTileId;
+            if (tileId) {
+                placedTileId = tileId;
+                placedSlot = slotName;
+                selectedTileId = null;
+                draggedTileId = null;
+                renderWorkspace();
+            }
+        }
+
+        // Allow dropping back onto the options bank to unplace
+        function handleBankDragOver(e) {
+            if (isChecked) return;
+            e.preventDefault();
+        }
+
+        function handleBankDrop(e) {
+            if (isChecked) return;
+            e.preventDefault();
+            clearSlotHighlights();
+            placedTileId = null;
+            placedSlot = null;
+            draggedTileId = null;
+            renderWorkspace();
+        }
+
+        // Tap-to-place or tap-to-remove on Before/After slots
+        function handleSlotClick(slotName) {
+            if (isChecked) return;
+
+            if (selectedTileId) {
+                placedTileId = selectedTileId;
+                placedSlot = slotName;
+                selectedTileId = null;
+                renderWorkspace();
+            } else if (placedSlot === slotName && placedTileId) {
+                // Tap an occupied slot to return the piece to the bank
+                placedTileId = null;
+                placedSlot = null;
+                renderWorkspace();
+            }
+        }
+
+        function clearPlacedTile() {
+            if (isChecked) return;
+            placedTileId = null;
+            placedSlot = null;
+            selectedTileId = null;
+            renderWorkspace();
+        }
+
+        function clearSlotHighlights() {
+            ['slot-before', 'slot-after'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('drop-slot-active');
+            });
+        }
+
+        // Check the student's assembled sentence
+        function checkAnswer() {
+            if (isChecked || !placedTileId || !placedSlot) return;
+            isChecked = true;
+            selectedTileId = null;
+
+            const problem = activeDeck[currentIndex];
+            const chosen = currentOptions.find((o) => o.id === placedTileId);
+            const correctOpt = currentOptions.find((o) => o.validSlots.length > 0);
+            const isCorrect = chosen && chosen.validSlots.includes(placedSlot);
+
+            const modelSlot = correctOpt.validSlots[0];
+            const modelSentence = assembleSentence(problem, correctOpt.text, modelSlot);
+
+            if (isCorrect) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+                missedItems.push({
+                    fragment: problem.fragment,
+                    model: modelSentence,
+                    explanation: problem.explanation
+                });
+            }
+
+            // Update HUD
+            document.getElementById('live-score').textContent = score;
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                document.getElementById('streak-count').textContent = streak;
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+
+            // Hide Check button footer & show Feedback panel
+            document.getElementById('action-footer').classList.add('hidden');
+            const panel = document.getElementById('feedback-panel');
+            const titleEl = document.getElementById('feedback-title');
+            const expEl = document.getElementById('feedback-explanation');
+            const modelEl = document.getElementById('feedback-model');
+            const nextBtn = document.getElementById('next-btn');
+
+            panel.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+            if (isCorrect) {
+                panel.classList.add('bg-emerald-50', 'border-emerald-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-emerald-800 flex items-center gap-2';
+                titleEl.innerHTML = `<svg class="w-6 h-6" aria-hidden="true"><use href="#icon-muffin"></use></svg> Fresh Muffin Baked! Complete Sentence (CS)!`;
+                expEl.textContent = problem.explanation;
+                modelEl.textContent = assembleSentence(problem, chosen.text, placedSlot);
+            } else {
+                panel.classList.add('bg-rose-50', 'border-rose-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-rose-800 flex items-center gap-2';
+                const isRightTileWrongSlot = chosen && chosen.validSlots.length > 0 && !chosen.validSlots.includes(placedSlot);
+                titleEl.innerHTML = isRightTileWrongSlot
+                    ? `✗ Almost! Right piece, wrong side.`
+                    : `<svg class="w-6 h-6" aria-hidden="true"><use href="#icon-crumb"></use></svg> Still a Fragment (F)!`;
+                expEl.textContent = isRightTileWrongSlot
+                    ? chosen.wrongSlotMsg
+                    : (chosen.wrongReason || problem.explanation);
+                modelEl.textContent = modelSentence;
+            }
+
+            nextBtn.textContent = currentIndex === activeDeck.length - 1 ? 'See Final Results →' : 'Next Crumb →';
+
+            renderWorkspace();
+        }
+
+        // Advance to next problem
+        function nextQuestion() {
+            if (!isChecked) return;
+            currentIndex++;
+            loadProblem();
+        }
+
+        // Display final results screen
+        function showFinalResults() {
+            const total = activeDeck.length;
+            const accuracy = Math.round((score / total) * 100);
+
+            if (bestScore === null || score > bestScore) {
+                bestScore = score;
+                try {
+                    localStorage.setItem('bake_the_crumb_best_v1', String(bestScore));
+                } catch (err) {
+                    // Ignore storage restrictions
+                }
+            }
+
+            document.getElementById('practice-screen').classList.add('hidden');
+            document.getElementById('final-screen').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = `${score}/${total}`;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            let rank = 'Apprentice';
+            let emoji = '🥄';
+            let heading = 'Nice Practice!';
+
+            if (accuracy === 100) {
+                rank = 'Master Baker';
+                emoji = '🏆';
+                heading = 'Every Crumb Became a Muffin!';
+            } else if (accuracy >= 80) {
+                rank = 'Head Baker';
+                emoji = '🧁';
+                heading = 'Delicious Work!';
+            } else if (accuracy >= 60) {
+                rank = 'Pastry Chef';
+                emoji = '🥐';
+                heading = 'Warming Up!';
+            }
+
+            document.getElementById('final-emoji').textContent = emoji;
+            document.getElementById('final-heading').textContent = heading;
+            document.getElementById('final-rank').textContent = rank;
+
+            const reviewSection = document.getElementById('review-section');
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            if (missedItems.length > 0) {
+                reviewSection.classList.remove('hidden');
+                missedItems.forEach((item) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-stone-50 border border-stone-200 rounded-xl p-4 text-sm';
+                    card.innerHTML = `
+                        <div class="text-xs font-mono-badge text-amber-800 font-bold mb-1">Fragment (F): "${item.fragment}"</div>
+                        <div class="text-stone-900 font-semibold mb-1">✓ ${item.model}</div>
+                        <div class="text-xs text-stone-600">${item.explanation}</div>
+                    `;
+                    reviewList.appendChild(card);
+                });
+            } else {
+                reviewSection.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Keyboard shortcut: Enter to Check or advance to Next Crumb
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('practice-screen').classList.contains('hidden')) return;
+            if (e.key === 'Enter') {
+                if (!isChecked && placedTileId && placedSlot) {
+                    e.preventDefault();
+                    checkAnswer();
+                } else if (isChecked) {
+                    e.preventDefault();
+                    nextQuestion();
+                }
+            }
+        });
+
+        // Start immediately on load
+        restartPractice();
+    </script>
+</body>
+</html>
