@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muffin or Crumb: Complete Sentences & Fragments</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Warm, bright bakery aesthetic */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fffbf2;
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(251, 191, 36, 0.16), transparent 35%),
+                radial-gradient(circle at 90% 15%, rgba(16, 185, 129, 0.10), transparent 35%),
+                radial-gradient(circle at 80% 90%, rgba(249, 115, 22, 0.12), transparent 40%);
+            color: #292524;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .font-mono-badge {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Smooth card elevation */
+        .station-card {
+            transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+                        border-color 0.22s ease,
+                        box-shadow 0.22s ease;
+        }
+
+        .station-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px -10px rgba(180, 83, 9, 0.15);
+        }
+
+        /* Gentle entrance animation */
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-pop {
+            animation: popIn 0.26s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-6 md:p-8 selection:bg-amber-200 selection:text-amber-950">
+
+    <!-- Reusable Inline SVG Definitions for Muffin (Complete Sentence) & Crumb (Fragment) -->
+    <svg class="hidden" aria-hidden="true">
+        <!-- Whole Muffin Icon = Complete Sentence (CS) -->
+        <symbol id="icon-muffin" viewBox="0 0 64 64">
+            <!-- Paper Liner -->
+            <path d="M16 34 L20 56 C20.5 58 22 59 24 59 L40 59 C42 59 43.5 58 44 56 L48 34 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Liner pleats -->
+            <line x1="25" y1="36" x2="26.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="32" y1="36" x2="32" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="39" y1="36" x2="37.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <!-- Muffin Top -->
+            <path d="M12 34 C10 25 16 14 24 12 C27 8 37 8 40 12 C48 14 54 25 52 34 C51 37 47 38 43 37 C39 39 35 39 32 37 C29 39 25 39 21 37 C17 38 13 37 12 34 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Golden highlight -->
+            <path d="M22 17 C26 14 34 14 39 17" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Blueberries / Chocolate Chips -->
+            <circle cx="23" cy="24" r="3" fill="#4338ca"/>
+            <circle cx="35" cy="20" r="3" fill="#4338ca"/>
+            <circle cx="42" cy="28" r="2.8" fill="#4338ca"/>
+            <circle cx="29" cy="30" r="2.6" fill="#4338ca"/>
+            <circle cx="19" cy="31" r="2.2" fill="#4338ca"/>
+        </symbol>
+
+        <!-- Crumb Icon = Fragment (F) -->
+        <symbol id="icon-crumb" viewBox="0 0 64 64">
+            <!-- Largest jagged crumb -->
+            <path d="M16 42 L22 28 L35 24 L43 33 L39 45 L25 48 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="29" cy="35" r="2.6" fill="#4338ca"/>
+            <!-- Medium crumb -->
+            <path d="M44 43 L51 37 L56 44 L51 50 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- Small scattered crumbs -->
+            <path d="M10 49 L14 45 L18 50 L13 54 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="45" cy="23" r="2.8" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+            <circle cx="17" cy="22" r="2.2" fill="#fcd34d" stroke="#92400e" stroke-width="1.8"/>
+            <circle cx="34" cy="54" r="2.3" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+        </symbol>
+    </svg>
+
+    <!-- Header Section -->
+    <header class="w-full max-w-5xl text-center mb-8">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300/80 text-amber-800 text-xs font-mono-badge uppercase tracking-wider mb-3">
+            <span>Grammar Bakery</span>
+            <span>•</span>
+            <span>60 Practice Problems</span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-stone-800 mb-3 flex items-center justify-center flex-wrap gap-3">
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+            <span>Muffin <span class="text-amber-600">or</span> Crumb?</span>
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-crumb"></use></svg>
+        </h1>
+
+        <p class="text-stone-600 text-base sm:text-lg max-w-2xl mx-auto">
+            Practice identifying, comparing, and completing <strong>Complete Sentences (CS)</strong> and <strong>Fragments (F)</strong>.
+        </p>
+
+        <!-- Visual Legend -->
+        <div class="mt-5 flex flex-wrap justify-center gap-3 sm:gap-4 text-sm">
+            <div class="flex items-center gap-2.5 bg-white border border-emerald-200 px-4 py-2 rounded-full shadow-sm">
+                <svg class="w-6 h-6" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                <span class="font-bold text-emerald-700">Muffin = Complete Sentence (CS)</span>
+            </div>
+            <div class="flex items-center gap-2.5 bg-white border border-amber-300 px-4 py-2 rounded-full shadow-sm">
+                <svg class="w-6 h-6" aria-hidden="true"><use href="#icon-crumb"></use></svg>
+                <span class="font-bold text-amber-700">Crumb = Fragment (F)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Home / Station Selection Screen -->
+    <main id="station-selection" class="w-full max-w-5xl">
+        <!-- Quick Reference Cards (Classroom Definitions) -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            <div class="bg-white border-2 border-emerald-200 rounded-2xl p-5 shadow-sm flex items-start gap-4">
+                <div class="shrink-0 w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+                    <svg class="w-11 h-11" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <h2 class="font-display text-xl font-bold text-emerald-800">complete sentence (CS)</h2>
+                        <span class="text-xs font-mono-badge bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Whole Muffin</span>
+                    </div>
+                    <p class="text-stone-700 text-sm mb-2">a complete thought with a subject and verb</p>
+                    <p class="text-xs text-stone-500 italic bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-1.5">
+                        Example: The cat purred contentedly on the windowsill.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white border-2 border-amber-200 rounded-2xl p-5 shadow-sm flex items-start gap-4">
+                <div class="shrink-0 w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center">
+                    <svg class="w-11 h-11" aria-hidden="true"><use href="#icon-crumb"></use></svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <h2 class="font-display text-xl font-bold text-amber-800">fragment (F)</h2>
+                        <span class="text-xs font-mono-badge bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Just a Crumb</span>
+                    </div>
+                    <p class="text-stone-700 text-sm mb-2">an incomplete thought</p>
+                    <p class="text-xs text-stone-500 italic bg-stone-50 border border-stone-200/80 rounded-lg px-3 py-1.5">
+                        Example: Running to the park.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice Stations Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Station 1: Identify -->
+            <button type="button" onclick="startStation(1)" class="station-card group bg-white border-2 border-stone-200 hover:border-emerald-400 p-6 rounded-2xl text-left flex flex-col justify-between shadow-sm">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-emerald-700 font-mono-badge text-xs font-bold tracking-wider uppercase">Station 1 • Identify</span>
+                        <span id="badge-s1" class="hidden text-xs font-mono-badge bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-stone-800 group-hover:text-emerald-700 transition-colors mb-2">Muffin or Crumb?</h3>
+                    <p class="text-stone-600 text-sm leading-relaxed mb-5">
+                        Read each line and decide if it is a whole <strong>Complete Sentence (CS)</strong> or just a <strong>Fragment (F)</strong>.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-stone-100">
+                    <span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-xs font-semibold">15 Problems • Warm-Up</span>
+                    <span class="text-stone-500 group-hover:text-emerald-700 text-sm font-bold transition-colors">Start →</span>
+                </div>
+            </button>
+
+            <!-- Station 2: Compare -->
+            <button type="button" onclick="startStation(2)" class="station-card group bg-white border-2 border-stone-200 hover:border-sky-400 p-6 rounded-2xl text-left flex flex-col justify-between shadow-sm">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sky-700 font-mono-badge text-xs font-bold tracking-wider uppercase">Station 2 • Compare</span>
+                        <span id="badge-s2" class="hidden text-xs font-mono-badge bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-stone-800 group-hover:text-sky-700 transition-colors mb-2">Side-by-Side Taste Test</h3>
+                    <p class="text-stone-600 text-sm leading-relaxed mb-5">
+                        Compare two similar sentences side by side! Pick either the <strong>Muffin (CS)</strong> or the <strong>Crumb (F)</strong> as asked.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-stone-100">
+                    <span class="bg-sky-50 text-sky-700 px-3 py-1 rounded-full text-xs font-semibold">15 Problems • Comparison</span>
+                    <span class="text-stone-500 group-hover:text-sky-700 text-sm font-bold transition-colors">Start →</span>
+                </div>
+            </button>
+
+            <!-- Station 3: Complete -->
+            <button type="button" onclick="startStation(3)" class="station-card group bg-white border-2 border-stone-200 hover:border-amber-400 p-6 rounded-2xl text-left flex flex-col justify-between shadow-sm">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-amber-700 font-mono-badge text-xs font-bold tracking-wider uppercase">Station 3 • Complete</span>
+                        <span id="badge-s3" class="hidden text-xs font-mono-badge bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-stone-800 group-hover:text-amber-700 transition-colors mb-2">Bake the Crumb!</h3>
+                    <p class="text-stone-600 text-sm leading-relaxed mb-5">
+                        Start with a <strong>Fragment (Crumb)</strong> and pick the right piece to turn it into a whole <strong>Complete Sentence (Muffin)</strong>.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-stone-100">
+                    <span class="bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-xs font-semibold">15 Problems • Completion</span>
+                    <span class="text-stone-500 group-hover:text-amber-700 text-sm font-bold transition-colors">Start →</span>
+                </div>
+            </button>
+
+            <!-- Station 4: Tricky Challenge -->
+            <button type="button" onclick="startStation(4)" class="station-card group bg-white border-2 border-stone-200 hover:border-purple-400 p-6 rounded-2xl text-left flex flex-col justify-between shadow-sm">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-purple-700 font-mono-badge text-xs font-bold tracking-wider uppercase">Station 4 • Challenge</span>
+                        <span id="badge-s4" class="hidden text-xs font-mono-badge bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-stone-800 group-hover:text-purple-700 transition-colors mb-2">Tricky Crumbs & Mini Muffins</h3>
+                    <p class="text-stone-600 text-sm leading-relaxed mb-5">
+                        Don't get fooled by length! Spot <strong>long fragments</strong> and <strong>short complete sentences</strong> in this master round.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-stone-100">
+                    <span class="bg-purple-50 text-purple-700 px-3 py-1 rounded-full text-xs font-semibold">15 Problems • Tricky Mix</span>
+                    <span class="text-stone-500 group-hover:text-purple-700 text-sm font-bold transition-colors">Start →</span>
+                </div>
+            </button>
+        </div>
+    </main>
+
+    <!-- Game Screen (Hidden by default) -->
+    <section id="game-screen" class="hidden w-full max-w-3xl">
+        <div class="bg-white border-2 border-stone-200 rounded-3xl p-5 sm:p-8 shadow-xl shadow-amber-900/5">
+            <!-- Top HUD -->
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                <div>
+                    <span id="station-label" class="block text-xs font-mono-badge uppercase tracking-wider text-stone-500">STATION 1</span>
+                    <span id="progress-text" class="font-display text-lg font-bold text-amber-700">Question 1 of 15</span>
+                </div>
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <div class="bg-stone-50 border border-stone-200 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm text-stone-700">
+                        Score: <span id="live-score" class="text-emerald-700 font-bold">0</span>
+                    </div>
+                    <div id="streak-badge" class="hidden bg-amber-100 border border-amber-300 text-amber-800 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm font-bold">
+                        🔥 <span id="streak-count">0</span>
+                    </div>
+                    <button type="button" onclick="exitStation()" class="text-xs sm:text-sm text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 px-3.5 py-1.5 rounded-xl font-semibold transition-colors">
+                        Menu
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden mb-7 border border-stone-200/70">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+
+            <!-- Prompt Banner (Used for Comparison & Completion Instructions) -->
+            <div id="prompt-banner" class="hidden mb-5 text-center">
+                <span id="prompt-pill" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold border"></span>
+            </div>
+
+            <!-- Sentence Card (Used for Identify & Completion) -->
+            <div id="sentence-card" class="mb-7 text-center">
+                <div class="bg-amber-50/60 border-2 border-amber-200/80 rounded-2xl p-6 sm:p-8">
+                    <p id="sentence-display" class="text-xl sm:text-2xl md:text-3xl font-semibold leading-relaxed text-stone-800">
+                        Loading...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Mode A: Identify Controls (Muffin vs Crumb) -->
+            <div id="identify-controls" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <button type="button" data-choice="CS" onclick="checkIdentifyAnswer('CS')" class="answer-btn group flex items-center justify-center gap-3.5 p-4 sm:p-5 bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 hover:border-emerald-500 rounded-2xl transition-all transform active:scale-95 disabled:cursor-not-allowed shadow-sm">
+                    <svg class="w-11 h-11 shrink-0 transition-transform group-hover:scale-110" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                    <div class="text-left">
+                        <div class="font-display text-xl font-bold text-emerald-900">Complete Sentence (CS)</div>
+                        <div class="text-xs text-emerald-700 font-medium">Whole Muffin • Press [1]</div>
+                    </div>
+                </button>
+
+                <button type="button" data-choice="F" onclick="checkIdentifyAnswer('F')" class="answer-btn group flex items-center justify-center gap-3.5 p-4 sm:p-5 bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 hover:border-amber-500 rounded-2xl transition-all transform active:scale-95 disabled:cursor-not-allowed shadow-sm">
+                    <svg class="w-11 h-11 shrink-0 transition-transform group-hover:scale-110" aria-hidden="true"><use href="#icon-crumb"></use></svg>
+                    <div class="text-left">
+                        <div class="font-display text-xl font-bold text-amber-900">Fragment (F)</div>
+                        <div class="text-xs text-amber-700 font-medium">Just a Crumb • Press [2]</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Mode B: Comparison Controls (Side-by-Side Cards) -->
+            <div id="compare-controls" class="hidden grid grid-cols-1 gap-3.5 mb-6">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Mode C: Completion Controls (Choose the Best Completion) -->
+            <div id="complete-controls" class="hidden flex flex-col gap-3 mb-6">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Feedback Panel -->
+            <div id="feedback-panel" class="hidden rounded-2xl p-5 border-2 animate-pop">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                        <svg id="feedback-icon" class="w-10 h-10 shrink-0 mt-0.5" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                        <div class="space-y-1.5">
+                            <div id="feedback-title" class="font-display text-lg sm:text-xl font-bold"></div>
+                            <p id="feedback-explanation" class="text-sm text-stone-700 leading-relaxed"></p>
+                            <div id="feedback-fix-box" class="hidden mt-2 pt-2 border-t border-stone-200/80 text-sm">
+                                <span class="font-mono-badge text-xs uppercase text-emerald-700 font-bold mr-1.5">Baked into a Muffin (CS):</span>
+                                <span id="feedback-fix" class="text-stone-900 font-semibold"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" id="next-btn" onclick="nextQuestion()" class="shrink-0 bg-stone-900 text-white hover:bg-stone-800 px-6 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 shadow-sm">
+                        Next →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final Results & Debrief Screen -->
+    <section id="final-screen" class="hidden w-full max-w-3xl animate-pop">
+        <div class="bg-white p-6 sm:p-10 rounded-3xl border-2 border-stone-200 shadow-xl shadow-amber-900/5 text-center">
+            <div class="flex justify-center mb-3">
+                <svg id="final-svg" class="w-20 h-20 drop-shadow-sm" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+            </div>
+            <h2 id="final-heading" class="font-display text-3xl sm:text-4xl font-bold text-stone-800 mb-2">Fresh Out of the Oven!</h2>
+            <p id="final-subtitle" class="text-stone-600 mb-6">Great work sorting Muffins and Crumbs.</p>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto mb-8">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-emerald-700 uppercase mb-1">Score</div>
+                    <div id="final-score" class="font-display text-2xl sm:text-3xl font-bold text-emerald-800">0/15</div>
+                </div>
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-sky-700 uppercase mb-1">Accuracy</div>
+                    <div id="final-accuracy" class="font-display text-2xl sm:text-3xl font-bold text-sky-800">0%</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-amber-700 uppercase mb-1">Title</div>
+                    <div id="final-rank" class="font-display text-lg sm:text-xl font-bold text-amber-800 mt-1">Baker</div>
+                </div>
+            </div>
+
+            <!-- Missed Items Review -->
+            <div id="debrief-section" class="hidden text-left mb-8">
+                <h3 class="text-xs font-mono-badge uppercase tracking-wider text-rose-600 font-bold mb-3">Crumbs to Review</h3>
+                <div id="debrief-list" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap justify-center gap-3">
+                <button type="button" onclick="retryStation()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-7 py-3.5 rounded-full font-bold text-base transition-colors">
+                    Practice Again
+                </button>
+                <button type="button" onclick="exitStation()" class="bg-stone-900 hover:bg-stone-800 text-white px-8 py-3.5 rounded-full font-bold text-base shadow-md transition-colors">
+                    Back to Bakery Menu
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * 60 Practice Problems across 4 Stations:
+         * - Station 1: Identify (15 problems) — Basic Complete Sentence (CS / Muffin) vs Fragment (F / Crumb)
+         * - Station 2: Compare (15 problems) — Side-by-side comparison to pick the Muffin or the Crumb
+         * - Station 3: Complete (15 problems) — Turn a Fragment (Crumb) into a Complete Sentence (Muffin)
+         * - Station 4: Challenge (15 problems) — Long fragments & short complete sentences
+         */
+        const stations = {
+            1: {
+                title: "STATION 1: MUFFIN OR CRUMB?",
+                mode: "identify",
+                questions: [
+                    {
+                        text: "Running to the park.",
+                        type: "F",
+                        explanation: "An incomplete thought — it has no subject and no main verb.",
+                        fix: "Jordan was running to the park."
+                    },
+                    {
+                        text: "The cat purred contentedly on the windowsill.",
+                        type: "CS",
+                        explanation: "A complete thought with a subject ('The cat') and a verb ('purred').",
+                        fix: null
+                    },
+                    {
+                        text: "Because the rain started suddenly.",
+                        type: "F",
+                        explanation: "Starting with 'Because' makes this an incomplete thought. What happened because of the rain?",
+                        fix: "We ran inside because the rain started suddenly."
+                    },
+                    {
+                        text: "My little brother built a giant sandcastle.",
+                        type: "CS",
+                        explanation: "A complete thought with a subject ('My little brother') and a verb ('built').",
+                        fix: null
+                    },
+                    {
+                        text: "Under the heavy wooden table.",
+                        type: "F",
+                        explanation: "Just a prepositional phrase — an incomplete thought with no subject or verb.",
+                        fix: "The puppy hid under the heavy wooden table."
+                    },
+                    {
+                        text: "Fresh blueberry muffins smell amazing.",
+                        type: "CS",
+                        explanation: "A complete thought with a subject ('Fresh blueberry muffins') and a verb ('smell').",
+                        fix: null
+                    },
+                    {
+                        text: "After the soccer game ended.",
+                        type: "F",
+                        explanation: "An incomplete thought — it tells when, but not what happened.",
+                        fix: "After the soccer game ended, the team went out for pizza."
+                    },
+                    {
+                        text: "Our class visited the science museum on Friday.",
+                        type: "CS",
+                        explanation: "A complete thought with a subject ('Our class') and a verb ('visited').",
+                        fix: null
+                    },
+                    {
+                        text: "Eating a warm chocolate chip cookie.",
+                        type: "F",
+                        explanation: "An incomplete thought — it does not tell who is eating the cookie.",
+                        fix: "Elena was eating a warm chocolate chip cookie."
+                    },
+                    {
+                        text: "The library opens at nine o'clock every morning.",
+                        type: "CS",
+                        explanation: "A complete thought with a subject ('The library') and a verb ('opens').",
+                        fix: null
+                    },
+                    {
+                        text: "A bright yellow school bus with flashing lights.",
+                        type: "F",
+                        explanation: "An incomplete thought — it has a subject, but no verb telling what the bus did.",
+                        fix: "A bright yellow school bus with flashing lights stopped at the corner."
+                    },
+                    {
+                        text: "When the alarm rang, Leo jumped out of bed.",
+                        type: "CS",
+                        explanation: "A complete thought with a subject ('Leo') and a verb ('jumped').",
+                        fix: null
+                    },
+                    {
+                        text: "Before we leave for the airport.",
+                        type: "F",
+                        explanation: "Starting with 'Before' makes this an incomplete thought that needs a main clause.",
+                        fix: "Check your backpack before we leave for the airport."
+                    },
+                    {
+                        text: "The golden retriever chased the tennis ball across the yard.",
+                        type: "CS",
+                        explanation: "A complete thought with a subject ('The golden retriever') and a verb ('chased').",
+                        fix: null
+                    },
+                    {
+                        text: "Forgot to bring her umbrella to school.",
+                        type: "F",
+                        explanation: "An incomplete thought — it has a verb ('Forgot'), but no subject telling who forgot.",
+                        fix: "Maya forgot to bring her umbrella to school."
+                    }
+                ]
+            },
+            2: {
+                title: "STATION 2: SIDE-BY-SIDE TASTE TEST",
+                mode: "compare",
+                questions: [
+                    {
+                        target: "CS",
+                        options: [
+                            { text: "Running to the park.", type: "F" },
+                            { text: "Liam is running to the park.", type: "CS" }
+                        ],
+                        explanation: "'Liam is running to the park.' is a complete thought with a subject ('Liam') and verb ('is running')."
+                    },
+                    {
+                        target: "CS",
+                        options: [
+                            { text: "Because the bakery ran out of cinnamon rolls.", type: "F" },
+                            { text: "We bought muffins because the bakery ran out of cinnamon rolls.", type: "CS" }
+                        ],
+                        explanation: "The second sentence adds a main subject ('We') and verb ('bought') to complete the thought."
+                    },
+                    {
+                        target: "F",
+                        options: [
+                            { text: "The dog slept beside the fireplace.", type: "CS" },
+                            { text: "Sleeping beside the warm fireplace.", type: "F" }
+                        ],
+                        explanation: "'Sleeping beside the warm fireplace.' is a Crumb (Fragment) because it lacks a subject and main verb."
+                    },
+                    {
+                        target: "CS",
+                        options: [
+                            { text: "A stack of crisp, freshly baked waffles on the plate.", type: "F" },
+                            { text: "A stack of crisp, freshly baked waffles sat on the plate.", type: "CS" }
+                        ],
+                        explanation: "Adding the verb 'sat' turns the phrase into a Complete Sentence (Muffin)."
+                    },
+                    {
+                        target: "F",
+                        options: [
+                            { text: "Although the movie started ten minutes late.", type: "F" },
+                            { text: "Although the movie started ten minutes late, we loved it.", type: "CS" }
+                        ],
+                        explanation: "'Although the movie started ten minutes late.' leaves the thought unfinished, making it a Fragment."
+                    },
+                    {
+                        target: "CS",
+                        options: [
+                            { text: "Painted the bedroom walls light blue.", type: "F" },
+                            { text: "My dad painted the bedroom walls light blue.", type: "CS" }
+                        ],
+                        explanation: "'My dad' provides the missing subject needed for a Complete Sentence."
+                    },
+                    {
+                        target: "F",
+                        options: [
+                            { text: "The rain tapped softly against the glass.", type: "CS" },
+                            { text: "Tapping softly against the bedroom window.", type: "F" }
+                        ],
+                        explanation: "'Tapping softly against the bedroom window.' is a Fragment because it has no subject or main verb."
+                    },
+                    {
+                        target: "CS",
+                        options: [
+                            { text: "Whenever the ice cream truck drives down our street.", type: "F" },
+                            { text: "The kids cheer whenever the ice cream truck drives down our street.", type: "CS" }
+                        ],
+                        explanation: "Adding 'The kids cheer' completes the thought and makes a whole Muffin (CS)."
+                    },
+                    {
+                        target: "F",
+                        options: [
+                            { text: "Behind the tall oak tree in the backyard.", type: "F" },
+                            { text: "A squirrel hid behind the tall oak tree in the backyard.", type: "CS" }
+                        ],
+                        explanation: "'Behind the tall oak tree in the backyard.' is only a prepositional phrase — no subject or verb!"
+                    },
+                    {
+                        target: "CS",
+                        options: [
+                            { text: "The skateboarder zooming past the corner store.", type: "F" },
+                            { text: "The skateboarder zoomed past the corner store.", type: "CS" }
+                        ],
+                        explanation: "'Zoomed' is a complete main verb, whereas 'zooming' needs a helping verb like 'was'."
+                    },
+                    {
+                        target: "F",
+                        options: [
+                            { text: "Our neighbor bakes sourdough bread every Sunday.", type: "CS" },
+                            { text: "Bakes sourdough bread every Sunday morning.", type: "F" }
+                        ],
+                        explanation: "'Bakes sourdough bread every Sunday morning.' is missing a subject (who bakes?)."
+                    },
+                    {
+                        target: "CS",
+                        options: [
+                            { text: "If we finish our science project before dinner.", type: "F" },
+                            { text: "If we finish our science project before dinner, we can play a board game.", type: "CS" }
+                        ],
+                        explanation: "The 'If...' clause needs a result ('we can play a board game') to be a Complete Sentence."
+                    },
+                    {
+                        target: "F",
+                        options: [
+                            { text: "Which surprised everyone in the entire cafeteria.", type: "F" },
+                            { text: "The announcement surprised everyone in the entire cafeteria.", type: "CS" }
+                        ],
+                        explanation: "Starting alone with 'Which' creates a Fragment instead of a complete thought."
+                    },
+                    {
+                        target: "CS",
+                        options: [
+                            { text: "Three colorful kites flying high above the beach.", type: "F" },
+                            { text: "Three colorful kites were flying high above the beach.", type: "CS" }
+                        ],
+                        explanation: "Adding the helping verb 'were' completes the verb ('were flying') and makes a Muffin (CS)."
+                    },
+                    {
+                        target: "F",
+                        options: [
+                            { text: "After lunch, the students walked quietly to art class.", type: "CS" },
+                            { text: "After lunch, walking quietly down the hallway to art class.", type: "F" }
+                        ],
+                        explanation: "The second line has no subject and no main verb, so it is a Crumb (Fragment)."
+                    }
+                ]
+            },
+            3: {
+                title: "STATION 3: BAKE THE CRUMB!",
+                mode: "complete",
+                questions: [
+                    {
+                        fragment: "Running to the park.",
+                        missingHint: "Needs a subject and helping verb",
+                        options: [
+                            { text: "Noah was running to the park.", correct: true },
+                            { text: "Running to the park very fast.", correct: false },
+                            { text: "While running to the park today.", correct: false }
+                        ],
+                        explanation: "Adding 'Noah was' supplies the subject and helping verb to create a Complete Sentence (CS)."
+                    },
+                    {
+                        fragment: "Because the oven was too hot.",
+                        missingHint: "Needs a main clause (what happened?)",
+                        options: [
+                            { text: "The muffins burned because the oven was too hot.", correct: true },
+                            { text: "Because the oven was too hot and smoking.", correct: false },
+                            { text: "Burning the muffins because the oven was too hot.", correct: false }
+                        ],
+                        explanation: "Adding 'The muffins burned' gives the sentence a complete thought with a subject and verb."
+                    },
+                    {
+                        fragment: "Forgot her lunchbox on the kitchen counter.",
+                        missingHint: "Needs a subject (who forgot?)",
+                        options: [
+                            { text: "Sofia forgot her lunchbox on the kitchen counter.", correct: true },
+                            { text: "Forgetting her lunchbox on the kitchen counter.", correct: false },
+                            { text: "Before forgetting her lunchbox on the kitchen counter.", correct: false }
+                        ],
+                        explanation: "Adding the subject 'Sofia' turns the Crumb into a Complete Sentence (Muffin)."
+                    },
+                    {
+                        fragment: "Under the cozy plaid blanket.",
+                        missingHint: "Needs a subject and verb",
+                        options: [
+                            { text: "The kitten curled up under the cozy plaid blanket.", correct: true },
+                            { text: "Hiding under the cozy plaid blanket all day.", correct: false },
+                            { text: "Under the cozy plaid blanket on the soft couch.", correct: false }
+                        ],
+                        explanation: "Adding 'The kitten curled up' gives the prepositional phrase a subject and verb."
+                    },
+                    {
+                        fragment: "When the thunderstorm knocked out the power.",
+                        missingHint: "Needs a complete thought after the comma",
+                        options: [
+                            { text: "When the thunderstorm knocked out the power, we lit flashlights.", correct: true },
+                            { text: "When the thunderstorm knocked out the power in the whole town.", correct: false },
+                            { text: "Knocking out the power during the loud thunderstorm.", correct: false }
+                        ],
+                        explanation: "Adding 'we lit flashlights' completes the thought started by 'When...'."
+                    },
+                    {
+                        fragment: "A huge basket of warm blueberry muffins.",
+                        missingHint: "Needs a verb (what did the basket do?)",
+                        options: [
+                            { text: "A huge basket of warm blueberry muffins sat on the table.", correct: true },
+                            { text: "A huge basket of warm blueberry muffins with sugar on top.", correct: false },
+                            { text: "A huge basket of warm blueberry muffins sitting on the table.", correct: false }
+                        ],
+                        explanation: "Adding the main verb 'sat' completes the sentence."
+                    },
+                    {
+                        fragment: "Although I practiced my speech three times.",
+                        missingHint: "Needs a main subject and verb",
+                        options: [
+                            { text: "Although I practiced my speech three times, I still felt nervous.", correct: true },
+                            { text: "Although I practiced my speech three times in front of the mirror.", correct: false },
+                            { text: "Practicing my speech three times before class.", correct: false }
+                        ],
+                        explanation: "Adding 'I still felt nervous' finishes the thought started by 'Although'."
+                    },
+                    {
+                        fragment: "Jumping over the puddle in her rain boots.",
+                        missingHint: "Needs a subject and main verb",
+                        options: [
+                            { text: "Chloe laughed while jumping over the puddle in her rain boots.", correct: true },
+                            { text: "Jumping over the puddle and splashing water everywhere.", correct: false },
+                            { text: "In her bright yellow rain boots jumping over the puddle.", correct: false }
+                        ],
+                        explanation: "Adding 'Chloe laughed while' supplies the subject and main verb."
+                    },
+                    {
+                        fragment: "Before the school bell rings at eight o'clock.",
+                        missingHint: "Needs a complete main clause",
+                        options: [
+                            { text: "Please sharpen your pencil before the school bell rings at eight o'clock.", correct: true },
+                            { text: "Before the school bell rings at eight o'clock in the morning.", correct: false },
+                            { text: "Rushing into the classroom before the school bell rings.", correct: false }
+                        ],
+                        explanation: "Adding 'Please sharpen your pencil' (an imperative complete thought) fixes the Fragment."
+                    },
+                    {
+                        fragment: "The shiny red bicycle leaning against the fence.",
+                        missingHint: "Needs a helping verb or main verb",
+                        options: [
+                            { text: "The shiny red bicycle was leaning against the fence.", correct: true },
+                            { text: "The shiny red bicycle leaning against the wooden fence.", correct: false },
+                            { text: "Leaning against the fence in the front yard.", correct: false }
+                        ],
+                        explanation: "Adding 'was' turns 'leaning' into a complete verb ('was leaning')."
+                    },
+                    {
+                        fragment: "Unless we water the tomato plants soon.",
+                        missingHint: "Needs a result clause",
+                        options: [
+                            { text: "The leaves will wilt unless we water the tomato plants soon.", correct: true },
+                            { text: "Unless we water the tomato plants soon in the hot sun.", correct: false },
+                            { text: "Watering the tomato plants before they wilt.", correct: false }
+                        ],
+                        explanation: "Adding 'The leaves will wilt' completes the 'Unless...' thought."
+                    },
+                    {
+                        fragment: "Played drums in the school marching band.",
+                        missingHint: "Needs a subject",
+                        options: [
+                            { text: "Devon played drums in the school marching band.", correct: true },
+                            { text: "Playing drums in the school marching band every fall.", correct: false },
+                            { text: "In the school marching band every Friday night.", correct: false }
+                        ],
+                        explanation: "Adding the subject 'Devon' turns the Fragment into a Complete Sentence."
+                    },
+                    {
+                        fragment: "Which made the whole audience stand up and cheer.",
+                        missingHint: "Replace 'Which' with a real subject",
+                        options: [
+                            { text: "The final guitar solo made the whole audience stand up and cheer.", correct: true },
+                            { text: "Which making the whole audience stand up and cheer.", correct: false },
+                            { text: "Making the whole audience stand up and cheer loudly.", correct: false }
+                        ],
+                        explanation: "Replacing 'Which' with a clear subject ('The final guitar solo') completes the thought."
+                    },
+                    {
+                        fragment: "After mixing the flour, sugar, and eggs together.",
+                        missingHint: "Needs a subject and verb",
+                        options: [
+                            { text: "After mixing the flour, sugar, and eggs together, we folded in the berries.", correct: true },
+                            { text: "After mixing the flour, sugar, and eggs together in a large bowl.", correct: false },
+                            { text: "Mixing the flour, sugar, and eggs together with a wooden spoon.", correct: false }
+                        ],
+                        explanation: "Adding 'we folded in the berries' provides the subject ('we') and verb ('folded')."
+                    },
+                    {
+                        fragment: "In the middle of the crowded roller rink.",
+                        missingHint: "Needs a subject and verb",
+                        options: [
+                            { text: "Marcus skated backward in the middle of the crowded roller rink.", correct: true },
+                            { text: "Skating backward in the middle of the crowded roller rink.", correct: false },
+                            { text: "In the middle of the crowded roller rink under the disco ball.", correct: false }
+                        ],
+                        explanation: "Adding 'Marcus skated backward' turns the phrase into a Complete Sentence (CS)."
+                    }
+                ]
+            },
+            4: {
+                title: "STATION 4: TRICKY CRUMBS & MINI MUFFINS",
+                mode: "identify",
+                questions: [
+                    {
+                        text: "Birds fly.",
+                        type: "CS",
+                        explanation: "Even though it is only two words, it is a Mini Muffin! It has a subject ('Birds') and a verb ('fly') and is a complete thought.",
+                        fix: null
+                    },
+                    {
+                        text: "Although the tall, freshly baked blueberry muffins on the cooling rack smelled delicious all afternoon.",
+                        type: "F",
+                        explanation: "Don't let the length fool you! Starting with 'Although' leaves this long line as an incomplete thought (Crumb).",
+                        fix: "Although the muffins smelled delicious all afternoon, we waited until dinner to eat them."
+                    },
+                    {
+                        text: "The bell rang.",
+                        type: "CS",
+                        explanation: "Short but complete! Subject ('The bell') + verb ('rang') = Complete Sentence (CS).",
+                        fix: null
+                    },
+                    {
+                        text: "Walking slowly down the quiet, tree-lined path near the edge of the sparkling river.",
+                        type: "F",
+                        explanation: "Long, descriptive, and still a Crumb! There is no subject and no main verb.",
+                        fix: "We were walking slowly down the quiet, tree-lined path near the river."
+                    },
+                    {
+                        text: "She smiled.",
+                        type: "CS",
+                        explanation: "A complete thought with a subject ('She') and a verb ('smiled'). Length doesn't decide if it's a Muffin!",
+                        fix: null
+                    },
+                    {
+                        text: "The brand-new telescope sitting carefully in its padded case on the top shelf of the closet.",
+                        type: "F",
+                        explanation: "Tricky Crumb! 'Sitting' needs a helping verb like 'is' or 'was' to be a complete verb.",
+                        fix: "The brand-new telescope is sitting carefully in its padded case on the top shelf."
+                    },
+                    {
+                        text: "Wait here.",
+                        type: "CS",
+                        explanation: "A command is a Complete Sentence! The subject is an understood '(You)' and the verb is 'Wait'.",
+                        fix: null
+                    },
+                    {
+                        text: "Whenever the neighborhood dogs hear the mail carrier's truck pull up to the curb.",
+                        type: "F",
+                        explanation: "Starting with 'Whenever' makes this an incomplete thought — what happens whenever they hear it?",
+                        fix: "Whenever the neighborhood dogs hear the truck, they bark loudly."
+                    },
+                    {
+                        text: "Snow fell.",
+                        type: "CS",
+                        explanation: "A two-word Complete Sentence (Muffin): subject ('Snow') + verb ('fell').",
+                        fix: null
+                    },
+                    {
+                        text: "To win the regional baking championship for the third year in a row.",
+                        type: "F",
+                        explanation: "An infinitive phrase ('To win...') by itself is an incomplete thought (Fragment).",
+                        fix: "Her goal was to win the regional baking championship for the third year in a row."
+                    },
+                    {
+                        text: "Everyone cheered.",
+                        type: "CS",
+                        explanation: "A complete thought with a subject ('Everyone') and a verb ('cheered').",
+                        fix: null
+                    },
+                    {
+                        text: "Even though the instructions on the back of the pancake mix looked super easy to follow.",
+                        type: "F",
+                        explanation: "'Even though' creates a dependent clause that cannot stand alone as a sentence.",
+                        fix: "Even though the instructions looked easy, the first pancake still stuck to the pan."
+                    },
+                    {
+                        text: "Dogs bark.",
+                        type: "CS",
+                        explanation: "A Mini Muffin! It has a subject ('Dogs'), a verb ('bark'), and expresses a complete thought.",
+                        fix: null
+                    },
+                    {
+                        text: "A gigantic purple kite with a shimmering silver tail fluttering wildly in the autumn breeze.",
+                        type: "F",
+                        explanation: "Lots of details, but no main verb! 'Fluttering' needs a helping verb like 'was'.",
+                        fix: "A gigantic purple kite with a silver tail was fluttering wildly in the autumn breeze."
+                    },
+                    {
+                        text: "Listen carefully.",
+                        type: "CS",
+                        explanation: "A Complete Sentence! The understood subject is '(You)' and the verb is 'Listen'.",
+                        fix: null
+                    }
+                ]
+            }
+        };
+
+        // Application State
+        let activeStationId = null;
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let isAnswered = false;
+        let missedItems = [];
+        let bestScores = {};
+
+        // Load saved best scores safely
+        try {
+            const saved = localStorage.getItem('muffin_crumb_best_scores');
+            if (saved) bestScores = JSON.parse(saved);
+        } catch (err) {
+            bestScores = {};
+        }
+
+        // Utility: Fisher-Yates shuffle
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Update home cards with best score badges
+        function updateStationBadges() {
+            [1, 2, 3, 4].forEach((id) => {
+                const badge = document.getElementById(`badge-s${id}`);
+                if (badge && bestScores[id] !== undefined) {
+                    const total = stations[id].questions.length;
+                    badge.textContent = `Best: ${bestScores[id]}/${total}`;
+                    badge.classList.remove('hidden');
+                }
+            });
+        }
+
+        // Launch a station
+        function startStation(id) {
+            const station = stations[id];
+            if (!station) return;
+
+            activeStationId = id;
+            activeQuestions = shuffleArray(station.questions);
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            isAnswered = false;
+            missedItems = [];
+
+            document.getElementById('station-selection').classList.add('hidden');
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            document.getElementById('station-label').textContent = station.title;
+            updateHUD();
+            loadQuestion();
+        }
+
+        // Retry current station
+        function retryStation() {
+            if (activeStationId) startStation(activeStationId);
+        }
+
+        // Return to menu
+        function exitStation() {
+            activeStationId = null;
+            isAnswered = false;
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('station-selection').classList.remove('hidden');
+            updateStationBadges();
+        }
+
+        // Update HUD stats and progress bar
+        function updateHUD() {
+            const total = activeQuestions.length;
+            document.getElementById('progress-text').textContent = `Question ${Math.min(currentIndex + 1, total)} of ${total}`;
+            document.getElementById('live-score').textContent = score;
+
+            const pct = (currentIndex / total) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                document.getElementById('streak-count').textContent = streak;
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+        }
+
+        // Render the active question based on mode
+        function loadQuestion() {
+            if (currentIndex >= activeQuestions.length) {
+                showFinalResults();
+                return;
+            }
+
+            isAnswered = false;
+            const station = stations[activeStationId];
+            const q = activeQuestions[currentIndex];
+
+            updateHUD();
+
+            // Reset visibility
+            const feedbackPanel = document.getElementById('feedback-panel');
+            const promptBanner = document.getElementById('prompt-banner');
+            const promptPill = document.getElementById('prompt-pill');
+            const sentenceCard = document.getElementById('sentence-card');
+            const identifyControls = document.getElementById('identify-controls');
+            const compareControls = document.getElementById('compare-controls');
+            const completeControls = document.getElementById('complete-controls');
+
+            feedbackPanel.classList.add('hidden');
+            promptBanner.classList.add('hidden');
+            sentenceCard.classList.add('hidden');
+            identifyControls.classList.add('hidden');
+            compareControls.classList.add('hidden');
+            completeControls.classList.add('hidden');
+
+            if (station.mode === 'identify') {
+                sentenceCard.classList.remove('hidden');
+                identifyControls.classList.remove('hidden');
+                document.getElementById('sentence-display').textContent = q.text;
+
+                document.querySelectorAll('#identify-controls .answer-btn').forEach((btn) => {
+                    btn.disabled = false;
+                    btn.classList.remove('ring-4', 'ring-emerald-500', 'ring-rose-400', 'opacity-45');
+                });
+            } else if (station.mode === 'compare') {
+                promptBanner.classList.remove('hidden');
+                compareControls.classList.remove('hidden');
+
+                if (q.target === 'CS') {
+                    promptPill.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm sm:text-base font-bold border-2 bg-emerald-50 border-emerald-300 text-emerald-900';
+                    promptPill.innerHTML = `<svg class="w-6 h-6" aria-hidden="true"><use href="#icon-muffin"></use></svg> Tap the Complete Sentence (Muffin)`;
+                } else {
+                    promptPill.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm sm:text-base font-bold border-2 bg-amber-50 border-amber-300 text-amber-900';
+                    promptPill.innerHTML = `<svg class="w-6 h-6" aria-hidden="true"><use href="#icon-crumb"></use></svg> Tap the Fragment (Crumb)`;
+                }
+
+                const shuffled = shuffleArray(q.options);
+                compareControls.innerHTML = '';
+
+                shuffled.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'compare-btn w-full text-left p-5 rounded-2xl bg-stone-50 hover:bg-sky-50 border-2 border-stone-200 hover:border-sky-400 text-stone-800 text-base sm:text-lg font-medium transition-all flex items-center gap-4 disabled:cursor-not-allowed shadow-sm';
+                    btn.innerHTML = `
+                        <span class="shrink-0 w-8 h-8 rounded-xl bg-white border border-stone-300 text-stone-700 font-mono-badge text-sm font-bold flex items-center justify-center">${idx + 1}</span>
+                        <span class="leading-relaxed">${opt.text}</span>
+                    `;
+                    btn.onclick = () => checkCompareAnswer(opt, btn, shuffled);
+                    compareControls.appendChild(btn);
+                });
+            } else if (station.mode === 'complete') {
+                promptBanner.classList.remove('hidden');
+                sentenceCard.classList.remove('hidden');
+                completeControls.classList.remove('hidden');
+
+                promptPill.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border bg-amber-50 border-amber-300 text-amber-900';
+                promptPill.innerHTML = `<svg class="w-5 h-5" aria-hidden="true"><use href="#icon-crumb"></use></svg> Crumb Detected (${q.missingHint}) — Bake it into a Muffin!`;
+
+                document.getElementById('sentence-display').textContent = q.fragment;
+
+                const shuffled = shuffleArray(q.options);
+                completeControls.innerHTML = '';
+
+                shuffled.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'complete-btn w-full text-left p-4 sm:p-5 rounded-2xl bg-stone-50 hover:bg-emerald-50 border-2 border-stone-200 hover:border-emerald-400 text-stone-800 text-sm sm:text-base font-medium transition-all flex items-start gap-3.5 disabled:cursor-not-allowed shadow-sm';
+                    btn.innerHTML = `
+                        <span class="shrink-0 w-7 h-7 rounded-lg bg-white border border-stone-300 text-stone-700 font-mono-badge text-xs font-bold flex items-center justify-center mt-0.5">${idx + 1}</span>
+                        <span class="leading-relaxed">${opt.text}</span>
+                    `;
+                    btn.onclick = () => checkCompleteAnswer(opt, btn, shuffled);
+                    completeControls.appendChild(btn);
+                });
+            }
+        }
+
+        // Check Identify Mode (Stations 1 & 4)
+        function checkIdentifyAnswer(userChoice) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = activeQuestions[currentIndex];
+            const isCorrect = userChoice === q.type;
+
+            document.querySelectorAll('#identify-controls .answer-btn').forEach((btn) => {
+                btn.disabled = true;
+                if (btn.dataset.choice === q.type) {
+                    btn.classList.add('ring-4', 'ring-emerald-500');
+                } else if (btn.dataset.choice === userChoice && !isCorrect) {
+                    btn.classList.add('ring-4', 'ring-rose-400');
+                } else {
+                    btn.classList.add('opacity-45');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+                missedItems.push({
+                    prompt: q.text,
+                    answer: q.type === 'CS' ? 'Complete Sentence (CS / Muffin)' : 'Fragment (F / Crumb)',
+                    fix: q.fix || 'Already a Complete Sentence (Muffin)!'
+                });
+            }
+
+            updateHUD();
+            const label = q.type === 'CS' ? 'Complete Sentence (Muffin)' : 'Fragment (Crumb)';
+            const iconHref = q.type === 'CS' ? '#icon-muffin' : '#icon-crumb';
+            showFeedback(
+                isCorrect,
+                isCorrect ? `Sweet! That's a ${label}.` : `Not quite — that's a ${label}.`,
+                q.explanation,
+                q.fix,
+                iconHref
+            );
+        }
+
+        // Check Comparison Mode (Station 2)
+        function checkCompareAnswer(selectedOpt, clickedBtn, allOptions) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = activeQuestions[currentIndex];
+            const isCorrect = selectedOpt.type === q.target;
+            const correctOpt = allOptions.find((o) => o.type === q.target);
+
+            const buttons = document.querySelectorAll('#compare-controls .compare-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                const opt = allOptions[idx];
+                const badgeSvg = opt.type === 'CS' ? '#icon-muffin' : '#icon-crumb';
+                const badgeTag = opt.type === 'CS' ? 'CS' : 'F';
+
+                // Append Muffin/Crumb label to each compared card for visual reinforcement
+                const tagSpan = document.createElement('span');
+                tagSpan.className = `ml-auto shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono-badge font-bold ${
+                    opt.type === 'CS' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                }`;
+                tagSpan.innerHTML = `<svg class="w-4 h-4"><use href="${badgeSvg}"></use></svg> ${badgeTag}`;
+                btn.appendChild(tagSpan);
+
+                if (opt.type === q.target) {
+                    btn.classList.remove('border-stone-200', 'bg-stone-50');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.classList.remove('border-stone-200', 'bg-stone-50');
+                    btn.classList.add('border-rose-400', 'bg-rose-50');
+                } else {
+                    btn.classList.add('opacity-65');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+                missedItems.push({
+                    prompt: q.target === 'CS' ? 'Find the Complete Sentence (Muffin)' : 'Find the Fragment (Crumb)',
+                    answer: correctOpt.text,
+                    fix: q.explanation
+                });
+            }
+
+            updateHUD();
+            const iconHref = q.target === 'CS' ? '#icon-muffin' : '#icon-crumb';
+            showFeedback(
+                isCorrect,
+                isCorrect ? 'Spot on! Great comparison.' : 'Almost! Look closely at the difference.',
+                q.explanation,
+                null,
+                iconHref
+            );
+        }
+
+        // Check Completion Mode (Station 3)
+        function checkCompleteAnswer(selectedOpt, clickedBtn, allOptions) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = activeQuestions[currentIndex];
+            const isCorrect = selectedOpt.correct;
+            const correctOpt = allOptions.find((o) => o.correct);
+
+            const buttons = document.querySelectorAll('#complete-controls .complete-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (allOptions[idx].correct) {
+                    btn.classList.remove('border-stone-200', 'bg-stone-50');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.classList.remove('border-stone-200', 'bg-stone-50');
+                    btn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-950');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+                missedItems.push({
+                    prompt: `Crumb: "${q.fragment}"`,
+                    answer: 'Fragment (F)',
+                    fix: correctOpt.text
+                });
+            }
+
+            updateHUD();
+            showFeedback(
+                isCorrect,
+                isCorrect ? 'Baked to perfection! That is a whole Muffin (CS).' : 'Still a Crumb! That choice is still an incomplete thought.',
+                q.explanation,
+                isCorrect ? null : correctOpt.text,
+                '#icon-muffin'
+            );
+        }
+
+        // Show feedback banner
+        function showFeedback(isCorrect, title, explanation, fixText, iconHref) {
+            const panel = document.getElementById('feedback-panel');
+            const iconUse = document.querySelector('#feedback-icon use');
+            const titleEl = document.getElementById('feedback-title');
+            const expEl = document.getElementById('feedback-explanation');
+            const fixBox = document.getElementById('feedback-fix-box');
+            const fixEl = document.getElementById('feedback-fix');
+            const nextBtn = document.getElementById('next-btn');
+
+            iconUse.setAttribute('href', iconHref);
+
+            panel.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+            if (isCorrect) {
+                panel.classList.add('bg-emerald-50', 'border-emerald-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-emerald-800';
+            } else {
+                panel.classList.add('bg-rose-50', 'border-rose-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-rose-800';
+            }
+
+            titleEl.textContent = title;
+            expEl.textContent = explanation;
+
+            if (fixText) {
+                fixBox.classList.remove('hidden');
+                fixEl.textContent = fixText;
+            } else {
+                fixBox.classList.add('hidden');
+                fixEl.textContent = '';
+            }
+
+            const isLast = currentIndex === activeQuestions.length - 1;
+            nextBtn.textContent = isLast ? 'See Results →' : 'Next →';
+        }
+
+        // Advance to next question
+        function nextQuestion() {
+            if (!isAnswered) return;
+            currentIndex++;
+            loadQuestion();
+        }
+
+        // Show end-of-station results
+        function showFinalResults() {
+            const total = activeQuestions.length;
+            const accuracy = Math.round((score / total) * 100);
+
+            if (bestScores[activeStationId] === undefined || score > bestScores[activeStationId]) {
+                bestScores[activeStationId] = score;
+                try {
+                    localStorage.setItem('muffin_crumb_best_scores', JSON.stringify(bestScores));
+                } catch (err) {
+                    // Ignore storage errors
+                }
+            }
+
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('final-screen').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = `${score}/${total}`;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            let rank = 'Apprentice';
+            let heading = 'Keep Baking!';
+            let svgHref = '#icon-crumb';
+
+            if (accuracy === 100) {
+                rank = 'Head Baker';
+                heading = 'A Perfect Batch!';
+                svgHref = '#icon-muffin';
+            } else if (accuracy >= 80) {
+                rank = 'Master Baker';
+                heading = 'Fresh Out of the Oven!';
+                svgHref = '#icon-muffin';
+            } else if (accuracy >= 60) {
+                rank = 'Sous Baker';
+                heading = 'Warming Up Nicely!';
+                svgHref = '#icon-muffin';
+            }
+
+            document.querySelector('#final-svg use').setAttribute('href', svgHref);
+            document.getElementById('final-heading').textContent = heading;
+            document.getElementById('final-rank').textContent = rank;
+
+            const debriefSection = document.getElementById('debrief-section');
+            const debriefList = document.getElementById('debrief-list');
+            debriefList.innerHTML = '';
+
+            if (missedItems.length > 0) {
+                debriefSection.classList.remove('hidden');
+                missedItems.forEach((item) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-stone-50 border border-stone-200 rounded-xl p-4 text-sm';
+                    card.innerHTML = `
+                        <div class="text-stone-800 font-semibold mb-1">${item.prompt}</div>
+                        <div class="text-xs font-mono-badge text-amber-800 mb-1">Answer: ${item.answer}</div>
+                        <div class="text-xs text-emerald-800"><span class="font-bold">Complete Muffin:</span> ${item.fix}</div>
+                    `;
+                    debriefList.appendChild(card);
+                });
+            } else {
+                debriefSection.classList.add('hidden');
+            }
+        }
+
+        // Keyboard shortcuts (1, 2, 3 to answer; Enter or Space for Next)
+        document.addEventListener('keydown', (e) => {
+            if (!activeStationId) return;
+            const gameVisible = !document.getElementById('game-screen').classList.contains('hidden');
+            if (!gameVisible) return;
+
+            const station = stations[activeStationId];
+
+            if (!isAnswered) {
+                if (station.mode === 'identify') {
+                    if (e.key === '1') checkIdentifyAnswer('CS');
+                    if (e.key === '2') checkIdentifyAnswer('F');
+                } else if (station.mode === 'compare') {
+                    const idx = parseInt(e.key, 10) - 1;
+                    const btns = document.querySelectorAll('#compare-controls .compare-btn');
+                    if (btns[idx]) btns[idx].click();
+                } else if (station.mode === 'complete') {
+                    const idx = parseInt(e.key, 10) - 1;
+                    const btns = document.querySelectorAll('#complete-controls .complete-btn');
+                    if (btns[idx]) btns[idx].click();
+                }
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                nextQuestion();
+            }
+        });
+
+        // Initialize saved badges on page load
+        updateStationBadges();
+    </script>
+</body>
+</html>
