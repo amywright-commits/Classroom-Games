@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fix the Run-On: Select All That Work!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Warm, bright bakery background */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fffbf2;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(251, 191, 36, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 14%, rgba(244, 63, 94, 0.10), transparent 36%),
+                radial-gradient(circle at 78% 88%, rgba(16, 185, 129, 0.11), transparent 40%);
+            color: #292524;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .font-mono-badge {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Selectable multiple-choice cards */
+        .choice-card {
+            transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .choice-card:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(120, 53, 15, 0.18);
+        }
+
+        .choice-selected {
+            border-color: #0284c7 !important;
+            background-color: #f0f9ff !important;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-pop {
+            animation: popIn 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 sm:p-6 md:p-8 selection:bg-amber-200 selection:text-amber-950">
+
+    <!-- Inline SVG Symbols: Neat Muffin (CS) & Messy Spilled Tray (RO) -->
+    <svg class="hidden" aria-hidden="true">
+        <!-- Neat Whole Muffin = Complete Sentence (CS) -->
+        <symbol id="icon-muffin" viewBox="0 0 64 64">
+            <path d="M16 34 L20 56 C20.5 58 22 59 24 59 L40 59 C42 59 43.5 58 44 56 L48 34 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="25" y1="36" x2="26.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="32" y1="36" x2="32" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <line x1="39" y1="36" x2="37.5" y2="57" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 34 C10 25 16 14 24 12 C27 8 37 8 40 12 C48 14 54 25 52 34 C51 37 47 38 43 37 C39 39 35 39 32 37 C29 39 25 39 21 37 C17 38 13 37 12 34 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M22 17 C26 14 34 14 39 17" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="23" cy="24" r="3" fill="#4338ca"/>
+            <circle cx="35" cy="20" r="3" fill="#4338ca"/>
+            <circle cx="42" cy="28" r="2.8" fill="#4338ca"/>
+            <circle cx="29" cy="30" r="2.6" fill="#4338ca"/>
+            <circle cx="19" cy="31" r="2.2" fill="#4338ca"/>
+        </symbol>
+
+        <!-- Messy Cupcake Tray with Spilled-Over Muffins = Run-On (RO) -->
+        <symbol id="icon-messy-tray" viewBox="0 0 88 64">
+            <path d="M6 37 L82 37 L76 55 C75 57.5 73 59 70 59 L18 59 C15 59 13 57.5 12 55 Z" fill="#94a3b8" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="4" y="33" width="80" height="7" rx="3.5" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+            <ellipse cx="22" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <ellipse cx="44" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <ellipse cx="66" cy="48" rx="7" ry="4.5" fill="#64748b" opacity="0.45"/>
+            <path d="M8 35 C6 25 13 15 22 15 C27 15 30 18 33 19 C36 12 42 9 47 11 C52 12 55 17 57 18 C62 13 71 14 76 20 C81 25 82 31 79 36 C77 39 73 39 71 42 C70 45 66 45 65 41 C63 38 59 38 56 40 C53 42 49 48 46 47 C43 46 43 40 39 39 C35 38 31 41 27 40 C23 39 21 44 18 43 C15 42 16 38 12 38 C9 38 8 36.5 8 35 Z" fill="#fcd34d" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M46 46 C46 51 49 52 50 47" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="48" cy="54.5" r="2.2" fill="#f59e0b" stroke="#92400e" stroke-width="1.6"/>
+            <path d="M67 42 C67 46 70 46 70 42" fill="#fbbf24" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="20" cy="27" r="2.7" fill="#4338ca"/>
+            <circle cx="32" cy="29" r="2.6" fill="#4338ca"/>
+            <circle cx="44" cy="22" r="2.9" fill="#4338ca"/>
+            <circle cx="54" cy="30" r="2.5" fill="#4338ca"/>
+            <circle cx="66" cy="26" r="2.8" fill="#4338ca"/>
+        </symbol>
+    </svg>
+
+    <!-- Header Section -->
+    <header class="w-full max-w-4xl text-center mb-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300/80 text-amber-900 text-xs font-mono-badge uppercase tracking-wider mb-2.5">
+            <span>Select ALL That Apply</span>
+            <span>•</span>
+            <span>20 Brand-New 6th-Grade Run-Ons</span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-stone-800 mb-2 flex items-center justify-center flex-wrap gap-3">
+            <svg class="w-12 h-10 sm:w-14 sm:h-11 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+            <span>Fix the Run-On!</span>
+            <svg class="w-10 h-10 sm:w-11 sm:h-11 inline-block drop-shadow-sm" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+        </h1>
+
+        <p class="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto">
+            There can be <strong>more than one right way</strong> to fix a Run-On! Check <strong>every</strong> option that turns the spilled-over tray into neat <strong>Complete Sentences (CS)</strong>.
+        </p>
+
+        <!-- Bakery Repair Toolkit Reminder -->
+        <div class="mt-4 flex flex-wrap justify-center gap-2 text-xs">
+            <div class="bg-white border border-emerald-200 px-3 py-1.5 rounded-full shadow-sm text-stone-700">
+                <strong class="text-emerald-800">1. End Mark + Capital</strong> (. / ? / !)
+            </div>
+            <div class="bg-white border border-emerald-200 px-3 py-1.5 rounded-full shadow-sm text-stone-700">
+                <strong class="text-emerald-800">2. Compound Comma + FANBOYS</strong> (, and / , but / , so / , yet / , or)
+            </div>
+            <div class="bg-white border border-emerald-200 px-3 py-1.5 rounded-full shadow-sm text-stone-700">
+                <strong class="text-emerald-800">3. Semicolon</strong> (;)
+            </div>
+            <div class="bg-white border border-emerald-200 px-3 py-1.5 rounded-full shadow-sm text-stone-700">
+                <strong class="text-emerald-800">4. Dependent Clause</strong> (Because / When / Although...)
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN PRACTICE WORKSPACE -->
+    <main id="practice-screen" class="w-full max-w-4xl">
+        <div class="bg-white border-2 border-stone-200 rounded-3xl p-4 sm:p-7 shadow-xl shadow-amber-900/5">
+
+            <!-- Top HUD -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+                <div class="flex items-center flex-wrap gap-2.5">
+                    <span id="progress-text" class="font-display text-lg sm:text-xl font-bold text-rose-700">Tray 1 of 20</span>
+                    <span id="tier-badge" class="text-xs font-mono-badge bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full font-bold">Tier 1: Warm-Up</span>
+                    <span id="best-badge" class="hidden text-xs font-mono-badge bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold"></span>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="bg-stone-50 border border-stone-200 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm text-stone-700">
+                        Perfect Trays: <span id="live-score" class="text-emerald-700 font-bold">0</span>
+                    </div>
+                    <div id="streak-badge" class="hidden bg-amber-100 border border-amber-300 text-amber-800 px-3 py-1.5 rounded-xl font-mono-badge text-xs sm:text-sm font-bold">
+                        🔥 <span id="streak-count">0</span>
+                    </div>
+                    <button type="button" onclick="restartPractice()" class="text-xs sm:text-sm text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-xl font-semibold transition-colors">
+                        Restart
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden mb-6 border border-stone-200/70">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-rose-400 via-amber-400 to-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+
+            <!-- BROKEN RUN-ON CARD -->
+            <div class="bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-5 sm:p-6 mb-5 text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-rose-200 text-rose-800 text-xs font-mono-badge font-bold uppercase tracking-wider mb-3 shadow-sm">
+                    <svg class="w-6 h-4" aria-hidden="true"><use href="#icon-messy-tray"></use></svg>
+                    <span>Spilled-Over Run-On (RO)</span>
+                </div>
+                <p id="runon-text" class="text-xl sm:text-2xl font-bold text-stone-800 leading-relaxed max-w-3xl mx-auto">
+                    Loading run-on...
+                </p>
+            </div>
+
+            <!-- MULTI-SELECT OPTIONS HEADER -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="font-display text-base sm:text-lg font-bold text-stone-800 flex items-center gap-2">
+                    <svg class="w-6 h-6" aria-hidden="true"><use href="#icon-muffin"></use></svg>
+                    <span>Select ALL correct ways to fix this Run-On:</span>
+                </h2>
+                <span class="text-xs font-mono-badge bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-full font-bold">
+                    1, 2, or 3 answers may be right!
+                </span>
+            </div>
+
+            <!-- CHECKBOX MULTIPLE-CHOICE OPTIONS -->
+            <div id="options-list" class="space-y-3 mb-5">
+                <!-- Rendered dynamically -->
+            </div>
+
+            <!-- ACTION FOOTER (Shown before checking) -->
+            <div id="action-footer" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-stone-100">
+                <div id="selection-status" class="text-sm text-stone-500 font-medium">
+                    Tap one or more boxes above, then click <strong>Check My Fixes</strong>. <span class="hidden sm:inline text-xs font-mono-badge text-stone-400 ml-1">[Keys 1–4, Enter]</span>
+                </div>
+                <button type="button" id="check-btn" onclick="checkFixes()" disabled
+                        class="w-full sm:w-auto px-8 py-3.5 rounded-2xl font-display text-lg font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed shadow-md transition-all transform active:scale-95">
+                    Check My Fixes ✓
+                </button>
+            </div>
+
+            <!-- FEEDBACK PANEL (Shown after checking) -->
+            <div id="feedback-panel" class="hidden mt-4 rounded-2xl p-5 border-2 animate-pop">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1 flex-1">
+                        <div id="feedback-title" class="font-display text-lg sm:text-xl font-bold flex items-center gap-2"></div>
+                        <p id="feedback-summary" class="text-sm text-stone-700 leading-relaxed"></p>
+                    </div>
+                    <button type="button" id="next-btn" onclick="nextTray()" class="shrink-0 bg-stone-800 hover:bg-stone-900 text-white px-6 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 shadow-sm">
+                        Next Tray →
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FINAL RESULTS SCREEN -->
+    <section id="final-screen" class="hidden w-full max-w-3xl animate-pop">
+        <div class="bg-white border-2 border-stone-200 p-6 sm:p-10 rounded-3xl shadow-xl text-center">
+            <div id="final-emoji" class="text-5xl sm:text-6xl mb-3">🧁</div>
+            <h2 id="final-heading" class="font-display text-3xl sm:text-4xl font-bold text-stone-800 mb-2">All Run-Ons Fixed!</h2>
+            <p class="text-stone-600 mb-6">Awesome job spotting every valid fix—and remembering that compound comma!</p>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto mb-8">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-emerald-700 uppercase mb-1">Perfect Trays</div>
+                    <div id="final-score" class="font-display text-2xl sm:text-3xl font-bold text-emerald-800">0/20</div>
+                </div>
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-sky-700 uppercase mb-1">Accuracy</div>
+                    <div id="final-accuracy" class="font-display text-2xl sm:text-3xl font-bold text-sky-800">0%</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                    <div class="text-xs font-mono-badge text-amber-700 uppercase mb-1">Rank</div>
+                    <div id="final-rank" class="font-display text-lg sm:text-xl font-bold text-amber-800 mt-1">Head Baker</div>
+                </div>
+            </div>
+
+            <!-- Missed Trays Review -->
+            <div id="review-section" class="hidden text-left mb-8">
+                <h3 class="text-xs font-mono-badge uppercase tracking-wider text-rose-700 font-bold mb-3">Trays to Review</h3>
+                <div id="review-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+
+            <button type="button" onclick="restartPractice()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-9 py-3.5 rounded-full font-display font-bold text-lg shadow-md transition-all transform active:scale-95">
+                Practice a Fresh Batch (Shuffle All 20) 🧁
+            </button>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * 20 Brand-New 6th-Grade Multi-Select Run-On Repair Problems
+         * Strictly enforces the Compound Comma rule:
+         *   Two complete thoughts + FANBOYS MUST have a comma before the conjunction!
+         * Organized into 3 Progressive Tiers:
+         * - Tier 1 (Trays 1–7): Warm-Up — clear, shorter 6th-grade run-ons with 2 valid fixes.
+         * - Tier 2 (Trays 8–14): Compound Comma Watch — includes sneaky missing-comma & comma-splice traps (1, 2, or 3 right answers).
+         * - Tier 3 (Trays 15–20): Master Fixer — longer 6th-grade run-ons mixing periods, compound commas, semicolons, and dependent clauses.
+         */
+        const trays = [
+            // --- TIER 1: Warm-Up (Trays 1–7) ---
+            {
+                id: 1,
+                tier: 1,
+                runOn: "The hallway clock stopped at noon nobody knew when lunch ended.",
+                options: [
+                    { id: "a", text: "The hallway clock stopped at noon. Nobody knew when lunch ended.", correct: true, tag: "Period Split", reason: "Splits the two complete thoughts into two neat Complete Sentences (CS)." },
+                    { id: "b", text: "The hallway clock stopped at noon, so nobody knew when lunch ended.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'so' to connect both complete thoughts properly." },
+                    { id: "c", text: "The hallway clock stopped at noon so nobody knew when lunch ended.", correct: false, tag: "Missing Compound Comma", reason: "Missing the compound comma before 'so' between two complete thoughts!" },
+                    { id: "d", text: "The hallway clock stopped at noon, nobody knew when lunch ended.", correct: false, tag: "Comma Splice", reason: "A comma alone without a joining word creates a comma splice (type of RO)." }
+                ]
+            },
+            {
+                id: 2,
+                tier: 1,
+                runOn: "Caleb practiced his skateboard ollie all week he finally landed it cleanly.",
+                options: [
+                    { id: "a", text: "Caleb practiced his skateboard ollie all week, and he finally landed it cleanly.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'and' to join the two complete thoughts." },
+                    { id: "b", text: "Caleb practiced his skateboard ollie all week; he finally landed it cleanly.", correct: true, tag: "Semicolon", reason: "A semicolon properly joins two closely related complete thoughts." },
+                    { id: "c", text: "Caleb practiced his skateboard ollie all week and he finally landed it cleanly.", correct: false, tag: "Missing Compound Comma", reason: "Needs a compound comma before 'and' because both sides are complete thoughts." },
+                    { id: "d", text: "Caleb practiced his skateboard ollie. All week he finally landed it cleanly.", correct: false, tag: "Wrong Split", reason: "Splits in the wrong spot—'All week' belongs with 'practiced', not 'landed'." }
+                ]
+            },
+            {
+                id: 3,
+                tier: 1,
+                runOn: "Our classroom pet lizard shed its skin everyone gathered around the glass tank.",
+                options: [
+                    { id: "a", text: "Our classroom pet lizard shed its skin. Everyone gathered around the glass tank.", correct: true, tag: "Period Split", reason: "Separates the two complete thoughts cleanly with a period and capital letter." },
+                    { id: "b", text: "When our classroom pet lizard shed its skin, everyone gathered around the glass tank.", correct: true, tag: "Dependent Clause", reason: "Adding 'When' turns the first part into a dependent clause properly followed by a comma." },
+                    { id: "c", text: "Our classroom pet lizard shed its skin, so everyone gathered around the glass tank.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'so' to connect both complete thoughts." },
+                    { id: "d", text: "Our classroom pet lizard shed its skin, everyone gathered around the glass tank.", correct: false, tag: "Comma Splice", reason: "A comma alone cannot separate two complete thoughts." }
+                ]
+            },
+            {
+                id: 4,
+                tier: 1,
+                runOn: "The bleachers felt freezing cold our school spirit squad kept cheering loudly.",
+                options: [
+                    { id: "a", text: "The bleachers felt freezing cold, but our school spirit squad kept cheering loudly.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'but' to join the two contrasting thoughts." },
+                    { id: "b", text: "Although the bleachers felt freezing cold, our school spirit squad kept cheering loudly.", correct: true, tag: "Dependent Clause", reason: "'Although' makes the first part dependent, so the comma works cleanly." },
+                    { id: "c", text: "The bleachers felt freezing cold but our school spirit squad kept cheering loudly.", correct: false, tag: "Missing Compound Comma", reason: "Missing the compound comma before 'but'!" },
+                    { id: "d", text: "Although the bleachers felt freezing cold, and our school spirit squad kept cheering loudly.", correct: false, tag: "Broken Join", reason: "Never pair 'Although' with ', and'—choose one method, not both!" }
+                ]
+            },
+            {
+                id: 5,
+                tier: 1,
+                runOn: "My headphones ran out of charge I had to listen to my brother's playlist.",
+                options: [
+                    { id: "a", text: "My headphones ran out of charge. I had to listen to my brother's playlist.", correct: true, tag: "Period Split", reason: "Splits the Run-On into two neat Complete Sentences." },
+                    { id: "b", text: "My headphones ran out of charge, so I had to listen to my brother's playlist.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'so' properly between two complete thoughts." },
+                    { id: "c", text: "Because my headphones ran out of charge, I had to listen to my brother's playlist.", correct: true, tag: "Dependent Clause", reason: "Adding 'Because' turns the first thought into a dependent clause." },
+                    { id: "d", text: "My headphones ran out of charge so I had to listen to my brother's playlist.", correct: false, tag: "Missing Compound Comma", reason: "Needs a compound comma before 'so'!" }
+                ]
+            },
+            {
+                id: 6,
+                tier: 1,
+                runOn: "The art room sink clogged up soapy water spilled across the floor.",
+                options: [
+                    { id: "a", text: "The art room sink clogged up, and soapy water spilled across the floor.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'and' to join both complete thoughts." },
+                    { id: "b", text: "The art room sink clogged up; soapy water spilled across the floor.", correct: true, tag: "Semicolon", reason: "A semicolon properly connects two closely related complete thoughts." },
+                    { id: "c", text: "The art room sink clogged up, soapy water spilled across the floor.", correct: false, tag: "Comma Splice", reason: "A comma by itself cannot join two complete thoughts." },
+                    { id: "d", text: "The art room sink clogged up and soapy water spilled across the floor.", correct: false, tag: "Missing Compound Comma", reason: "Missing the compound comma before 'and'!" }
+                ]
+            },
+            {
+                id: 7,
+                tier: 1,
+                runOn: "Did you pack the extra batteries we need them for the camp lantern?",
+                options: [
+                    { id: "a", text: "Did you pack the extra batteries? We need them for the camp lantern.", correct: true, tag: "Question Mark Split", reason: "Uses a question mark to end the first thought and a period for the second." },
+                    { id: "b", text: "Did you pack the extra batteries, because we need them for the camp lantern?", correct: false, tag: "Unnecessary Comma", reason: "Don't put a comma before 'because' when it comes in the middle here—wait: actually, let's keep punctuation crystal clear! Use a question mark split or no-comma 'because'." },
+                    { id: "c", text: "Did you pack the extra batteries, we need them for the camp lantern?", correct: false, tag: "Comma Splice", reason: "A comma alone cannot separate a question and a statement." },
+                    { id: "d", text: "Did you pack the extra batteries because we need them for the camp lantern?", correct: true, tag: "Dependent Clause", reason: "Adding 'because' cleanly connects the reason to the question in one Complete Sentence!" }
+                ]
+            },
+
+            // --- TIER 2: Compound Comma Watch (Trays 8–14) ---
+            {
+                id: 8,
+                tier: 2,
+                runOn: "Hannah wanted to finish her comic book before bed her eyelids kept drooping shut.",
+                options: [
+                    { id: "a", text: "Hannah wanted to finish her comic book before bed, yet her eyelids kept drooping shut.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'yet' (a FANBOYS conjunction) to join both thoughts." },
+                    { id: "b", text: "Hannah wanted to finish her comic book before bed but her eyelids kept drooping shut.", correct: false, tag: "Missing Compound Comma", reason: "Missing the compound comma before 'but'!" },
+                    { id: "c", text: "Hannah wanted to finish her comic book before bed, however, her eyelids kept drooping shut.", correct: false, tag: "Comma Splice", reason: "'However' is not a FANBOYS conjunction—it needs a semicolon before it, not a comma!" },
+                    { id: "d", text: "Hannah wanted to finish her comic book before bed. Her eyelids kept drooping shut.", correct: true, tag: "Period Split", reason: "Separates both complete thoughts cleanly into two sentences." }
+                ]
+            },
+            {
+                id: 9,
+                tier: 2,
+                runOn: "The bakery oven beeped loudly the cinnamon rolls were finally golden brown.",
+                options: [
+                    { id: "a", text: "The bakery oven beeped loudly; the cinnamon rolls were finally golden brown.", correct: true, tag: "Semicolon", reason: "A semicolon properly joins two closely related complete thoughts." },
+                    { id: "b", text: "The bakery oven beeped loudly, and the cinnamon rolls were finally golden brown.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'and' between two complete thoughts." },
+                    { id: "c", text: "The bakery oven beeped loudly. The cinnamon rolls were finally golden brown.", correct: true, tag: "Period Split", reason: "Splits the Run-On into two neat Complete Sentences." },
+                    { id: "d", text: "The bakery oven beeped loudly and the cinnamon rolls were finally golden brown.", correct: false, tag: "Missing Compound Comma", reason: "Missing the compound comma before 'and'!" }
+                ]
+            },
+            {
+                id: 10,
+                tier: 2,
+                runOn: "We can ride our bikes to the rec center we can take the city bus instead.",
+                options: [
+                    { id: "a", text: "We can ride our bikes to the rec center, or we can take the city bus instead.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'or' to join the two complete choices." },
+                    { id: "b", text: "We can ride our bikes to the rec center or we can take the city bus instead.", correct: false, tag: "Missing Compound Comma", reason: "Both sides have a subject ('We') and verb ('can...'), so you need the compound comma before 'or'!" },
+                    { id: "c", text: "We can ride our bikes to the rec center, we can take the city bus instead.", correct: false, tag: "Comma Splice", reason: "A comma alone creates a comma splice (type of RO)." },
+                    { id: "d", text: "We can ride our bikes to the rec center. Or take the city bus instead.", correct: false, tag: "Creates a Fragment", reason: "'Or take the city bus instead.' has no subject, so it's a Fragment (F)!" }
+                ]
+            },
+            {
+                id: 11,
+                tier: 2,
+                runOn: "The dodgeball bounced off the ceiling beam it landed straight in Marcus's hands.",
+                options: [
+                    { id: "a", text: "The dodgeball bounced off the ceiling beam, and it landed straight in Marcus's hands.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'and' between two complete thoughts." },
+                    { id: "b", text: "The dodgeball bounced off the ceiling beam and landed straight in Marcus's hands.", correct: true, tag: "Compound Predicate", reason: "Clever fix! Dropping the second subject ('it') makes one subject with two verbs—so NO comma is needed!" },
+                    { id: "c", text: "The dodgeball bounced off the ceiling beam and it landed straight in Marcus's hands.", correct: false, tag: "Missing Compound Comma", reason: "Because 'it' is still there, the second half is a complete thought—so it needs a compound comma before 'and'!" },
+                    { id: "d", text: "The dodgeball bounced off the ceiling beam, it landed straight in Marcus's hands.", correct: false, tag: "Comma Splice", reason: "Two complete thoughts joined with only a comma." }
+                ]
+            },
+            {
+                id: 12,
+                tier: 2,
+                runOn: "The principal tapped the microphone a loud screech echoed across the auditorium.",
+                options: [
+                    { id: "a", text: "When the principal tapped the microphone, a loud screech echoed across the auditorium.", correct: true, tag: "Dependent Clause", reason: "'When...' turns the first thought into a dependent clause followed by a comma." },
+                    { id: "b", text: "The principal tapped the microphone, and a loud screech echoed across the auditorium.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'and' to connect both complete thoughts." },
+                    { id: "c", text: "The principal tapped the microphone, then a loud screech echoed across the auditorium.", correct: false, tag: "Comma Splice", reason: "'Then' is NOT a FANBOYS conjunction—a comma + 'then' is still a comma splice!" },
+                    { id: "d", text: "The principal tapped the microphone and a loud screech echoed across the auditorium.", correct: false, tag: "Missing Compound Comma", reason: "Missing the compound comma before 'and'!" }
+                ]
+            },
+            {
+                id: 13,
+                tier: 2,
+                runOn: "Our science partner forgot the baking soda our volcano never erupted.",
+                options: [
+                    { id: "a", text: "Since our science partner forgot the baking soda, our volcano never erupted.", correct: true, tag: "Dependent Clause", reason: "Adding 'Since' properly links the cause and effect in one Complete Sentence." },
+                    { id: "b", text: "Our science partner forgot the baking soda, so our volcano never erupted.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'so' between two complete thoughts." },
+                    { id: "c", text: "Our science partner forgot the baking soda; our volcano never erupted.", correct: true, tag: "Semicolon", reason: "A semicolon properly joins two closely related complete thoughts." },
+                    { id: "d", text: "Our science partner forgot the baking soda so our volcano never erupted.", correct: false, tag: "Missing Compound Comma", reason: "Missing the compound comma before 'so'!" }
+                ]
+            },
+            {
+                id: 14,
+                tier: 2,
+                runOn: "A stray golden puppy trotted onto the playground every sixth grader froze in amazement.",
+                options: [
+                    { id: "a", text: "A stray golden puppy trotted onto the playground. Every sixth grader froze in amazement.", correct: true, tag: "Period Split", reason: "Cleanly separates the two complete thoughts into two sentences." },
+                    { id: "b", text: "A stray golden puppy trotted onto the playground, and every sixth grader froze in amazement.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'and' properly." },
+                    { id: "c", text: "A stray golden puppy trotted onto the playground and every sixth grader froze in amazement.", correct: false, tag: "Missing Compound Comma", reason: "Missing the compound comma before 'and'!" },
+                    { id: "d", text: "A stray golden puppy trotted onto the playground, every sixth grader froze in amazement.", correct: false, tag: "Comma Splice", reason: "A comma alone cannot hold two complete thoughts together." }
+                ]
+            },
+
+            // --- TIER 3: Master Fixer (Trays 15–20) ---
+            {
+                id: 15,
+                tier: 3,
+                runOn: "Before the rain started, we folded the camp chairs the tent still blew halfway across the yard.",
+                options: [
+                    { id: "a", text: "Before the rain started, we folded the camp chairs, but the tent still blew halfway across the yard.", correct: true, tag: "Compound Comma", reason: "Keeps the intro comma AND adds a compound comma + 'but' between the two complete thoughts." },
+                    { id: "b", text: "Before the rain started, we folded the camp chairs. The tent still blew halfway across the yard.", correct: true, tag: "Period Split", reason: "Splits cleanly right between 'chairs' and 'The'." },
+                    { id: "c", text: "Before the rain started. We folded the camp chairs, but the tent still blew halfway across the yard.", correct: false, tag: "Creates a Fragment", reason: "Putting a period after 'Before the rain started.' turns it into a Fragment (F)!" },
+                    { id: "d", text: "Before the rain started, we folded the camp chairs but the tent still blew halfway across the yard.", correct: false, tag: "Missing Compound Comma", reason: "Missing the compound comma before 'but'!" }
+                ]
+            },
+            {
+                id: 16,
+                tier: 3,
+                runOn: "The library's 3D printer jammed mid-project Sofia calmly cleared the nozzle and restarted the file.",
+                options: [
+                    { id: "a", text: "The library's 3D printer jammed mid-project, so Sofia calmly cleared the nozzle and restarted the file.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'so' properly (and rightly leaves out a comma before 'and restarted'!)." },
+                    { id: "b", text: "The library's 3D printer jammed mid-project; Sofia calmly cleared the nozzle and restarted the file.", correct: true, tag: "Semicolon", reason: "A semicolon properly joins both complete thoughts." },
+                    { id: "c", text: "The library's 3D printer jammed mid-project, Sofia calmly cleared the nozzle and restarted the file.", correct: false, tag: "Comma Splice", reason: "A comma alone between 'mid-project' and 'Sofia' is a comma splice." },
+                    { id: "d", text: "The library's 3D printer jammed mid-project so Sofia calmly cleared the nozzle and restarted the file.", correct: false, tag: "Missing Compound Comma", reason: "Missing the compound comma before 'so'!" }
+                ]
+            },
+            {
+                id: 17,
+                tier: 3,
+                runOn: "Our choir teacher lost her pitch pipe she hummed the starting note from memory instead.",
+                options: [
+                    { id: "a", text: "Our choir teacher lost her pitch pipe, so she hummed the starting note from memory instead.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'so' to connect both complete thoughts." },
+                    { id: "b", text: "Because our choir teacher lost her pitch pipe, she hummed the starting note from memory instead.", correct: true, tag: "Dependent Clause", reason: "Turns the first thought into a 'Because' clause properly followed by a comma." },
+                    { id: "c", text: "Our choir teacher lost her pitch pipe. She hummed the starting note from memory instead.", correct: true, tag: "Period Split", reason: "Splits cleanly into two neat Complete Sentences." },
+                    { id: "d", text: "Because our choir teacher lost her pitch pipe, so she hummed the starting note from memory instead.", correct: false, tag: "Broken Join", reason: "Don't use BOTH 'Because' and ', so'—pick just one!" }
+                ]
+            },
+            {
+                id: 18,
+                tier: 3,
+                runOn: "The trail map had a coffee stain over the compass rose our troop still found the waterfall before noon.",
+                options: [
+                    { id: "a", text: "The trail map had a coffee stain over the compass rose, yet our troop still found the waterfall before noon.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'yet' to show contrast between two complete thoughts." },
+                    { id: "b", text: "Even though the trail map had a coffee stain over the compass rose, our troop still found the waterfall before noon.", correct: true, tag: "Dependent Clause", reason: "'Even though' makes the first part dependent, cleanly followed by a comma." },
+                    { id: "c", text: "The trail map had a coffee stain over the compass rose yet our troop still found the waterfall before noon.", correct: false, tag: "Missing Compound Comma", reason: "Missing the compound comma before 'yet'!" },
+                    { id: "d", text: "The trail map had a coffee stain over the compass rose, however our troop still found the waterfall before noon.", correct: false, tag: "Comma Splice", reason: "A comma before 'however' creates a comma splice—'however' needs a semicolon!" }
+                ]
+            },
+            {
+                id: 19,
+                tier: 3,
+                runOn: "Stop splashing near the deep end the lifeguard already blew her whistle twice!",
+                options: [
+                    { id: "a", text: "Stop splashing near the deep end! The lifeguard already blew her whistle twice.", correct: true, tag: "Exclamation Split", reason: "Cleanly splits the command and the explanation into two Complete Sentences." },
+                    { id: "b", text: "Stop splashing near the deep end, for the lifeguard already blew her whistle twice!", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'for' (a FANBOYS conjunction meaning 'because') properly." },
+                    { id: "c", text: "Stop splashing near the deep end, the lifeguard already blew her whistle twice!", correct: false, tag: "Comma Splice", reason: "A comma alone cannot join two complete thoughts." },
+                    { id: "d", text: "Stop splashing near the deep end for the lifeguard already blew her whistle twice!", correct: false, tag: "Missing Compound Comma", reason: "When 'for' joins two complete thoughts like 'because', it needs a compound comma before it!" }
+                ]
+            },
+            {
+                id: 20,
+                tier: 3,
+                runOn: "The robotics timer hit zero our claw arm released the foam cube onto the target mat.",
+                options: [
+                    { id: "a", text: "As the robotics timer hit zero, our claw arm released the foam cube onto the target mat.", correct: true, tag: "Dependent Clause", reason: "'As...' turns the first thought into a dependent clause followed by a comma." },
+                    { id: "b", text: "The robotics timer hit zero, and our claw arm released the foam cube onto the target mat.", correct: true, tag: "Compound Comma", reason: "Uses a compound comma + 'and' between two complete thoughts." },
+                    { id: "c", text: "The robotics timer hit zero; our claw arm released the foam cube onto the target mat.", correct: true, tag: "Semicolon", reason: "A semicolon properly joins two closely related complete thoughts." },
+                    { id: "d", text: "The robotics timer hit zero and our claw arm released the foam cube onto the target mat.", correct: false, tag: "Missing Compound Comma", reason: "Missing the compound comma before 'and'!" }
+                ]
+            }
+        ];
+
+        // Clean up tray #7 option B's wording so its explanation is crisp and student-friendly
+        trays[6].options[1].reason = "Don't add a comma before 'because' when it comes in the middle of this sentence—it breaks up the flow unnecessarily.";
+
+        // Application State
+        let activeDeck = [];
+        let currentIndex = 0;
+        let currentOptions = [];
+        let selectedIds = new Set();
+        let isChecked = false;
+        let score = 0;
+        let streak = 0;
+        let missedTrays = [];
+        let bestScore = null;
+
+        // Safely load best score from localStorage
+        try {
+            const saved = localStorage.getItem('fix_runon_multi_best_v1');
+            if (saved !== null) bestScore = parseInt(saved, 10);
+        } catch (err) {
+            bestScore = null;
+        }
+
+        // Fisher-Yates shuffle
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Start or restart all 20 trays (shuffled within each progressive tier)
+        function restartPractice() {
+            const tier1 = shuffleArray(trays.filter((t) => t.tier === 1));
+            const tier2 = shuffleArray(trays.filter((t) => t.tier === 2));
+            const tier3 = shuffleArray(trays.filter((t) => t.tier === 3));
+            activeDeck = [...tier1, ...tier2, ...tier3];
+
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            missedTrays = [];
+
+            document.getElementById('final-screen').classList.add('hidden');
+            document.getElementById('practice-screen').classList.remove('hidden');
+
+            updateBestBadge();
+            loadTray();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateBestBadge() {
+            const badge = document.getElementById('best-badge');
+            if (bestScore !== null && !Number.isNaN(bestScore)) {
+                badge.textContent = `Best: ${bestScore}/${trays.length}`;
+                badge.classList.remove('hidden');
+            }
+        }
+
+        // Load current Run-On tray
+        function loadTray() {
+            if (currentIndex >= activeDeck.length) {
+                showFinalResults();
+                return;
+            }
+
+            const tray = activeDeck[currentIndex];
+            currentOptions = shuffleArray(tray.options);
+            selectedIds = new Set();
+            isChecked = false;
+
+            // Update HUD
+            document.getElementById('progress-text').textContent = `Tray ${currentIndex + 1} of ${activeDeck.length}`;
+            document.getElementById('live-score').textContent = score;
+            document.getElementById('progress-bar').style.width = `${(currentIndex / activeDeck.length) * 100}%`;
+
+            // Tier badge
+            const tierBadge = document.getElementById('tier-badge');
+            if (tray.tier === 1) {
+                tierBadge.textContent = 'Tier 1: Warm-Up';
+                tierBadge.className = 'text-xs font-mono-badge bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full font-bold';
+            } else if (tray.tier === 2) {
+                tierBadge.textContent = 'Tier 2: Compound Comma Watch';
+                tierBadge.className = 'text-xs font-mono-badge bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full font-bold';
+            } else {
+                tierBadge.textContent = 'Tier 3: Master Fixer';
+                tierBadge.className = 'text-xs font-mono-badge bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-0.5 rounded-full font-bold';
+            }
+
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                document.getElementById('streak-count').textContent = streak;
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+
+            document.getElementById('runon-text').textContent = tray.runOn;
+            document.getElementById('feedback-panel').classList.add('hidden');
+            document.getElementById('action-footer').classList.remove('hidden');
+
+            renderOptions();
+        }
+
+        // Render the 4 checkbox-style option cards
+        function renderOptions() {
+            const container = document.getElementById('options-list');
+            container.innerHTML = '';
+
+            currentOptions.forEach((opt, idx) => {
+                const isSelected = selectedIds.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.disabled = isChecked;
+
+                let cardStyle = 'bg-stone-50/80 hover:bg-amber-50/60 border-stone-200 hover:border-amber-400 text-stone-800';
+                let checkboxStyle = 'bg-white border-stone-300 text-transparent';
+                let checkboxMark = '✓';
+                let feedbackHtml = '';
+
+                if (!isChecked) {
+                    if (isSelected) {
+                        cardStyle = 'choice-selected text-sky-950';
+                        checkboxStyle = 'bg-sky-600 border-sky-600 text-white';
+                    }
+                } else {
+                    // Checked state: show exact feedback for every option
+                    if (opt.correct && isSelected) {
+                        cardStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950';
+                        checkboxStyle = 'bg-emerald-600 border-emerald-600 text-white';
+                        feedbackHtml = `
+                            <div class="mt-2 pt-2 border-t border-emerald-200/90 flex flex-wrap items-center gap-2 text-xs">
+                                <span class="font-mono-badge font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">✓ Correct (${opt.tag})</span>
+                                <span class="text-emerald-900">${opt.reason}</span>
+                            </div>
+                        `;
+                    } else if (opt.correct && !isSelected) {
+                        cardStyle = 'bg-amber-50/90 border-amber-400 border-dashed text-amber-950';
+                        checkboxStyle = 'bg-white border-amber-500 text-amber-700';
+                        checkboxMark = '!';
+                        feedbackHtml = `
+                            <div class="mt-2 pt-2 border-t border-amber-200 flex flex-wrap items-center gap-2 text-xs">
+                                <span class="font-mono-badge font-bold bg-amber-500 text-white px-2 py-0.5 rounded-full">Missed Valid Fix (${opt.tag})</span>
+                                <span class="text-amber-900">${opt.reason}</span>
+                            </div>
+                        `;
+                    } else if (!opt.correct && isSelected) {
+                        cardStyle = 'bg-rose-50 border-rose-500 text-rose-950';
+                        checkboxStyle = 'bg-rose-600 border-rose-600 text-white';
+                        checkboxMark = '✗';
+                        feedbackHtml = `
+                            <div class="mt-2 pt-2 border-t border-rose-200 flex flex-wrap items-center gap-2 text-xs">
+                                <span class="font-mono-badge font-bold bg-rose-600 text-white px-2 py-0.5 rounded-full">✗ ${opt.tag}</span>
+                                <span class="text-rose-900">${opt.reason}</span>
+                            </div>
+                        `;
+                    } else {
+                        cardStyle = 'bg-stone-50/70 border-stone-200 text-stone-500';
+                        checkboxStyle = 'bg-stone-100 border-stone-300 text-stone-400';
+                        checkboxMark = '✗';
+                        feedbackHtml = `
+                            <div class="mt-2 pt-2 border-t border-stone-200/80 flex flex-wrap items-center gap-2 text-xs">
+                                <span class="font-mono-badge font-bold bg-stone-200 text-stone-700 px-2 py-0.5 rounded-full">Good Skip (${opt.tag})</span>
+                                <span class="text-stone-600">${opt.reason}</span>
+                            </div>
+                        `;
+                    }
+                }
+
+                btn.className = `choice-card w-full text-left border-2 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 ${isChecked ? 'cursor-default' : 'cursor-pointer'} ${cardStyle}`;
+                btn.innerHTML = `
+                    <span class="shrink-0 w-7 h-7 rounded-lg border-2 flex items-center justify-center font-bold text-sm mt-0.5 transition-colors ${checkboxStyle}">
+                        ${checkboxMark}
+                    </span>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="text-base sm:text-lg font-semibold leading-snug">${opt.text}</span>
+                            <span class="hidden sm:inline-block shrink-0 text-[11px] font-mono-badge text-stone-400 mt-1">[${idx + 1}]</span>
+                        </div>
+                        ${feedbackHtml}
+                    </div>
+                `;
+
+                if (!isChecked) {
+                    btn.onclick = () => toggleOption(opt.id);
+                }
+
+                container.appendChild(btn);
+            });
+
+            // Update Check button & helper text
+            const checkBtn = document.getElementById('check-btn');
+            const statusEl = document.getElementById('selection-status');
+            const count = selectedIds.size;
+
+            checkBtn.disabled = isChecked || count === 0;
+            if (!isChecked) {
+                if (count === 0) {
+                    statusEl.innerHTML = 'Tap one or more boxes above, then click <strong>Check My Fixes</strong>. <span class="hidden sm:inline text-xs font-mono-badge text-stone-400 ml-1">[Keys 1–4, Enter]</span>';
+                } else {
+                    statusEl.innerHTML = `<span class="text-sky-700 font-bold">${count} ${count === 1 ? 'fix' : 'fixes'} selected.</span> Check for any other right answers, then click <strong>Check My Fixes</strong>!`;
+                }
+            }
+        }
+
+        function toggleOption(optId) {
+            if (isChecked) return;
+            if (selectedIds.has(optId)) {
+                selectedIds.delete(optId);
+            } else {
+                selectedIds.add(optId);
+            }
+            renderOptions();
+        }
+
+        // Grade the student's multi-select choices
+        function checkFixes() {
+            if (isChecked || selectedIds.size === 0) return;
+            isChecked = true;
+
+            const tray = activeDeck[currentIndex];
+            const correctOptions = currentOptions.filter((o) => o.correct);
+            const selectedCorrect = correctOptions.filter((o) => selectedIds.has(o.id)).length;
+            const selectedWrong = currentOptions.filter((o) => !o.correct && selectedIds.has(o.id)).length;
+            const missedValid = correctOptions.length - selectedCorrect;
+
+            const isPerfect = selectedCorrect === correctOptions.length && selectedWrong === 0;
+
+            if (isPerfect) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+                missedTrays.push({
+                    runOn: tray.runOn,
+                    validFixes: correctOptions.map((o) => ({ text: o.text, tag: o.tag }))
+                });
+            }
+
+            // Update score & streak HUD
+            document.getElementById('live-score').textContent = score;
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                document.getElementById('streak-count').textContent = streak;
+                streakBadge.classList.remove('hidden');
+            } else {
+                streakBadge.classList.add('hidden');
+            }
+
+            document.getElementById('action-footer').classList.add('hidden');
+
+            // Populate feedback panel
+            const panel = document.getElementById('feedback-panel');
+            const titleEl = document.getElementById('feedback-title');
+            const summaryEl = document.getElementById('feedback-summary');
+            const nextBtn = document.getElementById('next-btn');
+
+            panel.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-amber-50', 'border-amber-300', 'bg-rose-50', 'border-rose-300');
+
+            if (isPerfect) {
+                panel.classList.add('bg-emerald-50', 'border-emerald-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-emerald-800 flex items-center gap-2';
+                titleEl.innerHTML = `<svg class="w-6 h-6" aria-hidden="true"><use href="#icon-muffin"></use></svg> Perfect Tray! You found all ${correctOptions.length} valid ${correctOptions.length === 1 ? 'fix' : 'fixes'}!`;
+                summaryEl.textContent = 'Every valid Complete Sentence (CS) was checked, and you dodged every trap.';
+            } else if (selectedCorrect > 0) {
+                panel.classList.add('bg-amber-50', 'border-amber-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-amber-900 flex items-center gap-2';
+                titleEl.innerHTML = `🧁 Close! You found ${selectedCorrect} of ${correctOptions.length} valid fixes.`;
+                const parts = [];
+                if (missedValid > 0) parts.push(`you missed ${missedValid} valid ${missedValid === 1 ? 'fix' : 'fixes'} (highlighted in yellow)`);
+                if (selectedWrong > 0) parts.push(`you picked ${selectedWrong} broken ${selectedWrong === 1 ? 'option' : 'options'} (highlighted in red)`);
+                summaryEl.textContent = `Check the notes on each card above—${parts.join(' and ')}.`;
+            } else {
+                panel.classList.add('bg-rose-50', 'border-rose-300');
+                titleEl.className = 'font-display text-lg sm:text-xl font-bold text-rose-800 flex items-center gap-2';
+                titleEl.innerHTML = `<svg class="w-7 h-5" aria-hidden="true"><use href="#icon-messy-tray"></use></svg> Not Quite!`;
+                summaryEl.textContent = `Watch out for missing compound commas and comma splices! Read the notes above to see all ${correctOptions.length} valid fixes.`;
+            }
+
+            nextBtn.textContent = currentIndex === activeDeck.length - 1 ? 'See Final Results →' : 'Next Tray →';
+            renderOptions();
+        }
+
+        function nextTray() {
+            if (!isChecked) return;
+            currentIndex++;
+            loadTray();
+        }
+
+        function showFinalResults() {
+            const total = activeDeck.length;
+            const accuracy = Math.round((score / total) * 100);
+
+            if (bestScore === null || score > bestScore) {
+                bestScore = score;
+                try {
+                    localStorage.setItem('fix_runon_multi_best_v1', String(bestScore));
+                } catch (err) {
+                    // Ignore storage restrictions
+                }
+            }
+
+            document.getElementById('practice-screen').classList.add('hidden');
+            document.getElementById('final-screen').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = `${score}/${total}`;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            let rank = 'Apprentice';
+            let emoji = '🥄';
+            let heading = 'Good Practice!';
+
+            if (accuracy === 100) {
+                rank = 'Master Baker';
+                emoji = '🏆';
+                heading = 'Every Single Fix Nailed!';
+            } else if (accuracy >= 80) {
+                rank = 'Head Baker';
+                emoji = '🧁';
+                heading = 'Compound Comma Pro!';
+            } else if (accuracy >= 60) {
+                rank = 'Pastry Chef';
+                emoji = '🥐';
+                heading = 'Getting Stronger!';
+            }
+
+            document.getElementById('final-emoji').textContent = emoji;
+            document.getElementById('final-heading').textContent = heading;
+            document.getElementById('final-rank').textContent = rank;
+
+            const reviewSection = document.getElementById('review-section');
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            if (missedTrays.length > 0) {
+                reviewSection.classList.remove('hidden');
+                missedTrays.forEach((item) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-stone-50 border border-stone-200 rounded-xl p-4 text-sm';
+                    const fixesHtml = item.validFixes
+                        .map((f) => `<div class="text-emerald-800 font-semibold text-xs sm:text-sm">✓ <span class="font-mono-badge text-[11px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded mr-1">${f.tag}</span> ${f.text}</div>`)
+                        .join('');
+                    card.innerHTML = `
+                        <div class="text-xs font-mono-badge text-rose-700 font-bold mb-1.5">Run-On (RO): "${item.runOn}"</div>
+                        <div class="space-y-1">${fixesHtml}</div>
+                    `;
+                    reviewList.appendChild(card);
+                });
+            } else {
+                reviewSection.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Keyboard shortcuts: 1-4 to toggle checkboxes, Enter to Check or advance
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('practice-screen').classList.contains('hidden')) return;
+
+            if (!isChecked) {
+                const idx = parseInt(e.key, 10) - 1;
+                if (idx >= 0 && idx < currentOptions.length) {
+                    e.preventDefault();
+                    toggleOption(currentOptions[idx].id);
+                } else if (e.key === 'Enter' && selectedIds.size > 0) {
+                    e.preventDefault();
+                    checkFixes();
+                }
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                nextTray();
+            }
+        });
+
+        // Start immediately on load
+        restartPractice();
+    </script>
+</body>
+</html>
