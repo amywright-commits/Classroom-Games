@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Franken-Word Forge: Mad Scientist Mode</title>
+  <!-- Load Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Fredoka (playful display), Inter (clean UI), and Merriweather (classic dictionary serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@500;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400;1,700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       MAD SCIENTIST FRANKEN-WORD LAB THEME
+       ========================================= */
+    :root {
+      --bg-cream: #fffdf5;
+      --dot-lime: #a3e635;
+      --lab-purple: #6d28d9;
+      --lab-lime: #65a30d;
+      --spicy-orange: #ea580c;
+      --ink-dark: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(rgba(132, 204, 22, 0.35) 1.7px, transparent 1.7px);
+      background-size: 26px 26px;
+      color: var(--ink-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    .font-dict {
+      font-family: 'Merriweather', Georgia, 'Times New Roman', serif;
+    }
+
+    /* Main Lab Panel */
+    .lab-panel {
+      background: #ffffff;
+      border: 3px solid #c4b5fd;
+      border-radius: 1.75rem;
+      box-shadow: 0 12px 28px rgba(109, 40, 217, 0.1);
+    }
+
+    /* Bubbling Forge Chamber */
+    .forge-chamber {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(163, 230, 53, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.18), transparent 45%),
+        linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #1e293b 100%);
+      border: 3px solid #84cc16;
+      border-radius: 1.5rem;
+      box-shadow: inset 0 0 24px rgba(132, 204, 22, 0.25), 0 10px 24px rgba(30, 27, 75, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Snap-In Slot Boxes inside the Forge Chamber */
+    .forge-slot {
+      border-radius: 1.15rem;
+      border: 2.5px dashed rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      min-height: 82px;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .forge-slot:hover {
+      border-color: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .forge-slot.filled-prefix {
+      border-style: solid;
+      border-color: #60a5fa;
+      background: rgba(37, 99, 235, 0.28);
+      box-shadow: 0 0 16px rgba(96, 165, 250, 0.35);
+    }
+    .forge-slot.filled-root {
+      border-style: solid;
+      border-color: #fbbf24;
+      background: rgba(217, 119, 6, 0.3);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
+    }
+    .forge-slot.filled-suffix {
+      border-style: solid;
+      border-color: #c084fc;
+      background: rgba(147, 51, 234, 0.3);
+      box-shadow: 0 0 16px rgba(192, 132, 252, 0.35);
+    }
+
+    /* Part Picker Tiles */
+    .part-tile {
+      border-radius: 0.95rem;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .part-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.08);
+    }
+    .part-tile.tile-prefix:hover { border-color: #60a5fa; background: #eff6ff; }
+    .part-tile.tile-root:hover   { border-color: #fbbf24; background: #fffbeb; }
+    .part-tile.tile-suffix:hover { border-color: #c084fc; background: #faf5ff; }
+
+    .part-tile.selected-prefix {
+      border-color: #2563eb;
+      background: #dbeafe;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+    }
+    .part-tile.selected-root {
+      border-color: #d97706;
+      background: #fef3c7;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22);
+    }
+    .part-tile.selected-suffix {
+      border-color: #9333ea;
+      background: #f3e8ff;
+      box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.22);
+    }
+
+    /* Printable Dictionary Entry Card */
+    .dictionary-paper {
+      background: #fffdf8;
+      border: 2.5px solid #d6d3d1;
+      border-radius: 1.25rem;
+      box-shadow: 0 10px 25px rgba(28, 25, 23, 0.1), inset 0 0 0 6px #fffdf8, inset 0 0 0 7.5px #e7e5e4;
+      position: relative;
+    }
+
+    /* Tactile Mad Scientist Action Buttons */
+    .btn-zap {
+      background: linear-gradient(135deg, #84cc16 0%, #16a34a 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #15803d, 0 8px 18px rgba(22, 163, 74, 0.3);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-zap:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #15803d, 0 10px 22px rgba(22, 163, 74, 0.35);
+    }
+    .btn-zap:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #15803d;
+    }
+
+    .btn-random {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #9a3412, 0 8px 16px rgba(234, 88, 12, 0.26);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-random:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #9a3412, 0 10px 20px rgba(234, 88, 12, 0.32);
+    }
+    .btn-random:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #9a3412;
+    }
+
+    /* Zap Flash Animation */
+    @keyframes zapPop {
+      0%   { transform: scale(0.92); opacity: 0.5; }
+      50%  { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-zap {
+      animation: zapPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Confetti Canvas */
+    #spark-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Clean Print Styles — Prints ONLY the Dictionary Entry or Saved Dictionary! */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .dictionary-paper {
+        box-shadow: none !important;
+        border: 2px solid #44403c !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-lime-200 selection:text-lime-950">
+
+  <!-- Electric Sparks & Confetti Canvas -->
+  <canvas id="spark-canvas" aria-hidden="true" class="no-print"></canvas>
+
+  <!-- Main Wrapper -->
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+    <!-- =================================================
+         HEADER
+         ================================================= -->
+    <header class="no-print flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-purple-900 bg-purple-100 border border-purple-300 px-3 py-0.5 rounded-full mb-1.5">
+          <span>🧪 Lessons 1–3 • All 24 Word Parts</span>
+          <span>•</span>
+          <span>Mad Scientist Mode</span>
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold text-purple-800 flex items-center gap-2 leading-tight">
+          <span aria-hidden="true">⚡🧪🌶️</span>
+          <span>Franken-Word Forge</span>
+        </h1>
+        <p class="text-sm sm:text-base font-bold text-slate-700 mt-0.5">
+          Snap prefixes, roots, and suffixes together to invent hilarious words &amp; auto-generate a Dictionary Entry!
+        </p>
+      </div>
+
+      <!-- Top Utility Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="sound-btn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-white border-2 border-purple-200 hover:bg-purple-50 text-purple-900 font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+          aria-label="Toggle sound effects"
+        >
+          <span id="sound-icon">🔊</span> <span id="sound-label">Lab FX On</span>
+        </button>
+
+        <div class="bg-white border-2 border-lime-400 rounded-2xl px-4 py-1.5 font-display text-base sm:text-lg font-bold text-lime-800 shadow-sm">
+          📚 Saved: <span id="saved-count">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================
+         TOP: BUBBLING FORGE CHAMBER (ASSEMBLY STAGE)
+         ================================================= -->
+    <section class="no-print forge-chamber p-4 sm:p-6 mb-6 text-white">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-lime-300 flex items-center gap-1.5">
+          <span>⚡</span> Word Assembly Chamber
+        </div>
+        <div class="text-xs font-bold text-indigo-200">
+          Pick a <span class="text-amber-300 font-extrabold">Root</span> (required) + optional <span class="text-blue-300 font-extrabold">Prefix</span> &amp; <span class="text-purple-300 font-extrabold">Suffix</span>
+        </div>
+      </div>
+
+      <!-- 3 Snap-In Slots -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+        <!-- Prefix Slot -->
+        <button id="slot-prefix" type="button" class="forge-slot p-3 text-center flex flex-col items-center justify-center" title="Click to clear prefix">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-300 mb-0.5">Prefix (Optional)</span>
+          <span id="slot-prefix-text" class="font-display text-2xl font-bold text-white/60">+ None</span>
+          <span id="slot-prefix-meaning" class="text-xs font-semibold text-blue-200/90 mt-0.5">Tap a blue tile below</span>
+        </button>
+
+        <!-- Root Slot -->
+        <button id="slot-root" type="button" class="forge-slot p-3 text-center flex flex-col items-center justify-center" title="Root (required)">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-0.5">Root (Required)</span>
+          <span id="slot-root-text" class="font-display text-2xl font-bold text-white/60">Pick a Root</span>
+          <span id="slot-root-meaning" class="text-xs font-semibold text-amber-200/90 mt-0.5">Tap an amber tile below</span>
+        </button>
+
+        <!-- Suffix Slot -->
+        <button id="slot-suffix" type="button" class="forge-slot p-3 text-center flex flex-col items-center justify-center" title="Click to clear suffix">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-300 mb-0.5">Suffix (Optional)</span>
+          <span id="slot-suffix-text" class="font-display text-2xl font-bold text-white/60">+ None</span>
+          <span id="slot-suffix-meaning" class="text-xs font-semibold text-purple-200/90 mt-0.5">Tap a purple tile below</span>
+        </button>
+      </div>
+
+      <!-- Live Preview + Forge Buttons -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pt-3 border-t border-white/15">
+        <div class="text-center md:text-left">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-200">Live Creation Preview</div>
+          <div id="live-word-preview" class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-lime-300 mt-0.5 break-all">
+            prevoreian
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center md:justify-end gap-2.5">
+          <button
+            id="clear-btn"
+            type="button"
+            class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border-2 border-white/25 text-white font-extrabold text-sm transition cursor-pointer"
+          >
+            🧹 Clear
+          </button>
+          <button
+            id="random-btn"
+            type="button"
+            class="btn-random px-5 py-3 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer"
+          >
+            🎲 Mad Randomizer!
+          </button>
+          <button
+            id="forge-btn"
+            type="button"
+            class="btn-zap px-6 py-3 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer"
+          >
+            ⚡ IT'S ALIVE! (Forge)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================
+         MIDDLE: TWO-COLUMN WORKBENCH
+         LEFT: 24 WORD PARTS PICKER | RIGHT: DICTIONARY ENTRY
+         ================================================= -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: ALL 24 WORD PARTS (LESSONS 1–3) -->
+      <section class="no-print lg:col-span-7 lab-panel p-4 sm:p-6 space-y-5">
+
+        <!-- 5 PREFIXES -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-display text-lg font-bold text-blue-800 flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span>
+              1. Prefixes (5) <span class="text-xs font-sans font-bold text-slate-500 ml-1">— Optional</span>
+            </h2>
+            <button id="none-prefix-btn" type="button" class="text-xs font-extrabold text-blue-700 hover:underline cursor-pointer">
+              No Prefix
+            </button>
+          </div>
+          <div id="prefix-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 13 ROOTS -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-display text-lg font-bold text-amber-800 flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
+              2. Roots (13) <span class="text-xs font-sans font-bold text-slate-500 ml-1">— Pick One!</span>
+            </h2>
+          </div>
+          <div id="root-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 6 SUFFIXES -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-display text-lg font-bold text-purple-800 flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span>
+              3. Suffixes (6) <span class="text-xs font-sans font-bold text-slate-500 ml-1">— Optional (Sets Part of Speech!)</span>
+            </h2>
+            <button id="none-suffix-btn" type="button" class="text-xs font-extrabold text-purple-700 hover:underline cursor-pointer">
+              No Suffix
+            </button>
+          </div>
+          <div id="suffix-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: PRINTABLE-STYLE DICTIONARY ENTRY -->
+      <section class="lg:col-span-5 lg:sticky lg:top-5">
+        <div id="dictionary-card" class="dictionary-paper p-6 sm:p-7">
+          <!-- Dictionary Page Header -->
+          <div class="flex items-center justify-between border-b-2 border-stone-300 pb-2 mb-4 text-[11px] font-extrabold uppercase tracking-widest text-stone-500">
+            <span>The Official Franken-Dictionary</span>
+            <span id="dict-edition">Vol. L1–L3</span>
+          </div>
+
+          <!-- Real Word Bonus Ribbon (Hidden unless real English word!) -->
+          <div id="real-word-banner" class="hidden mb-3 px-3 py-1.5 rounded-xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs font-extrabold flex items-center gap-1.5">
+            <span>🌟</span>
+            <span>WHOA! You accidentally forged a REAL English word!</span>
+          </div>
+
+          <!-- Headword + Pronunciation + Part of Speech -->
+          <div class="mb-3">
+            <h2 id="dict-word" class="font-dict text-3xl sm:text-4xl font-black text-stone-900 tracking-tight break-words leading-tight">
+              prevoreian
+            </h2>
+            <div class="flex flex-wrap items-center gap-2 mt-1.5">
+              <span id="dict-pronunciation" class="font-mono text-sm sm:text-base font-bold text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-lg">
+                /pree-VOR-ee-un/
+              </span>
+              <span id="dict-pos" class="font-dict italic font-bold text-sm sm:text-base text-purple-800">
+                noun
+              </span>
+            </div>
+          </div>
+
+          <!-- Definition -->
+          <div class="mb-4">
+            <div class="font-dict text-base sm:text-lg text-stone-900 leading-relaxed">
+              <span class="font-black mr-1">1.</span>
+              <span id="dict-definition">One who eats before everyone else.</span>
+            </div>
+          </div>
+
+          <!-- Etymology Formula Box -->
+          <div class="bg-stone-100/90 border border-stone-300 rounded-xl p-3 mb-4">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-stone-500 mb-1">
+              Etymology Blueprint
+            </div>
+            <div id="dict-etymology" class="text-xs sm:text-sm font-bold text-stone-800 leading-snug">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Silly Example Sentence -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-stone-500">Example in a Sentence</span>
+              <button
+                id="reroll-sentence-btn"
+                type="button"
+                class="no-print text-xs font-extrabold text-orange-600 hover:text-orange-700 cursor-pointer"
+              >
+                🎲 New Silly Sentence
+              </button>
+            </div>
+            <p id="dict-sentence" class="font-dict italic text-sm sm:text-base text-stone-700 leading-relaxed border-l-4 border-lime-500 pl-3 py-0.5">
+              <!-- Populated by JS -->
+            </p>
+          </div>
+
+          <!-- Optional Student Custom Sentence Input (Hidden when printing unless filled) -->
+          <div class="no-print mb-4 pt-3 border-t border-stone-200">
+            <label for="custom-sentence-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-stone-500 mb-1">
+              ✏️ Or write your own silly sentence:
+            </label>
+            <input
+              id="custom-sentence-input"
+              type="text"
+              placeholder="Type your own sentence using this word..."
+              class="w-full px-3 py-2 rounded-xl border-2 border-stone-200 focus:border-purple-400 focus:outline-none text-sm font-medium text-stone-800 bg-white"
+            />
+          </div>
+
+          <!-- Certified Lab Stamp -->
+          <div class="flex items-center justify-between pt-3 border-t border-stone-200 text-[11px] font-bold text-stone-500">
+            <span>🔬 Certified by the Spicy Word Lab</span>
+            <span id="dict-stamp" class="px-2 py-0.5 rounded-full bg-lime-100 text-lime-800 font-extrabold">
+              100% Etymology-Powered
+            </span>
+          </div>
+        </div>
+
+        <!-- Dictionary Action Buttons -->
+        <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3">
+          <button
+            id="save-word-btn"
+            type="button"
+            class="py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm shadow transition cursor-pointer"
+          >
+            ⭐ Save Word
+          </button>
+          <button
+            id="copy-entry-btn"
+            type="button"
+            class="py-2.5 px-3 rounded-xl bg-white border-2 border-stone-300 hover:bg-stone-50 text-stone-800 font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+          >
+            📋 Copy Entry
+          </button>
+          <button
+            id="print-btn"
+            type="button"
+            class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+          >
+            🖨️ Print Entry
+          </button>
+        </div>
+
+        <!-- Inline Toast Feedback -->
+        <div
+          id="toast-msg"
+          role="status"
+          aria-live="polite"
+          class="no-print hidden mt-2.5 px-3.5 py-2 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs sm:text-sm font-extrabold text-center"
+        >
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================
+         SAVED FRANKEN-DICTIONARY SHELF
+         ================================================= -->
+    <section id="saved-section" class="mt-8 lab-panel p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-purple-900">
+            📚 My Saved Franken-Dictionary
+          </h2>
+          <p class="no-print text-xs sm:text-sm font-semibold text-slate-600">
+            Collect your favorite invented words here! Click any saved word to load it back into the printer card.
+          </p>
+        </div>
+        <button
+          id="clear-saved-btn"
+          type="button"
+          class="no-print hidden px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-extrabold text-xs cursor-pointer transition"
+        >
+          🗑️ Clear Shelf
+        </button>
+      </div>
+
+      <div id="saved-empty" class="text-center py-6 text-slate-400 font-bold text-sm border-2 border-dashed border-slate-200 rounded-2xl">
+        No Franken-words saved yet! Snap some parts together and click <strong>⭐ Save Word</strong> to start your dictionary.
+      </div>
+
+      <div id="saved-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <!-- Saved dictionary cards rendered here -->
+      </div>
+    </section>
+
+    <footer class="no-print mt-6 text-center text-xs sm:text-sm text-slate-500 font-semibold pb-4">
+      🧪 Uses all 24 prefixes, roots, and suffixes from Lessons 1, 2 &amp; 3 • Invent, laugh, and master word parts!
+    </footer>
+  </div>
+
+  <!-- =================================================
+       JAVASCRIPT: ALL 24 PARTS + MAD SCIENTIST ENGINE
+       ================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------
+         1. ALL 24 WORD PARTS FROM LESSONS 1–3
+         ------------------------------------------------- */
+      const PREFIXES = [
+        {
+          id: 'com',
+          label: 'com/con-',
+          text: 'con',
+          altBeforeP: 'com',
+          phonetic: 'kun',
+          altPhoneticP: 'kum',
+          meaning: 'together; with',
+          phrase: 'together with others',
+          adverbial: 'together',
+          lessons: 'L1–L3'
+        },
+        {
+          id: 're',
+          label: 're-',
+          text: 're',
+          phonetic: 'ree',
+          meaning: 'again (or back)',
+          phrase: 'again and again',
+          adverbial: 'again',
+          lessons: 'L1'
+        },
+        {
+          id: 'dis',
+          label: 'dis-',
+          text: 'dis',
+          phonetic: 'dis',
+          meaning: 'lack of (or apart)',
+          phrase: 'apart (or with a total lack of it)',
+          adverbial: 'apart',
+          lessons: 'L1'
+        },
+        {
+          id: 'ex',
+          label: 'ex-',
+          text: 'ex',
+          phonetic: 'ek',
+          meaning: 'out',
+          phrase: 'out into the open',
+          adverbial: 'out',
+          lessons: 'L2'
+        },
+        {
+          id: 'pre',
+          label: 'pre-',
+          text: 'pre',
+          phonetic: 'pree',
+          meaning: 'before',
+          phrase: 'before everyone else',
+          adverbial: 'beforehand',
+          lessons: 'L3'
+        }
+      ];
+
+      const ROOTS = [
+        {
+          id: 'sta',
+          label: 'sta',
+          text: 'sta',
+          phonetic: 'STAY',
+          meaning: 'to stand',
+          verbBase: 'stand',
+          verbThird: 'stands',
+          verbIng: 'standing',
+          lessons: 'L1'
+        },
+        {
+          id: 'tract',
+          label: 'tract',
+          text: 'tract',
+          phonetic: 'TRAKT',
+          meaning: 'to pull',
+          verbBase: 'pull',
+          verbThird: 'pulls',
+          verbIng: 'pulling',
+          lessons: 'L1, L2'
+        },
+        {
+          id: 'sign',
+          label: 'sign',
+          text: 'sign',
+          phonetic: 'SYNE',
+          meaning: 'to place a mark',
+          verbBase: 'place a mark',
+          verbThird: 'places a mark',
+          verbIng: 'placing a mark',
+          lessons: 'L1'
+        },
+        {
+          id: 'ped',
+          label: 'ped',
+          text: 'ped',
+          phonetic: 'PED',
+          meaning: 'foot',
+          verbBase: 'stomp a foot',
+          verbThird: 'uses their feet',
+          verbIng: 'using a foot',
+          lessons: 'L1'
+        },
+        {
+          id: 'cept',
+          label: 'cept',
+          text: 'cept',
+          phonetic: 'SEPT',
+          meaning: 'to take',
+          verbBase: 'take things',
+          verbThird: 'takes things',
+          verbIng: 'taking',
+          lessons: 'L1'
+        },
+        {
+          id: 'val',
+          label: 'val',
+          text: 'val',
+          phonetic: 'VAL',
+          meaning: 'worthy',
+          verbBase: 'be worthy',
+          verbThird: 'acts super worthy',
+          verbIng: 'being worthy',
+          lessons: 'L2'
+        },
+        {
+          id: 'port',
+          label: 'port',
+          text: 'port',
+          phonetic: 'PORT',
+          meaning: 'to carry',
+          verbBase: 'carry stuff',
+          verbThird: 'carries things',
+          verbIng: 'carrying',
+          lessons: 'L2'
+        },
+        {
+          id: 'equa',
+          label: 'equa',
+          text: 'equa',
+          phonetic: 'EE-kwuh',
+          meaning: 'same; equal',
+          verbBase: 'make things equal',
+          verbThird: 'makes everything equal',
+          verbIng: 'making things equal',
+          lessons: 'L2'
+        },
+        {
+          id: 'duct',
+          label: 'duc/duct',
+          text: 'duct',
+          phonetic: 'DUKT',
+          meaning: 'to lead',
+          verbBase: 'lead the way',
+          verbThird: 'leads the way',
+          verbIng: 'leading',
+          lessons: 'L2'
+        },
+        {
+          id: 'vis',
+          label: 'vis/vid',
+          text: 'vis',
+          phonetic: 'VIZ',
+          meaning: 'to look or see',
+          verbBase: 'look and see',
+          verbThird: 'looks and sees',
+          verbIng: 'looking or seeing',
+          lessons: 'L3'
+        },
+        {
+          id: 'serve',
+          label: 'serve',
+          text: 'serve',
+          phonetic: 'SERV',
+          meaning: 'to keep or protect',
+          verbBase: 'keep and protect',
+          verbThird: 'keeps and protects',
+          verbIng: 'keeping or protecting',
+          lessons: 'L3'
+        },
+        {
+          id: 'vive',
+          label: 'vive',
+          text: 'vive',
+          phonetic: 'VYVE',
+          meaning: 'to live',
+          verbBase: 'live wildly',
+          verbThird: 'lives',
+          verbIng: 'living',
+          lessons: 'L3'
+        },
+        {
+          id: 'vore',
+          label: 'vore',
+          text: 'vore',
+          phonetic: 'VOR',
+          meaning: 'to eat',
+          verbBase: 'eat',
+          verbThird: 'eats',
+          verbIng: 'eating',
+          lessons: 'L3'
+        }
+      ];
+
+      const SUFFIXES = [
+        {
+          id: 'ion',
+          label: '-ion',
+          text: 'ion',
+          phonetic: 'shun',
+          pos: 'noun',
+          meaning: 'the act or process of',
+          lessons: 'L1, L3'
+        },
+        {
+          id: 'ly',
+          label: '-ly',
+          text: 'ly',
+          phonetic: 'lee',
+          pos: 'adverb',
+          meaning: 'having the quality of',
+          lessons: 'L1'
+        },
+        {
+          id: 'ment',
+          label: '-ment',
+          text: 'ment',
+          phonetic: 'ment',
+          pos: 'noun',
+          meaning: 'result of an action',
+          lessons: 'L1'
+        },
+        {
+          id: 'ian',
+          label: '-ian',
+          text: 'ian',
+          phonetic: 'ee-un',
+          pos: 'noun',
+          meaning: 'one who',
+          lessons: 'L1'
+        },
+        {
+          id: 'al',
+          label: '-al',
+          text: 'al',
+          phonetic: 'ul',
+          pos: 'adjective',
+          meaning: 'relating to',
+          lessons: 'L2'
+        },
+        {
+          id: 'ic',
+          label: '-ic',
+          text: 'ic',
+          phonetic: 'ik',
+          pos: 'adjective',
+          meaning: 'relating to; like',
+          lessons: 'L3'
+        }
+      ];
+
+      // Real English words students might accidentally forge!
+      const REAL_WORDS = new Set([
+        'extraction', 'distraction', 'contraction', 'retraction', 'traction',
+        'revision', 'vision', 'reception', 'exception', 'conduction', 'reduction',
+        'export', 'report', 'comport', 'portal', 'revive', 'preserve', 'conserve',
+        'reserve', 'resign', 'design', 'consign', 'retract', 'extract', 'contract',
+        'distract', 'pedal', 'reduct', 'station', 'equal', 'revival', 'preservation',
+        'conservation', 'exportation'
+      ]);
+
+      /* -------------------------------------------------
+         2. WEB AUDIO LAB SOUND EFFECTS (NO EXTERNAL URLS)
+         ------------------------------------------------- */
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playPopSound(freq = 520) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.45, ctx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.1, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.09);
+        } catch (e) {}
+      }
+
+      function playZapSound() {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const notes = [330, 440, 587.33, 880];
+          notes.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
+            osc.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.055);
+            gain.gain.setValueAtTime(0.09, ctx.currentTime + idx * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.055 + 0.16);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.055);
+            osc.stop(ctx.currentTime + idx * 0.055 + 0.16);
+          });
+        } catch (e) {}
+      }
+
+      /* -------------------------------------------------
+         3. ELECTRIC SPARK CONFETTI
+         ------------------------------------------------- */
+      const sparkCanvas = document.getElementById('spark-canvas');
+      const sparkCtx = sparkCanvas.getContext('2d');
+      let sparks = [];
+      let sparkAnimId = null;
+
+      function resizeSparks() {
+        sparkCanvas.width = window.innerWidth;
+        sparkCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeSparks);
+      resizeSparks();
+
+      function launchSparks() {
+        const colors = ['#84cc16', '#a855f7', '#f97316', '#facc15', '#38bdf8'];
+        sparks = Array.from({ length: 65 }, () => ({
+          x: sparkCanvas.width * (0.3 + Math.random() * 0.4),
+          y: sparkCanvas.height * 0.28,
+          w: 6 + Math.random() * 6,
+          h: 6 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 10,
+          vy: -4 - Math.random() * 7,
+          gravity: 0.28,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 1
+        }));
+        if (sparkAnimId) cancelAnimationFrame(sparkAnimId);
+        function animate() {
+          sparkCtx.clearRect(0, 0, sparkCanvas.width, sparkCanvas.height);
+          let alive = 0;
+          for (const s of sparks) {
+            s.x += s.vx;
+            s.y += s.vy;
+            s.vy += s.gravity;
+            s.rot += s.vrot;
+            s.life -= 0.016;
+            if (s.life > 0) {
+              alive++;
+              sparkCtx.save();
+              sparkCtx.globalAlpha = Math.max(0, s.life);
+              sparkCtx.translate(s.x, s.y);
+              sparkCtx.rotate(s.rot);
+              sparkCtx.fillStyle = s.color;
+              sparkCtx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h);
+              sparkCtx.restore();
+            }
+          }
+          if (alive > 0) {
+            sparkAnimId = requestAnimationFrame(animate);
+          } else {
+            sparkCtx.clearRect(0, 0, sparkCanvas.width, sparkCanvas.height);
+          }
+        }
+        animate();
+      }
+
+      /* -------------------------------------------------
+         4. STATE & DOM REFERENCES
+         ------------------------------------------------- */
+      let selectedPrefix = PREFIXES.find((p) => p.id === 'pre'); // Start with the hilarious "prevoreian"!
+      let selectedRoot = ROOTS.find((r) => r.id === 'vore');
+      let selectedSuffix = SUFFIXES.find((s) => s.id === 'ian');
+      let sentenceSeed = 0;
+      let savedWords = [];
+
+      const prefixGridEl = document.getElementById('prefix-grid');
+      const rootGridEl = document.getElementById('root-grid');
+      const suffixGridEl = document.getElementById('suffix-grid');
+
+      const slotPrefixEl = document.getElementById('slot-prefix');
+      const slotPrefixTextEl = document.getElementById('slot-prefix-text');
+      const slotPrefixMeaningEl = document.getElementById('slot-prefix-meaning');
+      const slotRootEl = document.getElementById('slot-root');
+      const slotRootTextEl = document.getElementById('slot-root-text');
+      const slotRootMeaningEl = document.getElementById('slot-root-meaning');
+      const slotSuffixEl = document.getElementById('slot-suffix');
+      const slotSuffixTextEl = document.getElementById('slot-suffix-text');
+      const slotSuffixMeaningEl = document.getElementById('slot-suffix-meaning');
+      const liveWordPreviewEl = document.getElementById('live-word-preview');
+
+      const dictionaryCardEl = document.getElementById('dictionary-card');
+      const realWordBannerEl = document.getElementById('real-word-banner');
+      const dictWordEl = document.getElementById('dict-word');
+      const dictPronunciationEl = document.getElementById('dict-pronunciation');
+      const dictPosEl = document.getElementById('dict-pos');
+      const dictDefinitionEl = document.getElementById('dict-definition');
+      const dictEtymologyEl = document.getElementById('dict-etymology');
+      const dictSentenceEl = document.getElementById('dict-sentence');
+      const customSentenceInput = document.getElementById('custom-sentence-input');
+      const toastMsgEl = document.getElementById('toast-msg');
+
+      const savedCountEl = document.getElementById('saved-count');
+      const savedEmptyEl = document.getElementById('saved-empty');
+      const savedGridEl = document.getElementById('saved-grid');
+      const clearSavedBtn = document.getElementById('clear-saved-btn');
+
+      /* -------------------------------------------------
+         5. WORD ASSEMBLY, PRONUNCIATION & SILLY SENTENCES
+         ------------------------------------------------- */
+      function buildFrankenWordData(prefix, root, suffix, seed) {
+        // Smart prefix spelling: use "com" before p (like comport) else "con"
+        let preText = '';
+        let prePhon = '';
+        if (prefix) {
+          const useCom = prefix.id === 'com' && root.text.startsWith('p');
+          preText = useCom ? prefix.altBeforeP : prefix.text;
+          prePhon = useCom ? prefix.altPhoneticP : prefix.phonetic;
+        }
+
+        const rootText = root.text;
+        const sufText = suffix ? suffix.text : '';
+        const word = preText + rootText + sufText;
+
+        // Pronunciation guide
+        const phonParts = [];
+        if (prePhon) phonParts.push(prePhon);
+        phonParts.push(root.phonetic);
+        if (suffix) phonParts.push(suffix.phonetic);
+        const pronunciation = '/' + phonParts.join('-') + '/';
+
+        // Part of speech
+        const pos = suffix ? suffix.pos : (root.id === 'ped' ? 'noun / verb' : (root.id === 'val' || root.id === 'equa' ? 'adjective' : 'verb'));
+
+        // Smart Literal Definition
+        const preMod = prefix ? ' ' + prefix.phrase : '';
+        const preAdv = prefix ? ' ' + prefix.adverbial : '';
+        let definition = '';
+
+        if (!suffix) {
+          if (root.id === 'ped') {
+            definition = prefix
+              ? `To move or stomp a foot ${prefix.phrase}.`
+              : 'A foot, or to move by foot.';
+          } else {
+            definition = `To ${root.verbBase}${preMod}.`;
+          }
+        } else if (suffix.id === 'ian') {
+          definition = `One who ${root.verbThird}${preMod}.`;
+        } else if (suffix.id === 'ion') {
+          definition = `The act or process of ${root.verbIng}${preMod}.`;
+        } else if (suffix.id === 'ment') {
+          definition = `The silly result of ${root.verbIng}${preMod}.`;
+        } else if (suffix.id === 'ly') {
+          definition = `In a way having the quality of ${root.verbIng}${preAdv}.`;
+        } else if (suffix.id === 'al') {
+          definition = `Relating to ${root.verbIng}${preMod}.`;
+        } else if (suffix.id === 'ic') {
+          definition = `Relating to or like ${root.verbIng}${preMod}.`;
+        }
+
+        // Etymology formula
+        const formulaParts = [];
+        if (prefix) formulaParts.push(`<span class="text-blue-700">${preText}-</span> (${prefix.meaning})`);
+        formulaParts.push(`<span class="text-amber-700">${root.label}</span> (${root.meaning})`);
+        if (suffix) formulaParts.push(`<span class="text-purple-700">-${suffix.text}</span> (${suffix.meaning})`);
+        const etymologyHtml = formulaParts.join(' + ');
+        const etymologyPlain = [
+          prefix ? `${preText}- (${prefix.meaning})` : null,
+          `${root.label} (${root.meaning})`,
+          suffix ? `-${suffix.text} (${suffix.meaning})` : null
+        ].filter(Boolean).join(' + ');
+
+        // Silly 5th-Grade Sentences tailored to Part of Speech
+        const W = `<strong class="not-italic text-purple-900">${word}</strong>`;
+        const templatesByPos = {
+          noun: [
+            `My pet hamster became a famous ${W} after sneaking into the school cafeteria!`,
+            `During science lab, Principal Gomez shouted, "Watch out for that giant ${W}!"`,
+            `Our class voted the classroom goldfish "Most Likely to Win a Trophy for ${W}."`,
+            `The museum just opened a brand-new exhibit dedicated to the world's first ${W}.`,
+            `I tried to explain my ${W} to the bus driver, and he laughed so hard he dropped his thermos!`
+          ],
+          adjective: [
+            `The librarian warned us never to feed a ${W} squirrel after midnight.`,
+            `Everyone stared when Professor Zesty arrived riding a very ${W} unicycle.`,
+            `That was easily the most ${W} science fair volcano our 5th grade has ever seen!`,
+            `My dog gave me a deeply ${W} look right before stealing a pancake off the table.`,
+            `We painted our treehouse neon lime to give it a truly ${W} vibe.`
+          ],
+          adverb: [
+            `The ninja raccoon tiptoed ${W} past the camping tent to grab the marshmallows.`,
+            `Maya completed the obstacle course so ${W} that even the gym teacher applauded!`,
+            `Our robot danced ${W} across the hallway until its batteries ran out.`,
+            `The seagull swooped ${W} down and stared straight at my turkey sandwich.`,
+            `Grandpa flipped the pancakes ${W} and caught all three on a single plate.`
+          ],
+          verb: [
+            `Every Friday at recess, the fifth graders gather on the field to ${W} as fast as they can!`,
+            `Please do not ${W} inside the library—the goldfish gets super startled.`,
+            `If you teach a parrot to ${W}, it will never stop showing off for your neighbors.`,
+            `Our soccer coach yelled, "Pass the ball and ${W} like champions!"`
+          ]
+        };
+
+        const bucketKey = pos.includes('noun') && suffix ? 'noun' :
+                          pos.includes('adjective') ? 'adjective' :
+                          pos.includes('adverb') ? 'adverb' : 'verb';
+        const list = templatesByPos[bucketKey];
+        const sentenceHtml = `"${list[seed % list.length]}"`;
+        const sentencePlain = `"${list[seed % list.length].replace(/<[^>]+>/g, '')}"`;
+
+        const isReal = REAL_WORDS.has(word.toLowerCase());
+
+        return {
+          word,
+          pronunciation,
+          pos,
+          definition,
+          etymologyHtml,
+          etymologyPlain,
+          sentenceHtml,
+          sentencePlain,
+          isReal
+        };
+      }
+
+      /* -------------------------------------------------
+         6. RENDER PICKER GRIDS & FORGE CHAMBER
+         ------------------------------------------------- */
+      function renderPickers() {
+        // Prefixes
+        prefixGridEl.innerHTML = '';
+        PREFIXES.forEach((p) => {
+          const isSel = selectedPrefix && selectedPrefix.id === p.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `part-tile tile-prefix ${isSel ? 'selected-prefix' : ''}`;
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-display text-base sm:text-lg font-bold text-blue-900">${p.label}</span>
+              <span class="text-[10px] font-extrabold text-blue-600">${p.lessons}</span>
+            </div>
+            <div class="text-[11px] sm:text-xs font-bold text-slate-600 leading-tight mt-0.5">${p.meaning}</div>
+          `;
+          btn.addEventListener('click', () => {
+            selectedPrefix = isSel ? null : p;
+            playPopSound(560);
+            updateUI(false);
+          });
+          prefixGridEl.appendChild(btn);
+        });
+
+        // Roots
+        rootGridEl.innerHTML = '';
+        ROOTS.forEach((r) => {
+          const isSel = selectedRoot && selectedRoot.id === r.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `part-tile tile-root ${isSel ? 'selected-root' : ''}`;
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-display text-base sm:text-lg font-bold text-amber-900">${r.label}</span>
+              <span class="text-[10px] font-extrabold text-amber-600">${r.lessons}</span>
+            </div>
+            <div class="text-[11px] sm:text-xs font-bold text-slate-600 leading-tight mt-0.5">${r.meaning}</div>
+          `;
+          btn.addEventListener('click', () => {
+            selectedRoot = r;
+            playPopSound(440);
+            updateUI(false);
+          });
+          rootGridEl.appendChild(btn);
+        });
+
+        // Suffixes
+        suffixGridEl.innerHTML = '';
+        SUFFIXES.forEach((s) => {
+          const isSel = selectedSuffix && selectedSuffix.id === s.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `part-tile tile-suffix ${isSel ? 'selected-suffix' : ''}`;
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-display text-base sm:text-lg font-bold text-purple-900">${s.label}</span>
+              <span class="text-[10px] font-extrabold text-purple-600">${s.pos}</span>
+            </div>
+            <div class="text-[11px] sm:text-xs font-bold text-slate-600 leading-tight mt-0.5">${s.meaning}</div>
+          `;
+          btn.addEventListener('click', () => {
+            selectedSuffix = isSel ? null : s;
+            playPopSound(660);
+            updateUI(false);
+          });
+          suffixGridEl.appendChild(btn);
+        });
+      }
+
+      function updateUI(withZap = false) {
+        renderPickers();
+
+        // Update Prefix Slot
+        if (selectedPrefix) {
+          slotPrefixEl.className = 'forge-slot filled-prefix p-3 text-center flex flex-col items-center justify-center';
+          slotPrefixTextEl.textContent = selectedPrefix.label;
+          slotPrefixTextEl.className = 'font-display text-2xl font-bold text-white';
+          slotPrefixMeaningEl.textContent = `"${selectedPrefix.meaning}" (tap to remove)`;
+        } else {
+          slotPrefixEl.className = 'forge-slot p-3 text-center flex flex-col items-center justify-center';
+          slotPrefixTextEl.textContent = '+ None';
+          slotPrefixTextEl.className = 'font-display text-2xl font-bold text-white/50';
+          slotPrefixMeaningEl.textContent = 'Optional blue tile';
+        }
+
+        // Update Root Slot
+        slotRootEl.className = 'forge-slot filled-root p-3 text-center flex flex-col items-center justify-center';
+        slotRootTextEl.textContent = selectedRoot.label;
+        slotRootTextEl.className = 'font-display text-2xl font-bold text-white';
+        slotRootMeaningEl.textContent = `"${selectedRoot.meaning}"`;
+
+        // Update Suffix Slot
+        if (selectedSuffix) {
+          slotSuffixEl.className = 'forge-slot filled-suffix p-3 text-center flex flex-col items-center justify-center';
+          slotSuffixTextEl.textContent = selectedSuffix.label;
+          slotSuffixTextEl.className = 'font-display text-2xl font-bold text-white';
+          slotSuffixMeaningEl.textContent = `"${selectedSuffix.meaning}" (tap to remove)`;
+        } else {
+          slotSuffixEl.className = 'forge-slot p-3 text-center flex flex-col items-center justify-center';
+          slotSuffixTextEl.textContent = '+ None';
+          slotSuffixTextEl.className = 'font-display text-2xl font-bold text-white/50';
+          slotSuffixMeaningEl.textContent = 'Optional purple tile';
+        }
+
+        // Build dictionary data
+        const data = buildFrankenWordData(selectedPrefix, selectedRoot, selectedSuffix, sentenceSeed);
+
+        // Live color-coded preview in chamber
+        const preText = selectedPrefix ? (selectedPrefix.id === 'com' && selectedRoot.text.startsWith('p') ? 'com' : selectedPrefix.text) : '';
+        const sufText = selectedSuffix ? selectedSuffix.text : '';
+        liveWordPreviewEl.innerHTML =
+          (preText ? `<span class="text-blue-300">${preText}</span>` : '') +
+          `<span class="text-amber-300">${selectedRoot.text}</span>` +
+          (sufText ? `<span class="text-purple-300">${sufText}</span>` : '');
+
+        // Populate Dictionary Card
+        dictWordEl.textContent = data.word;
+        dictPronunciationEl.textContent = data.pronunciation;
+        dictPosEl.textContent = data.pos;
+        dictDefinitionEl.textContent = data.definition;
+        dictEtymologyEl.innerHTML = data.etymologyHtml;
+        realWordBannerEl.classList.toggle('hidden', !data.isReal);
+
+        // Use custom sentence if student typed one, otherwise generated silly sentence
+        const customText = customSentenceInput.value.trim();
+        if (customText) {
+          dictSentenceEl.textContent = `"${customText}"`;
+        } else {
+          dictSentenceEl.innerHTML = data.sentenceHtml;
+        }
+
+        if (withZap) {
+          dictionaryCardEl.classList.remove('animate-zap');
+          void dictionaryCardEl.offsetWidth;
+          dictionaryCardEl.classList.add('animate-zap');
+          playZapSound();
+          launchSparks();
+        }
+      }
+
+      /* -------------------------------------------------
+         7. SAVED FRANKEN-DICTIONARY SHELF
+         ------------------------------------------------- */
+      function showToast(msg) {
+        toastMsgEl.textContent = msg;
+        toastMsgEl.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toastMsgEl.classList.add('hidden');
+        }, 2400);
+      }
+
+      function renderSavedShelf() {
+        savedCountEl.textContent = savedWords.length;
+        savedEmptyEl.classList.toggle('hidden', savedWords.length > 0);
+        clearSavedBtn.classList.toggle('hidden', savedWords.length === 0);
+
+        savedGridEl.innerHTML = '';
+        savedWords.forEach((entry, idx) => {
+          const card = document.createElement('div');
+          card.className = 'dictionary-paper p-4 cursor-pointer hover:border-purple-400 transition';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div class="font-dict text-xl font-black text-stone-900 break-all">${entry.word}</div>
+              <button
+                type="button"
+                data-remove="${idx}"
+                class="no-print text-xs font-extrabold text-stone-400 hover:text-red-600 px-1.5 py-0.5 rounded cursor-pointer"
+                title="Remove word"
+              >✕</button>
+            </div>
+            <div class="text-xs font-mono text-stone-500 mb-1.5">
+              ${entry.pronunciation} • <span class="font-dict italic text-purple-800">${entry.pos}</span>
+            </div>
+            <div class="font-dict text-xs sm:text-sm text-stone-800 mb-2">
+              <strong>1.</strong> ${entry.definition}
+            </div>
+            <div class="text-[11px] font-bold text-stone-500 mb-1.5">${entry.etymologyPlain}</div>
+            <div class="font-dict italic text-xs text-stone-600 border-l-2 border-lime-500 pl-2">
+              ${entry.sentencePlain}
+            </div>
+          `;
+
+          card.addEventListener('click', (e) => {
+            if (e.target.dataset.remove !== undefined) {
+              savedWords.splice(idx, 1);
+              renderSavedShelf();
+              return;
+            }
+            // Reload this Franken-word into the workbench
+            selectedPrefix = entry.prefixId ? PREFIXES.find((p) => p.id === entry.prefixId) : null;
+            selectedRoot = ROOTS.find((r) => r.id === entry.rootId);
+            selectedSuffix = entry.suffixId ? SUFFIXES.find((s) => s.id === entry.suffixId) : null;
+            customSentenceInput.value = entry.customSentence || '';
+            updateUI(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+
+          savedGridEl.appendChild(card);
+        });
+      }
+
+      /* -------------------------------------------------
+         8. BUTTON EVENT LISTENERS
+         ------------------------------------------------- */
+      // Tap slots to clear optional prefix/suffix
+      slotPrefixEl.addEventListener('click', () => {
+        if (selectedPrefix) {
+          selectedPrefix = null;
+          playPopSound(340);
+          updateUI(false);
+        }
+      });
+
+      slotSuffixEl.addEventListener('click', () => {
+        if (selectedSuffix) {
+          selectedSuffix = null;
+          playPopSound(340);
+          updateUI(false);
+        }
+      });
+
+      document.getElementById('none-prefix-btn').addEventListener('click', () => {
+        selectedPrefix = null;
+        updateUI(false);
+      });
+
+      document.getElementById('none-suffix-btn').addEventListener('click', () => {
+        selectedSuffix = null;
+        updateUI(false);
+      });
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        selectedPrefix = null;
+        selectedSuffix = null;
+        customSentenceInput.value = '';
+        playPopSound(320);
+        updateUI(false);
+      });
+
+      document.getElementById('random-btn').addEventListener('click', () => {
+        selectedPrefix = PREFIXES[Math.floor(Math.random() * PREFIXES.length)];
+        selectedRoot = ROOTS[Math.floor(Math.random() * ROOTS.length)];
+        selectedSuffix = SUFFIXES[Math.floor(Math.random() * SUFFIXES.length)];
+        sentenceSeed = Math.floor(Math.random() * 20);
+        customSentenceInput.value = '';
+        updateUI(true);
+      });
+
+      document.getElementById('forge-btn').addEventListener('click', () => {
+        sentenceSeed++;
+        updateUI(true);
+        showToast(`⚡ IT'S ALIVE! You forged "${dictWordEl.textContent}"!`);
+      });
+
+      document.getElementById('reroll-sentence-btn').addEventListener('click', () => {
+        customSentenceInput.value = '';
+        sentenceSeed++;
+        playPopSound(600);
+        updateUI(false);
+      });
+
+      customSentenceInput.addEventListener('input', () => {
+        const val = customSentenceInput.value.trim();
+        if (val) {
+          dictSentenceEl.textContent = `"${val}"`;
+        } else {
+          const data = buildFrankenWordData(selectedPrefix, selectedRoot, selectedSuffix, sentenceSeed);
+          dictSentenceEl.innerHTML = data.sentenceHtml;
+        }
+      });
+
+      document.getElementById('save-word-btn').addEventListener('click', () => {
+        const data = buildFrankenWordData(selectedPrefix, selectedRoot, selectedSuffix, sentenceSeed);
+        const customText = customSentenceInput.value.trim();
+        const entry = {
+          ...data,
+          sentencePlain: customText ? `"${customText}"` : data.sentencePlain,
+          customSentence: customText,
+          prefixId: selectedPrefix ? selectedPrefix.id : null,
+          rootId: selectedRoot.id,
+          suffixId: selectedSuffix ? selectedSuffix.id : null
+        };
+
+        // Avoid exact duplicate word spam
+        if (savedWords.some((w) => w.word === entry.word && w.sentencePlain === entry.sentencePlain)) {
+          showToast(`📚 "${entry.word}" is already on your dictionary shelf!`);
+          return;
+        }
+
+        savedWords.unshift(entry);
+        playPopSound(740);
+        renderSavedShelf();
+        showToast(`⭐ Saved "${entry.word}" to My Franken-Dictionary!`);
+      });
+
+      // Safe Clipboard Copy using execCommand for iframe compatibility
+      document.getElementById('copy-entry-btn').addEventListener('click', () => {
+        const data = buildFrankenWordData(selectedPrefix, selectedRoot, selectedSuffix, sentenceSeed);
+        const customText = customSentenceInput.value.trim();
+        const sentence = customText ? `"${customText}"` : data.sentencePlain;
+        const textToCopy =
+          `${data.word} ${data.pronunciation} (${data.pos})\n` +
+          `1. ${data.definition}\n` +
+          `Word Parts: ${data.etymologyPlain}\n` +
+          `Example: ${sentence}`;
+
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = textToCopy;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('📋 Dictionary entry copied to clipboard!');
+        } catch (err) {
+          showToast('⚠️ Could not copy automatically—select the text on the card!');
+        }
+      });
+
+      document.getElementById('print-btn').addEventListener('click', () => {
+        window.print();
+      });
+
+      clearSavedBtn.addEventListener('click', () => {
+        savedWords = [];
+        renderSavedShelf();
+        showToast('🧹 Franken-Dictionary shelf cleared!');
+      });
+
+      document.getElementById('sound-btn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('sound-label').textContent = soundEnabled ? 'Lab FX On' : 'Lab FX Off';
+        if (soundEnabled) playPopSound(580);
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        updateUI(false);
+        renderSavedShelf();
+      });
+    })();
+  </script>
+</body>
+</html>
