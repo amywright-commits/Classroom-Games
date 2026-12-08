@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spicy Word Dissection Lab: Lessons 1–3</title>
+  <!-- Load Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Fredoka (playful display) & Inter (crisp readable UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       SPICY WORD DISSECTION LAB THEME
+       ========================================= */
+    :root {
+      --bg-cream: #fffdf5;
+      --dot-gold: #f5b971;
+      --tray-bg: #f0fdfa;
+      --tray-border: #5eead4;
+      --spicy-orange: #ea580c;
+      --ink-dark: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(var(--dot-gold) 1.6px, transparent 1.6px);
+      background-size: 26px 26px;
+      color: var(--ink-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    /* Main Lab Card */
+    .lab-card {
+      background: #ffffff;
+      border: 3px solid #fdba74;
+      border-radius: 1.75rem;
+      box-shadow: 0 12px 30px rgba(234, 88, 12, 0.1);
+    }
+
+    /* Dissection Tray (Steel/Mint Lab Surface) */
+    .dissection-tray {
+      position: relative;
+      background:
+        linear-gradient(to right, rgba(20, 184, 166, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 184, 166, 0.08) 1px, transparent 1px),
+        linear-gradient(135deg, #f0fdfa 0%, #ecfeff 100%);
+      background-size: 24px 24px, 24px 24px, 100% 100%;
+      border: 3px solid var(--tray-border);
+      border-radius: 1.5rem;
+      box-shadow: inset 0 4px 14px rgba(15, 118, 110, 0.09);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    /* Hide default cursor on mouse devices inside the tray so our SVG scalpel shines */
+    @media (hover: hover) and (pointer: fine) {
+      .dissection-tray.scalpel-active,
+      .dissection-tray.scalpel-active * {
+        cursor: none !important;
+      }
+    }
+
+    /* Floating SVG Dissection Scalpel */
+    #scalpel-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 54px;
+      height: 54px;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      transform: translate(-100px, -100px);
+      transition: opacity 0.12s ease;
+      filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.25));
+    }
+
+    #scalpel-cursor.visible {
+      opacity: 1;
+    }
+
+    /* Slash Trail Canvas inside Tray */
+    #slash-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Word Segments & Letter Tiles */
+    .word-stage {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      min-height: 118px;
+      padding: 1.5rem 0.75rem;
+    }
+
+    .letter-tile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.6rem, 4.4vw, 3.1rem);
+      line-height: 1;
+      padding: 0.55rem 0.18rem;
+      min-width: clamp(1.5rem, 3.5vw, 2.55rem);
+      background: #ffffff;
+      color: #0f172a;
+      border-top: 3px solid #cbd5e1;
+      border-bottom: 5px solid #94a3b8;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .letter-tile.seg-start {
+      border-left: 3px solid #cbd5e1;
+      border-top-left-radius: 0.9rem;
+      border-bottom-left-radius: 0.9rem;
+      padding-left: 0.45rem;
+    }
+
+    .letter-tile.seg-end {
+      border-right: 3px solid #cbd5e1;
+      border-top-right-radius: 0.9rem;
+      border-bottom-right-radius: 0.9rem;
+      padding-right: 0.45rem;
+    }
+
+    /* Color-coded after full dissection */
+    .segment-group {
+      display: inline-flex;
+      align-items: center;
+      transition: margin 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s ease;
+    }
+
+    .segment-group.sliced-apart {
+      margin: 0.35rem 0.5rem;
+      animation: popSplit 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .segment-group.role-prefix .letter-tile {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      color: #1e3a8a;
+    }
+    .segment-group.role-root .letter-tile {
+      background: #fffbeb;
+      border-color: #fbbf24;
+      color: #78350f;
+    }
+    .segment-group.role-suffix .letter-tile {
+      background: #faf5ff;
+      border-color: #c084fc;
+      color: #581c87;
+    }
+    .segment-group.role-bonus .letter-tile {
+      background: #f0fdf4;
+      border-color: #4ade80;
+      color: #14532d;
+    }
+
+    /* Cut Seam Hitbox between letters */
+    .cut-seam {
+      position: relative;
+      width: clamp(12px, 1.8vw, 18px);
+      height: clamp(56px, 9vw, 82px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      transition: width 0.25s ease;
+    }
+
+    .cut-seam::before {
+      content: '';
+      width: 2px;
+      height: 76%;
+      border-left: 2px dashed rgba(148, 163, 184, 0.55);
+      transition: all 0.16s ease;
+    }
+
+    .cut-seam:hover::before,
+    .cut-seam.hint-glow::before {
+      border-left: 3px dashed #f97316;
+      height: 100%;
+      filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.65));
+    }
+
+    .cut-seam.hint-glow::after {
+      content: '✂️';
+      position: absolute;
+      top: -18px;
+      font-size: 0.85rem;
+      animation: bounceTiny 0.8s infinite alternate;
+    }
+
+    .cut-seam.wrong-flash::before {
+      border-left: 4px solid #ef4444;
+      height: 100%;
+    }
+
+    /* Specimen Analysis Cards (Phase 2) */
+    .specimen-card {
+      border-radius: 1.25rem;
+      border: 2.5px solid #e2e8f0;
+      background: #ffffff;
+      padding: 1rem;
+      transition: all 0.2s ease;
+    }
+    .specimen-card.active-target {
+      border-color: #ea580c;
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.18);
+      transform: translateY(-2px);
+    }
+    .specimen-card.solved {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    /* Choice Buttons in Phase 2 */
+    .meaning-btn {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 1rem;
+      padding: 0.85rem 1rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #1e293b;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .meaning-btn:hover:not(:disabled) {
+      border-color: #fb923c;
+      background: #fff7ed;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(234, 88, 12, 0.12);
+    }
+    .meaning-btn.wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+      animation: gentleShake 0.38s ease;
+    }
+
+    /* Filter Pills */
+    .filter-pill {
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: linear-gradient(135deg, #ea580c, #dc2626);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.24);
+    }
+
+    /* Role Badges */
+    .badge-prefix { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .badge-root   { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .badge-suffix { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+    .badge-bonus  { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+
+    /* Animations */
+    @keyframes popSplit {
+      0% { transform: scale(0.92); }
+      55% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes bounceTiny {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-5px); }
+    }
+
+    @keyframes fadeSlide {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-slide {
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    .shake-tray {
+      animation: gentleShake 0.35s ease;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 55;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-200 selection:text-orange-950">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Custom Floating SVG Dissection Scalpel Cursor -->
+  <div id="scalpel-cursor" aria-hidden="true">
+    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+      <!-- Metallic Blade pointing bottom-left (hot spot near tip) -->
+      <path d="M5 59 L25 32 L32 39 L15 56 C11 59 7 60 5 59 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- Shiny Blade Edge -->
+      <path d="M7 57 L24 35" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+      <!-- Scalpel Collar -->
+      <path d="M24 31 L33 40 L37 36 L28 27 Z" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+      <!-- Spicy Teal/Orange Ergonomic Handle -->
+      <path d="M29 26 L51 6 C54 3 58 4 60 6 C62 8 61 12 58 15 L38 35 Z" fill="#0d9488" stroke="#115e59" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- Grip Ridges -->
+      <path d="M37 22 L42 27 M42 17 L47 22 M47 12 L52 17" stroke="#99f6e4" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-teal-800 bg-teal-100 border border-teal-300 px-3 py-0.5 rounded-full mb-1.5">
+          <span>🔬 Lessons 1, 2 &amp; 3 Combined</span>
+          <span>•</span>
+          <span>24 Word Parts</span>
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold text-orange-600 flex items-center gap-2 leading-tight">
+          <span aria-hidden="true">🔪🌶️</span>
+          <span>Word Dissection Lab</span>
+        </h1>
+        <p class="text-sm sm:text-base font-bold text-gray-700 mt-0.5">
+          Swipe your scalpel to slice multi-part words, then identify each prefix, root, and suffix!
+        </p>
+      </div>
+
+      <!-- Header Buttons & Score -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="open-guide-btn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-white border-2 border-teal-300 hover:bg-teal-50 text-teal-900 font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+        >
+          📖 All 24 Parts Guide
+        </button>
+
+        <button
+          id="sound-btn"
+          type="button"
+          class="px-3 py-2 rounded-xl bg-white border-2 border-orange-200 hover:bg-orange-50 text-gray-800 font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+          aria-label="Toggle sound effects"
+        >
+          <span id="sound-icon">🔊</span>
+        </button>
+
+        <div class="bg-white border-2 border-orange-300 rounded-2xl px-4 py-1.5 font-display text-lg sm:text-xl font-bold text-orange-600 shadow-sm">
+          Score: <span id="score-display">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mode Filter Pills -->
+    <div class="flex flex-wrap items-center gap-2 mb-5">
+      <button type="button" data-filter="all" class="filter-pill active px-3.5 py-2 rounded-xl border-2 border-orange-200 bg-white text-gray-800 font-extrabold text-xs sm:text-sm">
+        🔥 All Multi-Part Words (22)
+      </button>
+      <button type="button" data-filter="pure" class="filter-pill px-3.5 py-2 rounded-xl border-2 border-orange-200 bg-white text-gray-800 font-extrabold text-xs sm:text-sm">
+        🌶️ Pure L1–L3 Combos (13)
+      </button>
+      <button type="button" data-filter="bonus" class="filter-pill px-3.5 py-2 rounded-xl border-2 border-orange-200 bg-white text-gray-800 font-extrabold text-xs sm:text-sm">
+        ✨ Mix with New Bonus Parts (9)
+      </button>
+      <button type="button" data-filter="boss" class="filter-pill px-3.5 py-2 rounded-xl border-2 border-orange-200 bg-white text-gray-800 font-extrabold text-xs sm:text-sm">
+        🏆 3+ Part Extra Spicy
+      </button>
+    </div>
+
+    <!-- =================================================
+         MAIN DISSECTION LAB WORKBENCH
+         ================================================= -->
+    <main id="lab-card" class="lab-card p-4 sm:p-7 md:p-8">
+
+      <!-- Progress Bar & Specimen Counter -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-xs sm:text-sm font-extrabold text-slate-500">
+        <div>
+          SPECIMEN <span id="q-current" class="text-slate-800">1</span> OF <span id="q-total" class="text-slate-800">22</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="cuts-status" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900">
+            ✂️ Cuts Left: <span id="cuts-left">2</span>
+          </span>
+          <span>🔥 Streak: <span id="streak-display" class="text-orange-600">0</span></span>
+        </div>
+      </div>
+
+      <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden mb-5">
+        <div
+          id="progress-bar"
+          class="h-full bg-gradient-to-r from-teal-400 via-orange-500 to-red-500 rounded-full transition-all duration-300"
+          style="width: 5%;"
+        ></div>
+      </div>
+
+      <!-- Context Clue Banner -->
+      <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl px-4 py-3 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="text-sm sm:text-base font-semibold text-amber-950">
+          <span class="font-extrabold text-amber-700 mr-1">📋 Lab Clue:</span>
+          <span id="word-clue">...</span>
+        </div>
+        <div id="part-count-badge" class="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-amber-300 text-xs font-extrabold text-amber-900">
+          3 Word Parts
+        </div>
+      </div>
+
+      <!-- THE DISSECTION TRAY (SWIPE OR TAP TO SLICE!) -->
+      <div id="dissection-tray" class="dissection-tray scalpel-active mb-4">
+        <canvas id="slash-canvas" aria-hidden="true"></canvas>
+
+        <!-- Tray Top Label -->
+        <div class="flex items-center justify-between px-4 pt-3 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-teal-700/80">
+          <span id="tray-instruction">🔪 Drag scalpel across a dashed line (or tap it) to slice!</span>
+          <span id="phase-pill" class="px-2.5 py-0.5 rounded-full bg-teal-600 text-white">Step 1: Slice</span>
+        </div>
+
+        <!-- Word Tiles Stage -->
+        <div id="word-stage" class="word-stage">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Tray Bottom Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 pb-3 pt-1">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold">
+            <span class="px-2 py-0.5 rounded-full badge-prefix">Prefix</span>
+            <span class="px-2 py-0.5 rounded-full badge-root">Root</span>
+            <span class="px-2 py-0.5 rounded-full badge-suffix">Suffix</span>
+            <span class="px-2 py-0.5 rounded-full badge-bonus">✨ Bonus Part</span>
+          </div>
+
+          <button
+            id="cut-hint-btn"
+            type="button"
+            class="relative z-30 px-3 py-1.5 rounded-xl bg-white/90 hover:bg-amber-100 border-2 border-teal-300 text-teal-900 font-extrabold text-xs shadow-sm transition cursor-pointer"
+          >
+            💡 Hint Cut
+          </button>
+        </div>
+      </div>
+
+      <!-- Instant Lab Feedback Strip -->
+      <div
+        id="feedback-box"
+        role="status"
+        aria-live="polite"
+        class="rounded-2xl px-4 py-3 mb-5 border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-sm sm:text-base flex items-center gap-2.5"
+      >
+        <span id="feedback-icon" class="text-xl shrink-0">🔬</span>
+        <span id="feedback-text">Slice the word into its prefix, root, and suffix!</span>
+      </div>
+
+      <!-- =================================================
+           STEP 2: SPECIMEN ANALYSIS (REVEALED AFTER SLICING)
+           ================================================= -->
+      <div id="analysis-panel" class="hidden animate-fade-slide">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+            🧪 Step 2: Identify Each Word Part!
+          </h2>
+          <span class="text-xs sm:text-sm font-bold text-slate-500">
+            Pick the meaning for the highlighted piece
+          </span>
+        </div>
+
+        <!-- Specimen Cards Row -->
+        <div id="specimen-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Meaning Choices Tray -->
+        <div id="meaning-choices-wrap" class="bg-orange-50/70 border-2 border-orange-200 rounded-2xl p-4 mb-5">
+          <div id="meaning-prompt" class="text-sm sm:text-base font-extrabold text-orange-950 mb-3">
+            What does <span class="underline">...</span> mean?
+          </div>
+          <div id="meaning-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Complete Word Anatomy Report (Shown when all parts solved) -->
+        <div id="anatomy-report" class="hidden rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-4 sm:p-5 mb-5 animate-fade-slide">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-1">
+            ✅ Dissection Complete — Word Formula
+          </div>
+          <div id="anatomy-formula" class="text-base sm:text-lg font-black text-emerald-950 mb-1"></div>
+          <div id="anatomy-definition" class="text-sm sm:text-base font-semibold text-emerald-900"></div>
+        </div>
+
+        <!-- Next Specimen Button -->
+        <div class="flex justify-end">
+          <button
+            id="next-btn"
+            type="button"
+            class="hidden px-6 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-sm sm:text-base shadow-md transition cursor-pointer"
+          >
+            Next Specimen →
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- =================================================
+         SUMMARY CARD (END OF LAB SESSION)
+         ================================================= -->
+    <section id="summary-card" class="hidden lab-card p-6 sm:p-10 text-center animate-fade-slide">
+      <div class="text-6xl mb-3">🏆🔬🌶️</div>
+      <h2 class="font-display text-3xl sm:text-4xl font-bold text-orange-600 mb-2">
+        Master Word Surgeon!
+      </h2>
+      <p id="summary-subtitle" class="text-gray-700 font-bold text-base sm:text-lg mb-6">
+        You dissected every specimen in the lab!
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto mb-7">
+        <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase text-orange-700">Final Score</div>
+          <div id="final-score" class="text-2xl font-black text-gray-900 mt-1">0</div>
+        </div>
+        <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase text-teal-700">Words Dissected</div>
+          <div id="final-words" class="text-2xl font-black text-gray-900 mt-1">0</div>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase text-amber-700">Best Streak</div>
+          <div id="final-streak" class="text-2xl font-black text-gray-900 mt-1">0</div>
+        </div>
+      </div>
+
+      <button
+        id="play-again-btn"
+        type="button"
+        class="px-7 py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-base shadow-md transition cursor-pointer"
+      >
+        🔀 Dissect Again (Shuffled)
+      </button>
+    </section>
+
+    <footer class="mt-6 text-center text-xs sm:text-sm text-gray-500 font-semibold">
+      🌶️ Covers all 24 word parts from Lessons 1, 2 &amp; 3 • Drag across letters or tap seams to slice!
+    </footer>
+  </div>
+
+  <!-- =================================================
+       REFERENCE MODAL: ALL 24 WORD PARTS (LESSONS 1–3)
+       ================================================= -->
+  <div
+    id="guide-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="guide-title"
+  >
+    <div class="bg-white border-3 border-teal-400 rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-fade-slide">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-teal-100 bg-teal-50">
+        <div>
+          <h2 id="guide-title" class="font-display text-2xl font-bold text-teal-900">
+            📖 All 24 Word Parts (Lessons 1–3)
+          </h2>
+          <p class="text-xs sm:text-sm font-semibold text-teal-800">
+            Your complete field guide for slicing &amp; decoding words
+          </p>
+        </div>
+        <button
+          id="close-guide-btn"
+          type="button"
+          class="w-10 h-10 rounded-xl bg-white border-2 border-teal-300 hover:bg-teal-100 font-black text-teal-900 text-lg cursor-pointer"
+          aria-label="Close guide"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="guide-content" class="p-4 sm:p-6 overflow-y-auto space-y-5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================
+       JAVASCRIPT: ALL 24 WORD PARTS + SCALPEL DISSECTION ENGINE
+       ================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------
+         1. COMPLETE LESSONS 1–3 WORD PARTS CATALOG (24 PARTS)
+         ------------------------------------------------- */
+      const CATALOG = {
+        // --- PREFIXES (5) ---
+        com:  { label: 'com/con-', variants: 'col/cor/co/cog', role: 'Prefix', meaning: 'together; with', lessons: 'L1, L2, L3' },
+        re:   { label: 're-',      variants: '',               role: 'Prefix', meaning: 'again (or back)', lessons: 'L1' },
+        dis:  { label: 'dis-',     variants: '',               role: 'Prefix', meaning: 'lack of (or apart)', lessons: 'L1' },
+        ex:   { label: 'ex-',      variants: '',               role: 'Prefix', meaning: 'out', lessons: 'L2' },
+        pre:  { label: 'pre-',     variants: '',               role: 'Prefix', meaning: 'before', lessons: 'L3' },
+
+        // --- ROOTS (13) ---
+        sta:   { label: 'sta',      variants: 'stare',         role: 'Root', meaning: 'to stand', lessons: 'L1' },
+        tract: { label: 'tract',    variants: 'trahere',       role: 'Root', meaning: 'to pull', lessons: 'L1, L2' },
+        sign:  { label: 'sign',     variants: 'signum',        role: 'Root', meaning: 'to place a mark', lessons: 'L1' },
+        ped:   { label: 'ped',      variants: 'pēs',           role: 'Root', meaning: 'foot', lessons: 'L1' },
+        cept:  { label: 'cept',     variants: 'capere',        role: 'Root', meaning: 'to take', lessons: 'L1' },
+        val:   { label: 'val',      variants: 'valere',        role: 'Root', meaning: 'worthy', lessons: 'L2' },
+        port:  { label: 'port',     variants: 'portare',       role: 'Root', meaning: 'to carry', lessons: 'L2' },
+        equa:  { label: 'equa',     variants: 'equi / aequus', role: 'Root', meaning: 'same; equal', lessons: 'L2' },
+        duct:  { label: 'duc/duct', variants: 'ducere',        role: 'Root', meaning: 'to lead', lessons: 'L2' },
+        vis:   { label: 'vis/vid',  variants: '',              role: 'Root', meaning: 'to look or see', lessons: 'L3' },
+        serve: { label: 'serve',    variants: 'serv',          role: 'Root', meaning: 'to keep or protect', lessons: 'L3' },
+        vive:  { label: 'vive',     variants: 'viv',           role: 'Root', meaning: 'to live', lessons: 'L3' },
+        vore:  { label: 'vore',     variants: '',              role: 'Root', meaning: 'to eat', lessons: 'L3' },
+
+        // --- SUFFIXES (6) ---
+        ion:  { label: '-ion',  variants: '-tion / -ation (noun)', role: 'Suffix', meaning: 'the act or process of', lessons: 'L1, L3' },
+        ly:   { label: '-ly',   variants: '(adj/adv)',             role: 'Suffix', meaning: 'having the quality of', lessons: 'L1' },
+        ment: { label: '-ment', variants: '(noun)',                role: 'Suffix', meaning: 'result of an action', lessons: 'L1' },
+        ian:  { label: '-ian',  variants: '(noun)',                role: 'Suffix', meaning: 'one who', lessons: 'L1' },
+        al:   { label: '-al',   variants: '(adj)',                 role: 'Suffix', meaning: 'relating to', lessons: 'L2' },
+        ic:   { label: '-ic',   variants: '(adj)',                 role: 'Suffix', meaning: 'relating to; like', lessons: 'L3' }
+      };
+
+      /* -------------------------------------------------
+         2. MULTI-PART DISSECTION SPECIMENS (22 WORDS)
+         Covers EVERY SINGLE ONE of the 24 L1–L3 parts!
+         ------------------------------------------------- */
+      const SPECIMENS = [
+        // --- PURE L1–L3 COMBO WORDS (13) ---
+        {
+          word: 'extraction',
+          clue: 'The dentist performed a careful tooth extraction.',
+          definition: 'The act or process of pulling something out.',
+          hasBonus: false,
+          parts: [
+            { text: 'ex', partId: 'ex', role: 'Prefix' },
+            { text: 'tract', partId: 'tract', role: 'Root' },
+            { text: 'ion', partId: 'ion', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'distraction',
+          clue: 'A loud siren outside was a big distraction during the quiz.',
+          definition: 'The act of pulling your attention away (lack of focus).',
+          hasBonus: false,
+          parts: [
+            { text: 'dis', partId: 'dis', role: 'Prefix' },
+            { text: 'tract', partId: 'tract', role: 'Root' },
+            { text: 'ion', partId: 'ion', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'contraction',
+          clue: 'When a muscle does a contraction, its fibers pull tightly together.',
+          definition: 'The act or process of pulling together.',
+          hasBonus: false,
+          parts: [
+            { text: 'con', partId: 'com', role: 'Prefix' },
+            { text: 'tract', partId: 'tract', role: 'Root' },
+            { text: 'ion', partId: 'ion', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'retraction',
+          clue: 'The newspaper printed a retraction to pull back its mistake.',
+          definition: 'The act or process of pulling back again.',
+          hasBonus: false,
+          parts: [
+            { text: 're', partId: 're', role: 'Prefix' },
+            { text: 'tract', partId: 'tract', role: 'Root' },
+            { text: 'ion', partId: 'ion', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'preservation',
+          clue: 'National parks focus on the preservation of ancient redwood forests.',
+          definition: 'The act or process of keeping and protecting beforehand.',
+          hasBonus: false,
+          parts: [
+            { text: 'pre', partId: 'pre', role: 'Prefix' },
+            { text: 'serv', partId: 'serve', role: 'Root' },
+            { text: 'ation', partId: 'ion', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'conservation',
+          clue: 'Our class joined a water conservation effort to protect local lakes.',
+          definition: 'The act or process of keeping and protecting together.',
+          hasBonus: false,
+          parts: [
+            { text: 'con', partId: 'com', role: 'Prefix' },
+            { text: 'serv', partId: 'serve', role: 'Root' },
+            { text: 'ation', partId: 'ion', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'revision',
+          clue: 'During revision, you look over your story again to make it stronger.',
+          definition: 'The act or process of looking at or seeing something again.',
+          hasBonus: false,
+          parts: [
+            { text: 're', partId: 're', role: 'Prefix' },
+            { text: 'vis', partId: 'vis', role: 'Root' },
+            { text: 'ion', partId: 'ion', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'revival',
+          clue: 'The classic board game enjoyed a huge revival at our school.',
+          definition: 'Relating to bringing something back to life again.',
+          hasBonus: false,
+          parts: [
+            { text: 're', partId: 're', role: 'Prefix' },
+            { text: 'viv', partId: 'vive', role: 'Root' },
+            { text: 'al', partId: 'al', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'reception',
+          clue: 'The hotel reception desk welcomes and takes in arriving guests.',
+          definition: 'The act or process of taking or receiving back.',
+          hasBonus: false,
+          parts: [
+            { text: 're', partId: 're', role: 'Prefix' },
+            { text: 'cept', partId: 'cept', role: 'Root' },
+            { text: 'ion', partId: 'ion', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'exception',
+          clue: 'Everyone brought a lunch with the exception of Leo, who bought pizza.',
+          definition: 'The act of taking someone or something out of a group.',
+          hasBonus: false,
+          parts: [
+            { text: 'ex', partId: 'ex', role: 'Prefix' },
+            { text: 'cept', partId: 'cept', role: 'Root' },
+            { text: 'ion', partId: 'ion', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'conduction',
+          clue: 'Heat moves through a metal spoon by conduction.',
+          definition: 'The act or process of leading energy together through something.',
+          hasBonus: false,
+          parts: [
+            { text: 'con', partId: 'com', role: 'Prefix' },
+            { text: 'duct', partId: 'duct', role: 'Root' },
+            { text: 'ion', partId: 'ion', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'exportation',
+          clue: 'The harbor is busy with the exportation of grain to other countries.',
+          definition: 'The act or process of carrying goods out.',
+          hasBonus: false,
+          parts: [
+            { text: 'ex', partId: 'ex', role: 'Prefix' },
+            { text: 'port', partId: 'port', role: 'Root' },
+            { text: 'ation', partId: 'ion', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'station',
+          clue: 'Commuters waited at the train station for the morning express.',
+          definition: 'The act or place of standing still.',
+          hasBonus: false,
+          parts: [
+            { text: 'sta', partId: 'sta', role: 'Root' },
+            { text: 'tion', partId: 'ion', role: 'Suffix' }
+          ]
+        },
+
+        // --- MIXED WITH NEW BONUS PARTS (9) ---
+        {
+          word: 'equivalent',
+          clue: 'In math, 1/2 and 2/4 are equivalent fractions.',
+          definition: 'Having the same or equal worth.',
+          hasBonus: true,
+          parts: [
+            { text: 'equi', partId: 'equa', role: 'Root' },
+            { text: 'val', partId: 'val', role: 'Root' },
+            { text: 'ent', bonus: true, role: 'Bonus', bonusMeaning: 'being / having (suffix)' }
+          ]
+        },
+        {
+          word: 'bipedal',
+          clue: 'Humans and ostriches are bipedal creatures that walk on two legs.',
+          definition: 'Relating to having two feet.',
+          hasBonus: true,
+          parts: [
+            { text: 'bi', bonus: true, role: 'Bonus', bonusMeaning: 'two (prefix)' },
+            { text: 'ped', partId: 'ped', role: 'Root' },
+            { text: 'al', partId: 'al', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'assignment',
+          clue: 'Ms. Bydlon posted our reading assignment on the board.',
+          definition: 'The result of placing a mark or task onto someone.',
+          hasBonus: true,
+          parts: [
+            { text: 'as', bonus: true, role: 'Bonus', bonusMeaning: 'to / toward (prefix)' },
+            { text: 'sign', partId: 'sign', role: 'Root' },
+            { text: 'ment', partId: 'ment', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'omnivore',
+          clue: 'A black bear is an omnivore that eats berries, insects, and fish.',
+          definition: 'A creature that eats all kinds of food.',
+          hasBonus: true,
+          parts: [
+            { text: 'omni', bonus: true, role: 'Bonus', bonusMeaning: 'all (root)' },
+            { text: 'vore', partId: 'vore', role: 'Root' }
+          ]
+        },
+        {
+          word: 'technician',
+          clue: 'The sound technician tested every microphone before the concert.',
+          definition: 'One who works with skills relating to technology.',
+          hasBonus: true,
+          parts: [
+            { text: 'techn', bonus: true, role: 'Bonus', bonusMeaning: 'skill / craft (root)' },
+            { text: 'ic', partId: 'ic', role: 'Suffix' },
+            { text: 'ian', partId: 'ian', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'disorderly',
+          clue: 'After the windstorm, the patio chairs were scattered in a disorderly pile.',
+          definition: 'Having the quality of a lack of order.',
+          hasBonus: true,
+          parts: [
+            { text: 'dis', partId: 'dis', role: 'Prefix' },
+            { text: 'order', bonus: true, role: 'Bonus', bonusMeaning: 'arrangement (root)' },
+            { text: 'ly', partId: 'ly', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'aqueduct',
+          clue: 'Ancient Roman engineers built a stone aqueduct to bring mountain water to town.',
+          definition: 'A channel that leads water.',
+          hasBonus: true,
+          parts: [
+            { text: 'aque', bonus: true, role: 'Bonus', bonusMeaning: 'water (root)' },
+            { text: 'duct', partId: 'duct', role: 'Root' }
+          ]
+        },
+        {
+          word: 'transportation',
+          clue: 'Buses, trains, and ferries are all types of public transportation.',
+          definition: 'The act or process of carrying people or goods across distances.',
+          hasBonus: true,
+          parts: [
+            { text: 'trans', bonus: true, role: 'Bonus', bonusMeaning: 'across (prefix)' },
+            { text: 'port', partId: 'port', role: 'Root' },
+            { text: 'ation', partId: 'ion', role: 'Suffix' }
+          ]
+        },
+        {
+          word: 'prehistorically',
+          clue: 'BOSS WORD! Scientists study how continents shifted prehistorically.',
+          definition: 'In a way having the quality of relating to the time before written history!',
+          hasBonus: true,
+          parts: [
+            { text: 'pre', partId: 'pre', role: 'Prefix' },
+            { text: 'histor', bonus: true, role: 'Bonus', bonusMeaning: 'history (root)' },
+            { text: 'ic', partId: 'ic', role: 'Suffix' },
+            { text: 'al', partId: 'al', role: 'Suffix' },
+            { text: 'ly', partId: 'ly', role: 'Suffix' }
+          ]
+        }
+      ];
+
+      /* -------------------------------------------------
+         3. WEB AUDIO SOUND EFFECTS (SCALPEL SHING + CHIMES)
+         ------------------------------------------------- */
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'triangle', delay = 0, vol = 0.12) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + duration);
+        } catch (e) {}
+      }
+
+      function playSliceSound() {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(1150, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(360, ctx.currentTime + 0.11);
+          gain.gain.setValueAtTime(0.09, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.12);
+          // Metallic ping
+          playTone(1320, 0.08, 'sine', 0.02, 0.08);
+        } catch (e) {}
+      }
+
+      function playCorrectSound() {
+        playTone(523.25, 0.12, 'triangle', 0, 0.13);
+        playTone(659.25, 0.16, 'triangle', 0.08, 0.13);
+      }
+
+      function playWrongSound() {
+        playTone(205, 0.16, 'sine', 0, 0.11);
+      }
+
+      function playVictorySound() {
+        playTone(523.25, 0.14, 'triangle', 0, 0.14);
+        playTone(659.25, 0.14, 'triangle', 0.1, 0.14);
+        playTone(783.99, 0.14, 'triangle', 0.2, 0.14);
+        playTone(1046.5, 0.32, 'triangle', 0.3, 0.16);
+      }
+
+      /* -------------------------------------------------
+         4. CONFETTI CELEBRATION
+         ------------------------------------------------- */
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti() {
+        const colors = ['#14b8a6', '#f97316', '#f59e0b', '#10b981', '#3b82f6', '#a855f7'];
+        confettiPieces = Array.from({ length: 85 }, () => ({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 140,
+          w: 7 + Math.random() * 7,
+          h: 10 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2
+        }));
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        let frames = 0;
+        function animate() {
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          let active = 0;
+          for (const p of confettiPieces) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y < confettiCanvas.height + 30) {
+              active++;
+              confettiCtx.save();
+              confettiCtx.translate(p.x, p.y);
+              confettiCtx.rotate(p.rot);
+              confettiCtx.fillStyle = p.color;
+              confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              confettiCtx.restore();
+            }
+          }
+          frames++;
+          if (active > 0 && frames < 185) {
+            confettiAnimId = requestAnimationFrame(animate);
+          } else {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          }
+        }
+        animate();
+      }
+
+      /* -------------------------------------------------
+         5. SLASH TRAIL & FLOATING SCALPEL ENGINE
+         ------------------------------------------------- */
+      const trayEl = document.getElementById('dissection-tray');
+      const slashCanvas = document.getElementById('slash-canvas');
+      const slashCtx = slashCanvas.getContext('2d');
+      const scalpelEl = document.getElementById('scalpel-cursor');
+
+      let isSlicing = false;
+      let slashPoints = [];
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+
+      function resizeSlashCanvas() {
+        const rect = trayEl.getBoundingClientRect();
+        slashCanvas.width = rect.width;
+        slashCanvas.height = rect.height;
+      }
+      window.addEventListener('resize', resizeSlashCanvas);
+
+      function renderSlashTrail() {
+        slashCtx.clearRect(0, 0, slashCanvas.width, slashCanvas.height);
+        const now = performance.now();
+        slashPoints = slashPoints.filter((pt) => now - pt.t < 220);
+
+        if (slashPoints.length > 1) {
+          for (let i = 1; i < slashPoints.length; i++) {
+            const p0 = slashPoints[i - 1];
+            const p1 = slashPoints[i];
+            const age = (now - p1.t) / 220;
+            const alpha = Math.max(0, 1 - age);
+            slashCtx.beginPath();
+            slashCtx.moveTo(p0.x, p0.y);
+            slashCtx.lineTo(p1.x, p1.y);
+            slashCtx.strokeStyle = `rgba(249, 115, 22, ${alpha * 0.9})`;
+            slashCtx.lineWidth = Math.max(1.5, (1 - age) * 7);
+            slashCtx.lineCap = 'round';
+            slashCtx.stroke();
+          }
+        }
+        if (slashPoints.length > 0) {
+          requestAnimationFrame(renderSlashTrail);
+        }
+      }
+
+      function addSlashPoint(clientX, clientY) {
+        const rect = trayEl.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const wasEmpty = slashPoints.length === 0;
+        slashPoints.push({ x, y, t: performance.now() });
+        if (wasEmpty) requestAnimationFrame(renderSlashTrail);
+      }
+
+      function updateScalpelPosition(e) {
+        if (e.pointerType === 'touch') {
+          scalpelEl.classList.remove('visible');
+          return;
+        }
+        const dx = e.clientX - lastPointerX;
+        const tilt = isSlicing ? -26 : Math.max(-18, Math.min(18, dx * 0.7));
+        // Tip of the scalpel blade is near bottom-left (x: 5, y: 50)
+        scalpelEl.style.transform = `translate(${e.clientX - 6}px, ${e.clientY - 48}px) rotate(${tilt}deg)`;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+      }
+
+      trayEl.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'touch' && phase === 'slice') {
+          scalpelEl.classList.add('visible');
+          updateScalpelPosition(e);
+        }
+      });
+
+      trayEl.addEventListener('pointerleave', () => {
+        scalpelEl.classList.remove('visible');
+        isSlicing = false;
+      });
+
+      trayEl.addEventListener('pointerdown', (e) => {
+        if (phase !== 'slice') return;
+        // Ignore clicks on the Hint button
+        if (e.target.closest('#cut-hint-btn')) return;
+        isSlicing = true;
+        resizeSlashCanvas();
+        addSlashPoint(e.clientX, e.clientY);
+        updateScalpelPosition(e);
+        checkPointerHitSeam(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('pointerup', () => {
+        isSlicing = false;
+      });
+
+      trayEl.addEventListener('pointermove', (e) => {
+        updateScalpelPosition(e);
+        if (!isSlicing || phase !== 'slice') return;
+        addSlashPoint(e.clientX, e.clientY);
+        checkPointerHitSeam(e.clientX, e.clientY);
+      });
+
+      let lastWrongCutTime = 0;
+
+      function checkPointerHitSeam(clientX, clientY) {
+        const seams = wordStageEl.querySelectorAll('.cut-seam');
+        for (const seam of seams) {
+          const rect = seam.getBoundingClientRect();
+          // Generous vertical & horizontal hit area for smooth swiping
+          if (
+            clientX >= rect.left - 5 &&
+            clientX <= rect.right + 5 &&
+            clientY >= rect.top - 12 &&
+            clientY <= rect.bottom + 12
+          ) {
+            const cutIdx = parseInt(seam.dataset.cutIndex, 10);
+            attemptCut(cutIdx, seam);
+            break;
+          }
+        }
+      }
+
+      /* -------------------------------------------------
+         6. GAME STATE & DOM REFERENCES
+         ------------------------------------------------- */
+      const labCardEl = document.getElementById('lab-card');
+      const summaryCardEl = document.getElementById('summary-card');
+      const wordStageEl = document.getElementById('word-stage');
+      const wordClueEl = document.getElementById('word-clue');
+      const partCountBadgeEl = document.getElementById('part-count-badge');
+      const qCurrentEl = document.getElementById('q-current');
+      const qTotalEl = document.getElementById('q-total');
+      const cutsLeftEl = document.getElementById('cuts-left');
+      const progressBarEl = document.getElementById('progress-bar');
+      const scoreDisplayEl = document.getElementById('score-display');
+      const streakDisplayEl = document.getElementById('streak-display');
+      const phasePillEl = document.getElementById('phase-pill');
+      const trayInstructionEl = document.getElementById('tray-instruction');
+      const cutHintBtnEl = document.getElementById('cut-hint-btn');
+      const feedbackBoxEl = document.getElementById('feedback-box');
+      const feedbackIconEl = document.getElementById('feedback-icon');
+      const feedbackTextEl = document.getElementById('feedback-text');
+
+      const analysisPanelEl = document.getElementById('analysis-panel');
+      const specimenCardsEl = document.getElementById('specimen-cards');
+      const meaningChoicesWrapEl = document.getElementById('meaning-choices-wrap');
+      const meaningPromptEl = document.getElementById('meaning-prompt');
+      const meaningChoicesEl = document.getElementById('meaning-choices');
+      const anatomyReportEl = document.getElementById('anatomy-report');
+      const anatomyFormulaEl = document.getElementById('anatomy-formula');
+      const anatomyDefinitionEl = document.getElementById('anatomy-definition');
+      const nextBtnEl = document.getElementById('next-btn');
+
+      let activeFilter = 'all';
+      let deck = [];
+      let currentIdx = 0;
+      let score = 0;
+      let streak = 0;
+      let bestStreak = 0;
+      let phase = 'slice'; // 'slice' | 'analyze' | 'done'
+      let targetCuts = []; // array of character indices where valid cuts happen
+      let madeCuts = new Set();
+      let activePartIdx = 0; // which L1-L3 part is currently being quizzed
+      let solvedPartIndices = new Set();
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function setFeedback(icon, htmlMsg, tone = 'neutral') {
+        feedbackIconEl.textContent = icon;
+        feedbackTextEl.innerHTML = htmlMsg;
+        feedbackBoxEl.className = 'rounded-2xl px-4 py-3 mb-5 border-2 font-bold text-sm sm:text-base flex items-center gap-2.5 transition-colors ';
+        if (tone === 'success') {
+          feedbackBoxEl.className += 'border-emerald-400 bg-emerald-50 text-emerald-900';
+        } else if (tone === 'error') {
+          feedbackBoxEl.className += 'border-red-300 bg-red-50 text-red-900';
+        } else if (tone === 'hint') {
+          feedbackBoxEl.className += 'border-amber-300 bg-amber-50 text-amber-950';
+        } else {
+          feedbackBoxEl.className += 'border-slate-200 bg-slate-50 text-slate-700';
+        }
+      }
+
+      function getRoleBadgeClass(role) {
+        if (role === 'Prefix') return 'badge-prefix';
+        if (role === 'Root') return 'badge-root';
+        if (role === 'Suffix') return 'badge-suffix';
+        return 'badge-bonus';
+      }
+
+      /* -------------------------------------------------
+         7. RENDER CURRENT SPECIMEN (STEP 1: SLICE)
+         ------------------------------------------------- */
+      function computeTargetCuts(specimen) {
+        const cuts = [];
+        let cursor = 0;
+        for (let i = 0; i < specimen.parts.length - 1; i++) {
+          cursor += specimen.parts[i].text.length;
+          cuts.push(cursor);
+        }
+        return cuts;
+      }
+
+      function loadSpecimen() {
+        const sp = deck[currentIdx];
+        phase = 'slice';
+        targetCuts = computeTargetCuts(sp);
+        madeCuts = new Set();
+        solvedPartIndices = new Set();
+
+        qCurrentEl.textContent = currentIdx + 1;
+        qTotalEl.textContent = deck.length;
+        progressBarEl.style.width = Math.round(((currentIdx + 1) / deck.length) * 100) + '%';
+        wordClueEl.textContent = sp.clue;
+        partCountBadgeEl.textContent = `${sp.parts.length} Word Parts`;
+
+        trayEl.classList.add('scalpel-active');
+        phasePillEl.textContent = 'Step 1: Slice';
+        phasePillEl.className = 'px-2.5 py-0.5 rounded-full bg-teal-600 text-white';
+        trayInstructionEl.textContent = '🔪 Drag scalpel across a dashed line (or tap it) to slice!';
+        cutHintBtnEl.classList.remove('hidden');
+
+        analysisPanelEl.classList.add('hidden');
+        anatomyReportEl.classList.add('hidden');
+        nextBtnEl.classList.add('hidden');
+
+        setFeedback(
+          '🔪',
+          `Find the <strong>${targetCuts.length}</strong> cut ${targetCuts.length === 1 ? 'line' : 'lines'} to separate <strong>${sp.word}</strong> into its ${sp.parts.length} word parts!`,
+          'neutral'
+        );
+
+        renderWordStage();
+        resizeSlashCanvas();
+      }
+
+      function renderWordStage() {
+        const sp = deck[currentIdx];
+        const word = sp.word;
+        const sortedCuts = Array.from(madeCuts).sort((a, b) => a - b);
+        cutsLeftEl.textContent = targetCuts.length - madeCuts.size;
+
+        // Build contiguous segments based on cuts made so far
+        const boundaries = [0, ...sortedCuts, word.length];
+        const fullySliced = madeCuts.size === targetCuts.length;
+
+        wordStageEl.innerHTML = '';
+
+        for (let segIdx = 0; segIdx < boundaries.length - 1; segIdx++) {
+          const start = boundaries[segIdx];
+          const end = boundaries[segIdx + 1];
+
+          const segWrap = document.createElement('div');
+          segWrap.className = 'segment-group';
+
+          if (fullySliced) {
+            const part = sp.parts[segIdx];
+            const roleClass = part.bonus ? 'role-bonus' : `role-${part.role.toLowerCase()}`;
+            segWrap.classList.add('sliced-apart', roleClass);
+          } else if (madeCuts.size > 0) {
+            segWrap.classList.add('sliced-apart');
+          }
+
+          for (let charIdx = start; charIdx < end; charIdx++) {
+            const tile = document.createElement('span');
+            tile.className = 'letter-tile';
+            if (charIdx === start) tile.classList.add('seg-start');
+            if (charIdx === end - 1) tile.classList.add('seg-end');
+            tile.textContent = word[charIdx];
+            segWrap.appendChild(tile);
+
+            // Add cut seam between adjacent letters within this uncut segment
+            if (!fullySliced && charIdx < end - 1) {
+              const seam = document.createElement('span');
+              seam.className = 'cut-seam';
+              seam.dataset.cutIndex = String(charIdx + 1);
+              seam.title = 'Slice here';
+              segWrap.appendChild(seam);
+            }
+          }
+
+          wordStageEl.appendChild(segWrap);
+        }
+      }
+
+      function attemptCut(cutIdx, seamEl) {
+        if (phase !== 'slice' || madeCuts.has(cutIdx)) return;
+
+        if (targetCuts.includes(cutIdx)) {
+          // CLEAN SLICE!
+          madeCuts.add(cutIdx);
+          playSliceSound();
+          score += 5;
+          scoreDisplayEl.textContent = score;
+
+          renderWordStage();
+
+          const remaining = targetCuts.length - madeCuts.size;
+          if (remaining > 0) {
+            setFeedback(
+              '✂️',
+              `<strong>Clean slice!</strong> (+5 pts) ${remaining} more ${remaining === 1 ? 'cut' : 'cuts'} to go!`,
+              'success'
+            );
+          } else {
+            enterAnalysisPhase();
+          }
+        } else {
+          // Wrong seam (throttle so dragging doesn't spam buzz)
+          const now = performance.now();
+          if (now - lastWrongCutTime < 420) return;
+          lastWrongCutTime = now;
+
+          playWrongSound();
+          seamEl.classList.add('wrong-flash');
+          trayEl.classList.remove('shake-tray');
+          void trayEl.offsetWidth;
+          trayEl.classList.add('shake-tray');
+          setTimeout(() => seamEl.classList.remove('wrong-flash'), 380);
+
+          setFeedback(
+            '🌶️',
+            'Careful! Don’t slice through the middle of a prefix, root, or suffix—try another dashed line!',
+            'error'
+          );
+        }
+      }
+
+      /* -------------------------------------------------
+         8. STEP 2: SPECIMEN ANALYSIS (IDENTIFY MEANINGS)
+         ------------------------------------------------- */
+      function enterAnalysisPhase() {
+        phase = 'analyze';
+        isSlicing = false;
+        scalpelEl.classList.remove('visible');
+        trayEl.classList.remove('scalpel-active');
+        cutHintBtnEl.classList.add('hidden');
+
+        phasePillEl.textContent = 'Step 2: Identify';
+        phasePillEl.className = 'px-2.5 py-0.5 rounded-full bg-orange-600 text-white';
+        trayInstructionEl.textContent = '✅ Word cleanly dissected into separate specimens!';
+
+        const sp = deck[currentIdx];
+
+        // Auto-mark bonus parts as revealed so students focus on quizzing Lessons 1–3 parts
+        sp.parts.forEach((p, idx) => {
+          if (p.bonus) solvedPartIndices.add(idx);
+        });
+
+        analysisPanelEl.classList.remove('hidden');
+        meaningChoicesWrapEl.classList.remove('hidden');
+        anatomyReportEl.classList.add('hidden');
+
+        setFeedback(
+          '🧪',
+          `<strong>Dissection successful!</strong> Now identify the meaning of each Lesson 1–3 word part below.`,
+          'success'
+        );
+
+        selectNextUnsolvedPart();
+      }
+
+      function selectNextUnsolvedPart() {
+        const sp = deck[currentIdx];
+        const nextIdx = sp.parts.findIndex((_, i) => !solvedPartIndices.has(i));
+        if (nextIdx === -1) {
+          completeSpecimen();
+          return;
+        }
+        activePartIdx = nextIdx;
+        renderSpecimenCards();
+        renderMeaningChoices();
+      }
+
+      function renderSpecimenCards() {
+        const sp = deck[currentIdx];
+        specimenCardsEl.innerHTML = '';
+
+        sp.parts.forEach((p, idx) => {
+          const card = document.createElement('div');
+          const isSolved = solvedPartIndices.has(idx);
+          const isActive = idx === activePartIdx && phase === 'analyze';
+
+          card.className = 'specimen-card';
+          if (isActive) card.classList.add('active-target');
+          if (isSolved) card.classList.add('solved');
+
+          const displayPiece =
+            p.role === 'Prefix' ? `${p.text}-` :
+            p.role === 'Suffix' ? `-${p.text}` : p.text;
+
+          if (p.bonus) {
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold badge-bonus">✨ Bonus Part</span>
+                <span class="text-xs font-extrabold text-emerald-700">Given</span>
+              </div>
+              <div class="font-display text-2xl font-bold text-slate-900">${displayPiece}</div>
+              <div class="text-xs sm:text-sm font-bold text-emerald-800 mt-1">"${p.bonusMeaning}"</div>
+            `;
+          } else {
+            const info = CATALOG[p.partId];
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${getRoleBadgeClass(p.role)}">${p.role}</span>
+                <span class="text-[11px] font-extrabold text-slate-500">${info.lessons}</span>
+              </div>
+              <div class="font-display text-2xl font-bold text-slate-900">${displayPiece}</div>
+              <div class="text-xs sm:text-sm font-bold mt-1 ${isSolved ? 'text-emerald-800' : 'text-orange-600'}">
+                ${isSolved ? `✅ "${info.meaning}"` : (isActive ? '❓ Pick its meaning below' : '⏳ Up next...')}
+              </div>
+            `;
+          }
+          specimenCardsEl.appendChild(card);
+        });
+      }
+
+      function renderMeaningChoices() {
+        const sp = deck[currentIdx];
+        const part = sp.parts[activePartIdx];
+        const correctInfo = CATALOG[part.partId];
+
+        const displayPiece =
+          part.role === 'Prefix' ? `${part.text}-` :
+          part.role === 'Suffix' ? `-${part.text}` : part.text;
+
+        meaningPromptEl.innerHTML = `What does the ${part.role.toLowerCase()} <span class="px-2 py-0.5 rounded-lg bg-orange-200 text-orange-950 font-black">${displayPiece}</span> (${correctInfo.lessons}) mean?`;
+
+        // Build 4 unique meanings (1 correct + 3 distractors from the 24-part catalog)
+        const allMeanings = Array.from(new Set(Object.values(CATALOG).map((c) => c.meaning)));
+        const distractors = shuffleArray(allMeanings.filter((m) => m !== correctInfo.meaning)).slice(0, 3);
+        const options = shuffleArray([correctInfo.meaning, ...distractors]);
+
+        meaningChoicesEl.innerHTML = '';
+        options.forEach((meaningText) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'meaning-btn';
+          btn.textContent = `"${meaningText}"`;
+          btn.addEventListener('click', () => handleMeaningPick(btn, meaningText === correctInfo.meaning, correctInfo));
+          meaningChoicesEl.appendChild(btn);
+        });
+      }
+
+      function handleMeaningPick(btn, isCorrect, info) {
+        if (isCorrect) {
+          solvedPartIndices.add(activePartIdx);
+          score += 10;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+          scoreDisplayEl.textContent = score;
+          streakDisplayEl.textContent = streak;
+          playCorrectSound();
+
+          setFeedback('🎯', `<strong>Spot on!</strong> ${info.label} means <em>"${info.meaning}"</em> (+10 pts).`, 'success');
+          selectNextUnsolvedPart();
+        } else {
+          streak = 0;
+          streakDisplayEl.textContent = '0';
+          playWrongSound();
+          btn.classList.add('wrong');
+          btn.disabled = true;
+          setFeedback('🌶️', `Not quite—try another meaning for <strong>${info.label}</strong> (or peek at the All 24 Parts Guide)!`, 'error');
+        }
+      }
+
+      function completeSpecimen() {
+        phase = 'done';
+        renderSpecimenCards();
+        meaningChoicesWrapEl.classList.add('hidden');
+
+        const sp = deck[currentIdx];
+        const formulaPieces = sp.parts.map((p) => {
+          if (p.bonus) return `${p.text} (${p.bonusMeaning.split(' (')[0]})`;
+          const info = CATALOG[p.partId];
+          return `${p.text} (${info.meaning})`;
+        });
+
+        anatomyFormulaEl.textContent = `${sp.word.toUpperCase()} = ${formulaPieces.join(' + ')}`;
+        anatomyDefinitionEl.textContent = `Meaning: ${sp.definition}`;
+        anatomyReportEl.classList.remove('hidden');
+
+        nextBtnEl.textContent = currentIdx === deck.length - 1 ? 'See Lab Results 🏆' : 'Next Specimen →';
+        nextBtnEl.classList.remove('hidden');
+
+        playVictorySound();
+        if (sp.parts.length >= 4) launchConfetti();
+      }
+
+      /* -------------------------------------------------
+         9. GUIDE MODAL BUILDER (ALL 24 WORD PARTS)
+         ------------------------------------------------- */
+      function buildGuideModal() {
+        const container = document.getElementById('guide-content');
+        const groups = [
+          { title: 'Prefixes (5)', role: 'Prefix', badge: 'badge-prefix' },
+          { title: 'Roots (13)', role: 'Root', badge: 'badge-root' },
+          { title: 'Suffixes (6)', role: 'Suffix', badge: 'badge-suffix' }
+        ];
+
+        container.innerHTML = '';
+        groups.forEach((g) => {
+          const items = Object.values(CATALOG).filter((c) => c.role === g.role);
+          const section = document.createElement('div');
+          section.innerHTML = `
+            <h3 class="text-sm font-black uppercase tracking-wider text-slate-600 mb-2.5">${g.title}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${items.map((item) => `
+                <div class="border-2 border-slate-200 rounded-2xl p-3 bg-slate-50/70">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="font-display text-lg font-bold text-slate-900">${item.label}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${g.badge}">${item.lessons}</span>
+                  </div>
+                  ${item.variants ? `<div class="text-[11px] font-bold text-orange-600 mb-0.5">${item.variants}</div>` : ''}
+                  <div class="text-xs sm:text-sm font-bold text-slate-700">"${item.meaning}"</div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          container.appendChild(section);
+        });
+      }
+
+      /* -------------------------------------------------
+         10. FILTERING, START & SUMMARY
+         ------------------------------------------------- */
+      function getFilteredSpecimens() {
+        if (activeFilter === 'pure') return SPECIMENS.filter((s) => !s.hasBonus);
+        if (activeFilter === 'bonus') return SPECIMENS.filter((s) => s.hasBonus);
+        if (activeFilter === 'boss') return SPECIMENS.filter((s) => s.parts.length >= 3);
+        return SPECIMENS.slice();
+      }
+
+      function startSession() {
+        deck = shuffleArray(getFilteredSpecimens());
+        currentIdx = 0;
+        score = 0;
+        streak = 0;
+        bestStreak = 0;
+
+        scoreDisplayEl.textContent = '0';
+        streakDisplayEl.textContent = '0';
+        labCardEl.classList.remove('hidden');
+        summaryCardEl.classList.add('hidden');
+
+        loadSpecimen();
+      }
+
+      function showSummary() {
+        labCardEl.classList.add('hidden');
+        summaryCardEl.classList.remove('hidden');
+        document.getElementById('final-score').textContent = score;
+        document.getElementById('final-words').textContent = deck.length;
+        document.getElementById('final-streak').textContent = bestStreak;
+        document.getElementById('summary-subtitle').textContent =
+          `You cleanly dissected and decoded all ${deck.length} multi-part words across Lessons 1–3!`;
+        playVictorySound();
+        launchConfetti();
+      }
+
+      /* -------------------------------------------------
+         11. EVENT LISTENERS
+         ------------------------------------------------- */
+      nextBtnEl.addEventListener('click', () => {
+        if (currentIdx < deck.length - 1) {
+          currentIdx++;
+          loadSpecimen();
+        } else {
+          showSummary();
+        }
+      });
+
+      cutHintBtnEl.addEventListener('click', () => {
+        if (phase !== 'slice') return;
+        const missingCut = targetCuts.find((c) => !madeCuts.has(c));
+        if (missingCut === undefined) return;
+        const seam = wordStageEl.querySelector(`.cut-seam[data-cut-index="${missingCut}"]`);
+        if (seam) {
+          seam.classList.add('hint-glow');
+          setFeedback('💡', 'Look for the glowing orange dashed line with ✂️ and slice right there!', 'hint');
+        }
+      });
+
+      document.querySelectorAll('.filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill').forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          activeFilter = pill.dataset.filter;
+          startSession();
+        });
+      });
+
+      document.getElementById('sound-btn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) playTone(587.33, 0.1, 'sine', 0, 0.1);
+      });
+
+      document.getElementById('play-again-btn').addEventListener('click', startSession);
+
+      // Reference Guide Modal
+      const guideModal = document.getElementById('guide-modal');
+      document.getElementById('open-guide-btn').addEventListener('click', () => {
+        guideModal.classList.remove('hidden');
+      });
+      document.getElementById('close-guide-btn').addEventListener('click', () => {
+        guideModal.classList.add('hidden');
+      });
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal) guideModal.classList.add('hidden');
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        buildGuideModal();
+        startSession();
+      });
+    })();
+  </script>
+</body>
+</html>
