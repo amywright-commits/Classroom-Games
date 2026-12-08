@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Etymology Challenge: Lesson 3</title>
+  <!-- Load Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Fredoka (playful header) & Inter (crisp readable options) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       LESSON 2-INSPIRED ETYMOLOGY CHALLENGE THEME
+       ========================================= */
+    :root {
+      --bg-cream: #fffdf5;
+      --dot-gold: #f5b971;
+      --card-border: #fdba74;
+      --spicy-orange: #ea580c;
+      --ink-dark: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-cream);
+      /* Warm polka-dot pattern matching Lesson 2 */
+      background-image: radial-gradient(var(--dot-gold) 1.7px, transparent 1.7px);
+      background-size: 26px 26px;
+      color: var(--ink-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    /* Main Challenge Card */
+    .challenge-card {
+      background: #ffffff;
+      border: 3px solid var(--card-border);
+      border-radius: 1.75rem;
+      box-shadow: 0 10px 28px rgba(234, 88, 12, 0.09);
+    }
+
+    /* Score Pill */
+    .score-pill {
+      background: #ffffff;
+      border: 2.5px solid #fed7aa;
+      border-radius: 1rem;
+      box-shadow: 0 4px 10px rgba(234, 88, 12, 0.08);
+    }
+
+    /* Multiple Choice Option Button */
+    .option-btn {
+      background: #ffffff;
+      border: 2px solid #d1d5db;
+      border-radius: 1.1rem;
+      padding: 1rem 1.15rem;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #fb923c;
+      background: #fff7ed;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.1);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    /* Letter Circle (A, B, C, D) */
+    .letter-badge {
+      width: 2rem;
+      height: 2rem;
+      min-width: 2rem;
+      border-radius: 9999px;
+      background: #e5e7eb;
+      color: #4b5563;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s ease;
+    }
+
+    .option-btn:hover:not(:disabled) .letter-badge {
+      background: #fed7aa;
+      color: #9a3412;
+    }
+
+    /* Correct / Wrong States */
+    .option-btn.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+    }
+
+    .option-btn.correct .letter-badge {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .option-btn.wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+      animation: gentleShake 0.4s ease-in-out;
+    }
+
+    .option-btn.wrong .letter-badge {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.55;
+    }
+
+    /* Spice Level Badges */
+    .spice-mild {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .spice-medium {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .spice-extra {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Animations */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes fadeSlide {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-slide {
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    /* Confetti Overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-200 selection:text-orange-950">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main Container -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Top Header Matching Lesson 2 Layout -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold text-orange-600 flex items-center gap-2 leading-tight">
+          <span aria-hidden="true">🌶️</span>
+          <span>Etymology Challenge</span>
+        </h1>
+        <p class="text-sm sm:text-base font-bold text-gray-700 mt-0.5">
+          Analyze prefixes, roots, and suffixes! <span class="text-orange-600">• Lesson 3</span>
+        </p>
+      </div>
+
+      <!-- Score Pill & Quick Controls -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          id="toggle-hints-btn"
+          type="button"
+          class="px-3 py-2 rounded-xl bg-white border-2 border-orange-200 hover:bg-orange-50 text-gray-700 font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+          title="Hide or show the 'Analyze structure' hints"
+        >
+          💡 Hints: <span id="hints-state">On</span>
+        </button>
+
+        <button
+          id="sound-btn"
+          type="button"
+          class="px-3 py-2 rounded-xl bg-white border-2 border-orange-200 hover:bg-orange-50 text-gray-700 font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+          aria-label="Toggle sound effects"
+        >
+          <span id="sound-icon">🔊</span>
+        </button>
+
+        <div class="score-pill px-5 py-2.5 font-display text-xl sm:text-2xl font-bold text-orange-600">
+          Score: <span id="score-display">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================
+         QUIZ CARD (ACTIVE QUESTION VIEW)
+         ================================================= -->
+    <main id="quiz-card" class="challenge-card p-5 sm:p-8 md:p-10">
+      <!-- Progress Bar -->
+      <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden mb-6">
+        <div
+          id="progress-bar"
+          class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 rounded-full transition-all duration-300"
+          style="width: 4%;"
+        ></div>
+      </div>
+
+      <!-- Question Meta Row -->
+      <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-3">
+        QUESTION <span id="q-current">1</span> OF <span id="q-total">25</span>
+      </div>
+
+      <!-- Spice Level Badge & Analyze Structure Hint -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 mb-5">
+        <div>
+          <span id="spice-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold spice-extra">
+            🌶️🌶️🌶️ Extra Spicy
+          </span>
+        </div>
+        <div id="structure-hint" class="text-xs sm:text-sm italic font-bold text-slate-500">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Question Prompt -->
+      <h2 id="question-text" class="text-xl sm:text-2xl md:text-[1.7rem] font-black text-slate-900 leading-snug mb-7 animate-fade-slide">
+        <!-- Populated by JS -->
+      </h2>
+
+      <!-- 2x2 Options Grid -->
+      <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 mb-6">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Instant Feedback & Etymology Breakdown -->
+      <div
+        id="feedback-box"
+        role="status"
+        aria-live="polite"
+        class="hidden rounded-2xl p-4 sm:p-5 mb-5 border-2 text-sm sm:text-base font-semibold animate-fade-slide"
+      >
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Bottom Action Row -->
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <div class="text-xs sm:text-sm font-bold text-slate-500">
+          🔥 Streak: <span id="streak-display" class="text-orange-600 font-extrabold">0</span>
+        </div>
+        <button
+          id="next-btn"
+          type="button"
+          class="hidden px-6 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-sm sm:text-base shadow-md transition cursor-pointer"
+        >
+          Next Question →
+        </button>
+      </div>
+    </main>
+
+    <!-- =================================================
+         SUMMARY CARD (SHOWN AFTER QUESTION 25)
+         ================================================= -->
+    <section id="summary-card" class="hidden challenge-card p-6 sm:p-10 text-center animate-fade-slide">
+      <div id="summary-emoji" class="text-6xl mb-3">🏆🌶️🔥</div>
+      <h2 id="summary-title" class="font-display text-3xl sm:text-4xl font-bold text-orange-600 mb-2">
+        Etymology Master!
+      </h2>
+      <p id="summary-subtitle" class="text-gray-700 font-bold text-base sm:text-lg mb-6">
+        <!-- Populated by JS -->
+      </p>
+
+      <!-- Stats Pills -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto mb-7">
+        <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase text-orange-700">Final Score</div>
+          <div id="final-score" class="text-2xl font-black text-gray-900 mt-1">0</div>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase text-emerald-700">Accuracy</div>
+          <div id="final-accuracy" class="text-2xl font-black text-gray-900 mt-1">0%</div>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase text-amber-700">Best Streak</div>
+          <div id="final-streak" class="text-2xl font-black text-gray-900 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Play Again Buttons -->
+      <div class="flex flex-wrap justify-center gap-3">
+        <button
+          id="play-again-btn"
+          type="button"
+          class="px-6 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-base shadow-md transition cursor-pointer"
+        >
+          🔀 Play Again (Shuffled)
+        </button>
+        <button
+          id="play-no-hints-btn"
+          type="button"
+          class="px-6 py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-base shadow-md transition cursor-pointer"
+        >
+          🌶️🌶️🌶️ Replay Without Hints
+        </button>
+      </div>
+    </section>
+
+    <footer class="mt-6 text-center text-xs sm:text-sm text-gray-500 font-semibold">
+      🌶️ Lesson 3 Word Parts: com/con- • pre- • vis/vid • serve • vive • vore • -ion • -ic
+    </footer>
+  </div>
+
+  <!-- =================================================
+       JAVASCRIPT: 25 BRAND-NEW LESSON 3 ETYMOLOGY QUESTIONS
+       (Zero overlap with the Lesson 3 Sorting Game!)
+       ================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------
+         1. QUESTION BANK (25 NEW WORDS FOR LESSON 3)
+         ------------------------------------------------- */
+      const QUESTIONS = [
+        // --- com/con- (col/cor/co/cog) = "together; with" ---
+        {
+          spice: 'Mild',
+          structure: 'Word parts: co- (?) + exist (live/be)',
+          question: "Consider the prefix 'co-' to define 'coexist.' If wolves and bears coexist in the same national park, what are they literally doing?",
+          options: [
+            'Living and existing together in the same area',
+            'Looking for food before winter begins',
+            'Protecting their territory from all other animals',
+            'Eating only plants and berries'
+          ],
+          correctIndex: 0,
+          explain: 'co- (a form of com/con-) means "together; with," so coexist literally means to exist together!'
+        },
+        {
+          spice: 'Medium',
+          structure: 'Word parts: com- (?) + panis (bread)',
+          question: "Consider the prefix 'com-' in 'companion' (from Latin panis, meaning bread). What does this prefix tell us about a companion?",
+          options: [
+            'Someone who arrives before everyone else',
+            'Someone who travels or spends time with you',
+            'Someone who watches from far away',
+            'Someone who eats very quickly'
+          ],
+          correctIndex: 1,
+          explain: 'com- means "together; with." A companion is a partner or friend who goes together with you!'
+        },
+        {
+          spice: 'Extra Spicy',
+          structure: 'Word parts: cor- (?) + respond (answer)',
+          question: "Consider the prefix 'cor-' to define 'correspond.' If two pen pals correspond every month, what are they literally doing?",
+          options: [
+            'Answering and writing back and forth with each other',
+            'Guessing what will happen before the mail arrives',
+            'Keeping their letters locked away in a safe',
+            'Looking through old photos of their town'
+          ],
+          correctIndex: 0,
+          explain: 'cor- (a form of com/con-) means "together; with." Corresponding means answering together by exchanging messages!'
+        },
+        {
+          spice: 'Extra Spicy',
+          structure: 'Word parts: con- (?) + greg (flock/group)',
+          question: "Consider the prefix 'con-' to define 'congregate.' When students congregate by the gym doors before an assembly, what are they doing?",
+          options: [
+            'Leaving the building one by one',
+            'Gathering together into a group',
+            'Protecting the doors from opening',
+            'Watching the assembly from another room'
+          ],
+          correctIndex: 1,
+          explain: 'con- means "together; with," and greg means "flock/group"—so congregate means to gather together!'
+        },
+
+        // --- pre- = "before" ---
+        {
+          spice: 'Mild',
+          structure: 'Word parts: pre- (?) + caution (care)',
+          question: "Consider the prefix 'pre-' to define 'precaution.' If wearing a bike helmet is a smart precaution, what does the word literally mean?",
+          options: [
+            'Care taken together with a partner',
+            'Care taken beforehand to prevent danger',
+            'Watching closely after an accident happens',
+            'Relating to a fast, energetic ride'
+          ],
+          correctIndex: 1,
+          explain: 'pre- means "before." A precaution is careful action you take before trouble can happen!'
+        },
+        {
+          spice: 'Medium',
+          structure: 'Word parts: pre- (?) + mature (fully grown/ready)',
+          question: "Consider the prefix 'pre-' to define 'premature.' If a farmer picks peaches while they are premature, when were they picked?",
+          options: [
+            'Before they were fully ripe and ready',
+            'After they fell onto the ground',
+            'Together with the autumn apples',
+            'Only after inspecting them closely'
+          ],
+          correctIndex: 0,
+          explain: 'pre- means "before." Premature literally means happening before the ripe or right time!'
+        },
+        {
+          spice: 'Extra Spicy',
+          structure: 'Word parts: pre- (?) + lude (play)',
+          question: "Consider the prefix 'pre-' to define 'prelude.' In music or a story, what is a prelude?",
+          options: [
+            'The final bow after the curtain closes',
+            'A short piece played or happening before the main event',
+            'A group of musicians playing together',
+            'The act of protecting rare instruments'
+          ],
+          correctIndex: 1,
+          explain: 'pre- means "before" and lude means "play." A prelude comes right before the main performance!'
+        },
+
+        // --- vis/vid = "to look or see" ---
+        {
+          spice: 'Mild',
+          structure: 'Word parts: super- (over) + vis (?)',
+          question: "Consider the root 'vis' to define 'supervise.' When a lifeguard must supervise the swimming pool, what are they literally doing?",
+          options: [
+            'Swimming before the pool opens',
+            'Looking over and watching the swimmers',
+            'Eating lunch beside the water',
+            'Bringing tired swimmers back to life'
+          ],
+          correctIndex: 1,
+          explain: 'vis means "to look or see," and super- means "over." To supervise is literally to look over or watch over!'
+        },
+        {
+          spice: 'Medium',
+          structure: 'Word parts: en- (in) + vis (?) + -ion (?)',
+          question: "Consider the root 'vis' to define 'envision.' If an architect can envision a new playground, what are they doing?",
+          options: [
+            'Building the swings together with a crew',
+            'Seeing a picture of it in their mind',
+            'Protecting the park from rainstorms',
+            'Naming the playground before it is built'
+          ],
+          correctIndex: 1,
+          explain: 'vis means "to look or see." To envision something means to see it clearly in your imagination!'
+        },
+        {
+          spice: 'Extra Spicy',
+          structure: 'Word parts: pro- (forward/ahead) + vid (?)',
+          question: "Consider the root 'vid' to define 'provident.' A provident squirrel stores extra acorns for winter—what does provident literally mean?",
+          options: [
+            'Eating every acorn as soon as it falls',
+            'Looking ahead and preparing wisely for the future',
+            'Living in the tallest tree in the forest',
+            'Working together with neighboring squirrels'
+          ],
+          correctIndex: 1,
+          explain: 'vid means "to look or see," and pro- means "forward." A provident person looks ahead to prepare!'
+        },
+
+        // --- serve = "to keep or protect" ---
+        {
+          spice: 'Medium',
+          structure: 'Word parts: re- (back) + serve (?)',
+          question: "Consider the root 'serve' to define 'reservoir.' A city's reservoir supplies drinking water during dry summers—what is it literally doing?",
+          options: [
+            'Keeping water stored back for later use',
+            'Letting rainwater wash away into the sea',
+            'Heating water before it reaches homes',
+            'Turning liquid water into clouds'
+          ],
+          correctIndex: 0,
+          explain: 'serve means "to keep or protect." A reservoir is a giant storage place that keeps water saved!'
+        },
+        {
+          spice: 'Medium',
+          structure: 'Word parts: ob- (toward) + serve (?) + -ory (place)',
+          question: "Consider the root 'serve' to define 'observatory.' Why is a hilltop dome with giant telescopes called an observatory?",
+          options: [
+            'It is a place built to keep watch on the stars and sky',
+            'It is a place where astronauts eat meals together',
+            'It is a museum built before telescopes existed',
+            'It is a noisy room relating to thunder'
+          ],
+          correctIndex: 0,
+          explain: 'serve means "to keep or protect" (and closely relates to keeping watch). An observatory is a place for keeping careful watch!'
+        },
+        {
+          spice: 'Extra Spicy',
+          structure: 'Word parts: con- (?) + serve (?) + -ory (place)',
+          question: "Consider BOTH 'con-' and 'serve' to define 'conservatory.' What is the literal purpose of a glass botanical conservatory full of rare orchids?",
+          options: [
+            'To sell flowers before they bloom',
+            'To keep and protect rare plants together in one place',
+            'To feed insects to hungry tropical birds',
+            'To paint pictures that look like flowers'
+          ],
+          correctIndex: 1,
+          explain: 'Double Lesson 3 power! con- ("together") + serve ("keep or protect") = a place that keeps and protects treasures together!'
+        },
+
+        // --- vive = "to live" ---
+        {
+          spice: 'Mild',
+          structure: 'Word parts: re- (again) + viv (?) + -al',
+          question: "Consider the root 'viv/vive' to define 'revival.' When an old board game has a sudden revival, what is happening to it?",
+          options: [
+            'It is coming back to life and becoming popular again',
+            'It is being locked away to keep it safe',
+            'It is being played before the rules are written',
+            'It is being watched on a giant screen'
+          ],
+          correctIndex: 0,
+          explain: 'viv/vive means "to live," and re- means "again." A revival brings something back to life!'
+        },
+        {
+          spice: 'Medium',
+          structure: 'Word parts: viv (?) + -arium (place for)',
+          question: "Consider the root 'viv/vive' to define 'vivarium.' Our science classroom built a glass vivarium with moss, rocks, and a tree frog—what is it?",
+          options: [
+            'A chart showing what frogs eat',
+            'An enclosed place built for living plants or animals to live in',
+            'A magnifying glass used to see tiny insects',
+            'A notebook filled with frog sketches'
+          ],
+          correctIndex: 1,
+          explain: 'viv/vive means "to live." A vivarium is literally a special habitat made for living things to live in!'
+        },
+        {
+          spice: 'Extra Spicy',
+          structure: 'Word parts: con- (?) + viv (?) + -ial',
+          question: "Consider BOTH 'con-' and 'viv' to define 'convivial.' If a neighborhood block party has a convivial atmosphere, what does it feel like?",
+          options: [
+            'Quiet and strictly protected by guards',
+            'Lively, warm, and joyful as people celebrate together',
+            'Happening before the invitations were sent',
+            'Focused on looking through telescopes'
+          ],
+          correctIndex: 1,
+          explain: 'Double Lesson 3 power! con- ("together") + viv ("to live") = living it up happily together!'
+        },
+
+        // --- vore = "to eat" ---
+        {
+          spice: 'Mild',
+          structure: 'Word parts: carni (meat) + vore (?)',
+          question: "Consider the root 'vore' to define 'carnivore.' What does this word part tell us about a Tyrannosaurus rex?",
+          options: [
+            'It lived before any plants existed',
+            'It was an animal that ate meat',
+            'It protected its nest in a cave',
+            'It could see prey from miles away'
+          ],
+          correctIndex: 1,
+          explain: 'vore means "to eat" and carni means "meat." A carnivore is a meat-eater!'
+        },
+        {
+          spice: 'Mild',
+          structure: 'Word parts: omni (all) + vore (?)',
+          question: "Consider the root 'vore' to define 'omnivore.' Raccoons and humans are omnivores—what does that word literally mean?",
+          options: [
+            'Creatures that live together in large cities',
+            'Creatures that eat all kinds of food—both plants and meat',
+            'Creatures that see clearly in the dark',
+            'Creatures that sleep before winter arrives'
+          ],
+          correctIndex: 1,
+          explain: 'omni means "all" and vore means "to eat." An omnivore eats all kinds of foods!'
+        },
+        {
+          spice: 'Extra Spicy',
+          structure: 'Word parts: pisci (fish) + vore (?)',
+          question: "Consider the root 'vore' to define 'piscivore.' Ospreys and river otters are piscivores—what is their main diet?",
+          options: [
+            'Tree bark and pinecones',
+            'Fish',
+            'Only desert insects',
+            'Seeds scattered on the forest floor'
+          ],
+          correctIndex: 1,
+          explain: 'pisci means "fish" and vore means "to eat." A piscivore is a fish-eating animal!'
+        },
+
+        // --- -ion (-tion/-ation) = "the act or process of" (Nouns!) ---
+        {
+          spice: 'Mild',
+          structure: 'Word parts: evaporate + -ation (?)',
+          question: "Consider the suffix '-ation' to define 'evaporation.' In science, what does this suffix tell you about the word?",
+          options: [
+            'It is a noun naming the process of evaporating',
+            'It is an adjective describing something before rain',
+            'It means seeing water from far away',
+            'It means keeping water locked in a bucket'
+          ],
+          correctIndex: 0,
+          explain: '-ion/-tion/-ation means "the act or process of," and it turns verbs into NOUNS!'
+        },
+        {
+          spice: 'Medium',
+          structure: 'Word parts: navigate + -ation (?)',
+          question: "Consider the suffix '-ation' to define 'navigation.' Ancient sailors used the stars for navigation—how does this suffix shape the word?",
+          options: [
+            'It makes it an adjective meaning "like a star"',
+            'It makes it a noun meaning "the act or process of steering a route"',
+            'It means sailing together with two boats',
+            'It means packing food before a voyage'
+          ],
+          correctIndex: 1,
+          explain: '-ation (a form of -ion) means "the act or process of"—making navigation a noun!'
+        },
+        {
+          spice: 'Medium',
+          structure: 'Word parts: persuade + -ion (?)',
+          question: "Consider the suffix '-ion' to define 'persuasion.' Maya used clever persuasion to convince her parents to adopt a puppy—what part of speech and meaning does '-ion' give it?",
+          options: [
+            'An adjective meaning "before convincing"',
+            'A noun meaning "the act or process of convincing someone"',
+            'A verb meaning "to look at puppies"',
+            'A noun meaning "a hungry animal"'
+          ],
+          correctIndex: 1,
+          explain: '-ion means "the act or process of," and remember from Lesson 3: these are NOUNS!'
+        },
+
+        // --- -ic = "relating to; like" (Adjectives!) ---
+        {
+          spice: 'Mild',
+          structure: 'Word parts: volcano + -ic (?)',
+          question: "Consider the suffix '-ic' to define 'volcanic.' Hawaii is famous for its black volcanic sand—what does this suffix tell you about the word?",
+          options: [
+            'It is a noun naming the process of erupting',
+            'It is an adjective meaning "relating to or coming from a volcano"',
+            'It means happening before a mountain forms',
+            'It means protecting rocks from heat'
+          ],
+          correctIndex: 1,
+          explain: '-ic means "relating to; like," and remember from Lesson 3: these are ADJECTIVES!'
+        },
+        {
+          spice: 'Medium',
+          structure: 'Word parts: symphony + -ic (?)',
+          question: "Consider the suffix '-ic' to define 'symphonic.' The movie's symphonic soundtrack sounded huge and powerful—what does '-ic' mean here?",
+          options: [
+            'The act of writing music before a movie',
+            'Relating to or like a full symphony orchestra (an adjective)',
+            'Watching a concert from the front row',
+            'Keeping old violins safe in a museum'
+          ],
+          correctIndex: 1,
+          explain: '-ic means "relating to; like," turning the noun symphony into an adjective that describes the soundtrack!'
+        },
+        {
+          spice: 'Extra Spicy',
+          structure: 'Word parts: nomad (wanderer) + -ic (?)',
+          question: "Consider the suffix '-ic' to define 'nomadic.' Some desert tribes live a nomadic lifestyle—what does 'nomadic' describe?",
+          options: [
+            'Relating to or like wanderers who move from place to place',
+            'The process of building permanent stone castles',
+            'Eating only plants found in one oasis',
+            'Seeing mirages before sunrise'
+          ],
+          correctIndex: 0,
+          explain: '-ic means "relating to; like" (an adjective). Nomadic describes a way of life like that of a nomad!'
+        }
+      ];
+
+      /* -------------------------------------------------
+         2. SOUND EFFECTS (OFFLINE-SAFE WEB AUDIO API)
+         ------------------------------------------------- */
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'triangle', delay = 0, vol = 0.12) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + duration);
+        } catch (e) {
+          // Ignore audio restrictions gracefully
+        }
+      }
+
+      function playCorrectSound() {
+        playTone(523.25, 0.12, 'triangle', 0, 0.13);
+        playTone(659.25, 0.16, 'triangle', 0.08, 0.13);
+      }
+
+      function playWrongSound() {
+        playTone(215, 0.18, 'sine', 0, 0.11);
+      }
+
+      function playVictorySound() {
+        playTone(523.25, 0.14, 'triangle', 0, 0.14);
+        playTone(659.25, 0.14, 'triangle', 0.11, 0.14);
+        playTone(783.99, 0.14, 'triangle', 0.22, 0.14);
+        playTone(1046.5, 0.34, 'triangle', 0.33, 0.16);
+      }
+
+      /* -------------------------------------------------
+         3. CONFETTI CELEBRATION
+         ------------------------------------------------- */
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti() {
+        const colors = ['#ef4444', '#f97316', '#f59e0b', '#10b981', '#3b82f6', '#a855f7'];
+        confettiPieces = Array.from({ length: 95 }, () => ({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 140,
+          w: 7 + Math.random() * 7,
+          h: 10 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2
+        }));
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        let frames = 0;
+
+        function animate() {
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          let active = 0;
+          for (const p of confettiPieces) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y < confettiCanvas.height + 30) {
+              active++;
+              confettiCtx.save();
+              confettiCtx.translate(p.x, p.y);
+              confettiCtx.rotate(p.rot);
+              confettiCtx.fillStyle = p.color;
+              confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              confettiCtx.restore();
+            }
+          }
+          frames++;
+          if (active > 0 && frames < 200) {
+            confettiAnimId = requestAnimationFrame(animate);
+          } else {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          }
+        }
+        animate();
+      }
+
+      /* -------------------------------------------------
+         4. STATE & DOM REFERENCES
+         ------------------------------------------------- */
+      const quizCardEl = document.getElementById('quiz-card');
+      const summaryCardEl = document.getElementById('summary-card');
+      const progressBarEl = document.getElementById('progress-bar');
+      const qCurrentEl = document.getElementById('q-current');
+      const qTotalEl = document.getElementById('q-total');
+      const spiceBadgeEl = document.getElementById('spice-badge');
+      const structureHintEl = document.getElementById('structure-hint');
+      const questionTextEl = document.getElementById('question-text');
+      const optionsGridEl = document.getElementById('options-grid');
+      const feedbackBoxEl = document.getElementById('feedback-box');
+      const nextBtnEl = document.getElementById('next-btn');
+      const scoreDisplayEl = document.getElementById('score-display');
+      const streakDisplayEl = document.getElementById('streak-display');
+      const hintsStateEl = document.getElementById('hints-state');
+
+      const LETTERS = ['A', 'B', 'C', 'D'];
+      let deck = [];
+      let currentIdx = 0;
+      let score = 0;
+      let correctCount = 0;
+      let streak = 0;
+      let bestStreak = 0;
+      let answered = false;
+      let showHints = true;
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function setSpiceBadge(level) {
+        if (level === 'Mild') {
+          spiceBadgeEl.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold spice-mild';
+          spiceBadgeEl.textContent = '🌶️ Mild';
+        } else if (level === 'Medium') {
+          spiceBadgeEl.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold spice-medium';
+          spiceBadgeEl.textContent = '🌶️🌶️ Medium';
+        } else {
+          spiceBadgeEl.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold spice-extra';
+          spiceBadgeEl.textContent = '🌶️🌶️🌶️ Extra Spicy';
+        }
+      }
+
+      /* -------------------------------------------------
+         5. RENDER QUESTION
+         ------------------------------------------------- */
+      function renderQuestion() {
+        const q = deck[currentIdx];
+        answered = false;
+
+        // Update progress & counters
+        qCurrentEl.textContent = currentIdx + 1;
+        qTotalEl.textContent = deck.length;
+        const pct = Math.round(((currentIdx + 1) / deck.length) * 100);
+        progressBarEl.style.width = pct + '%';
+
+        setSpiceBadge(q.spice);
+        structureHintEl.textContent = q.structure;
+        structureHintEl.classList.toggle('hidden', !showHints);
+
+        // Animate fresh question
+        questionTextEl.classList.remove('animate-fade-slide');
+        void questionTextEl.offsetWidth;
+        questionTextEl.textContent = q.question;
+        questionTextEl.classList.add('animate-fade-slide');
+
+        // Hide feedback & next button
+        feedbackBoxEl.classList.add('hidden');
+        nextBtnEl.classList.add('hidden');
+
+        // Shuffle options while preserving which one is correct
+        const taggedOptions = q.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === q.correctIndex
+        }));
+        const shuffledOptions = shuffleArray(taggedOptions);
+
+        optionsGridEl.innerHTML = '';
+        shuffledOptions.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.dataset.correct = opt.isCorrect ? 'true' : 'false';
+          btn.innerHTML = `
+            <span class="letter-badge">${LETTERS[i]}</span>
+            <span class="font-bold text-slate-800 text-sm sm:text-base leading-snug pt-0.5">${opt.text}</span>
+          `;
+          btn.addEventListener('click', () => handleChoice(btn, opt.isCorrect, q));
+          optionsGridEl.appendChild(btn);
+        });
+      }
+
+      /* -------------------------------------------------
+         6. HANDLE ANSWER CHOICE
+         ------------------------------------------------- */
+      function handleChoice(selectedBtn, isCorrect, q) {
+        if (answered) return;
+        answered = true;
+
+        const allBtns = Array.from(optionsGridEl.querySelectorAll('.option-btn'));
+        allBtns.forEach((btn) => {
+          btn.disabled = true;
+          if (btn.dataset.correct === 'true') {
+            btn.classList.add('correct');
+          } else if (btn !== selectedBtn) {
+            btn.classList.add('dimmed');
+          }
+        });
+
+        feedbackBoxEl.classList.remove('hidden');
+        if (isCorrect) {
+          correctCount++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+          // Extra Spicy = 15 pts, Medium = 10 pts, Mild = 10 pts
+          const pts = q.spice === 'Extra Spicy' ? 15 : 10;
+          score += pts;
+          playCorrectSound();
+
+          feedbackBoxEl.className = 'rounded-2xl p-4 sm:p-5 mb-5 border-2 border-emerald-400 bg-emerald-50 text-emerald-900 text-sm sm:text-base font-semibold animate-fade-slide';
+          feedbackBoxEl.innerHTML = `✅ <strong>Nailed it! (+${pts} pts)</strong> ${q.explain}`;
+        } else {
+          streak = 0;
+          selectedBtn.classList.add('wrong');
+          playWrongSound();
+
+          feedbackBoxEl.className = 'rounded-2xl p-4 sm:p-5 mb-5 border-2 border-red-300 bg-red-50 text-red-900 text-sm sm:text-base font-semibold animate-fade-slide';
+          feedbackBoxEl.innerHTML = `🌶️ <strong>Not quite!</strong> ${q.explain}`;
+        }
+
+        scoreDisplayEl.textContent = score;
+        streakDisplayEl.textContent = streak;
+
+        nextBtnEl.textContent = currentIdx === deck.length - 1 ? 'See Final Results 🏆' : 'Next Question →';
+        nextBtnEl.classList.remove('hidden');
+      }
+
+      /* -------------------------------------------------
+         7. SHOW SUMMARY & RESTART
+         ------------------------------------------------- */
+      function showSummary() {
+        quizCardEl.classList.add('hidden');
+        summaryCardEl.classList.remove('hidden');
+
+        const accuracy = Math.round((correctCount / deck.length) * 100);
+        document.getElementById('final-score').textContent = score;
+        document.getElementById('final-accuracy').textContent = accuracy + '%';
+        document.getElementById('final-streak').textContent = bestStreak;
+
+        const emojiEl = document.getElementById('summary-emoji');
+        const titleEl = document.getElementById('summary-title');
+        const subEl = document.getElementById('summary-subtitle');
+
+        if (accuracy >= 90) {
+          emojiEl.textContent = '🏆🔥🌶️';
+          titleEl.textContent = 'Extra Spicy Etymology Master!';
+          subEl.textContent = `Incredible work! You cracked ${correctCount} out of ${deck.length} Lesson 3 words!`;
+          playVictorySound();
+          launchConfetti();
+        } else if (accuracy >= 70) {
+          emojiEl.textContent = '🌟🌶️✨';
+          titleEl.textContent = 'Sharp Word Analyst!';
+          subEl.textContent = `Great job! You solved ${correctCount} out of ${deck.length} Lesson 3 words!`;
+          playVictorySound();
+        } else {
+          emojiEl.textContent = '🌶️📚💪';
+          titleEl.textContent = 'Rising Word Explorer!';
+          subEl.textContent = `You solved ${correctCount} out of ${deck.length} words. Try another round to beat your score!`;
+        }
+      }
+
+      function startGame() {
+        deck = shuffleArray(QUESTIONS);
+        currentIdx = 0;
+        score = 0;
+        correctCount = 0;
+        streak = 0;
+        bestStreak = 0;
+
+        scoreDisplayEl.textContent = '0';
+        streakDisplayEl.textContent = '0';
+        quizCardEl.classList.remove('hidden');
+        summaryCardEl.classList.add('hidden');
+
+        renderQuestion();
+      }
+
+      /* -------------------------------------------------
+         8. EVENT LISTENERS
+         ------------------------------------------------- */
+      nextBtnEl.addEventListener('click', () => {
+        if (currentIdx < deck.length - 1) {
+          currentIdx++;
+          renderQuestion();
+        } else {
+          showSummary();
+        }
+      });
+
+      document.getElementById('toggle-hints-btn').addEventListener('click', () => {
+        showHints = !showHints;
+        hintsStateEl.textContent = showHints ? 'On' : 'Off';
+        structureHintEl.classList.toggle('hidden', !showHints);
+      });
+
+      document.getElementById('sound-btn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) playTone(587.33, 0.1, 'sine', 0, 0.1);
+      });
+
+      document.getElementById('play-again-btn').addEventListener('click', startGame);
+
+      document.getElementById('play-no-hints-btn').addEventListener('click', () => {
+        showHints = false;
+        hintsStateEl.textContent = 'Off';
+        startGame();
+      });
+
+      window.addEventListener('DOMContentLoaded', startGame);
+    })();
+  </script>
+</body>
+</html>
