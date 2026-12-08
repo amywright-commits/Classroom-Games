@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spicy Word Parts: Lesson 3</title>
+  <!-- Load Tailwind CSS for responsive utility classes -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font with clean rounded fallbacks for offline use -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       CUSTOM STYLES & SPICY THEME TOKENS
+       (Ensures full visual appeal even offline)
+       ========================================= */
+    :root {
+      --bg-warm: #fff8f0;
+      --bg-card: #ffffff;
+      --chili-red: #dc2626;
+      --chili-dark: #b91c1c;
+      --spice-orange: #ea580c;
+      --amber-gold: #f59e0b;
+      --salsa-green: #16a34a;
+      --salsa-light: #dcfce7;
+      --ink-dark: #1f2937;
+      --ink-muted: #4b5563;
+      --border-soft: #fed7aa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-warm);
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(251, 146, 60, 0.14) 0%, transparent 32%),
+        radial-gradient(circle at 88% 12%, rgba(239, 68, 68, 0.12) 0%, transparent 30%),
+        radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.12) 0%, transparent 35%);
+      color: var(--ink-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Tactile 3D-ish button feel */
+    .btn-spicy {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 rgba(154, 52, 18, 0.25);
+    }
+    .btn-spicy:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(154, 52, 18, 0.25);
+    }
+    .btn-spicy:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 rgba(154, 52, 18, 0.25);
+    }
+
+    /* Matching Card States */
+    .match-card {
+      background: var(--bg-card);
+      border: 3px solid #fed7aa;
+      border-radius: 1rem;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 4px 10px rgba(180, 83, 9, 0.08);
+    }
+    .match-card:hover:not(.matched):not(.selected) {
+      border-color: #fb923c;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(234, 88, 12, 0.14);
+    }
+    .match-card.selected {
+      border-color: var(--spice-orange);
+      background: #fff7ed;
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.22), 0 8px 18px rgba(234, 88, 12, 0.18);
+    }
+    .match-card.matched {
+      border-color: var(--salsa-green);
+      background: var(--salsa-light);
+      color: #14532d;
+      cursor: default;
+      opacity: 0.92;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.12);
+    }
+    .match-card.wrong {
+      border-color: var(--chili-red);
+      background: #fee2e2;
+      animation: gentleShake 0.42s ease-in-out;
+    }
+
+    /* Part-type badges */
+    .badge-prefix {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #93c5fd;
+    }
+    .badge-root {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .badge-suffix {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border: 1px solid #d8b4fe;
+    }
+
+    /* Animations */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.26s ease-out;
+    }
+
+    /* 3D Flashcard Flip */
+    .flashcard-scene {
+      perspective: 1100px;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 310px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.75rem;
+      text-align: center;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Confetti Canvas Overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Active Navigation Tab */
+    .nav-tab {
+      transition: all 0.18s ease;
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #ea580c, #dc2626);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+      border-color: transparent;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-200 selection:text-orange-950">
+
+  <!-- Confetti celebration canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main Container -->
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- Header Banner -->
+    <header class="bg-white border-2 border-orange-200 rounded-3xl shadow-md p-4 sm:p-6 mb-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3 sm:gap-4">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-3xl sm:text-4xl shadow-inner shrink-0" aria-hidden="true">
+            🌶️
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-700 bg-orange-100 px-2.5 py-0.5 rounded-full mb-1">
+              <span>Grade 5 Vocabulary</span>
+              <span>•</span>
+              <span>Wordly Wise</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-gray-900 leading-tight">
+              Spicy Word Parts: <span class="text-red-600">Lesson 3</span>
+            </h1>
+            <p class="text-sm text-gray-600 font-medium mt-0.5">
+              Master all 8 prefixes, roots, and suffixes!
+            </p>
+          </div>
+        </div>
+
+        <!-- Sound Toggle & Quick Legend -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="hidden sm:flex items-center gap-1.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full badge-prefix">Prefix</span>
+            <span class="px-2.5 py-1 rounded-full badge-root">Root</span>
+            <span class="px-2.5 py-1 rounded-full badge-suffix">Suffix</span>
+          </div>
+          <button
+            id="sound-toggle-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-orange-200 bg-orange-50 hover:bg-orange-100 text-orange-900 text-sm font-bold transition cursor-pointer"
+            aria-label="Toggle sound effects"
+          >
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label">Sound On</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <nav class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-5 pt-4 border-t border-orange-100" aria-label="Practice Modes">
+        <button
+          id="tab-matching"
+          type="button"
+          class="nav-tab active flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-orange-200 bg-orange-50/70 text-gray-800 font-extrabold text-sm sm:text-base cursor-pointer"
+        >
+          <span>🔥</span>
+          <span>1. Matching Game</span>
+        </button>
+        <button
+          id="tab-detective"
+          type="button"
+          class="nav-tab flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-orange-200 bg-orange-50/70 text-gray-800 font-extrabold text-sm sm:text-base cursor-pointer"
+        >
+          <span>🔎</span>
+          <span>2. Word Detective</span>
+        </button>
+        <button
+          id="tab-flashcards"
+          type="button"
+          class="nav-tab flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-orange-200 bg-orange-50/70 text-gray-800 font-extrabold text-sm sm:text-base cursor-pointer"
+        >
+          <span>⚡</span>
+          <span>3. Quick Check Cards</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- =================================================
+         MODE 1: MATCHING GAME (DEFAULT STARTING MODE)
+         ================================================= -->
+    <section id="section-matching" class="animate-pop">
+      <!-- Stats & Controls Bar -->
+      <div class="bg-white border-2 border-orange-200 rounded-2xl p-4 mb-4 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+          <div class="flex items-center gap-2 bg-orange-50 border border-orange-200 px-3.5 py-2 rounded-xl">
+            <span class="text-lg">🎯</span>
+            <div>
+              <div class="text-[11px] font-bold uppercase text-orange-700 leading-none">Matched</div>
+              <div class="text-lg font-black text-gray-900 leading-tight"><span id="match-count">0</span> / 8</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3.5 py-2 rounded-xl">
+            <span class="text-lg">🔥</span>
+            <div>
+              <div class="text-[11px] font-bold uppercase text-amber-700 leading-none">Streak</div>
+              <div class="text-lg font-black text-gray-900 leading-tight" id="match-streak">0</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 bg-red-50 border border-red-200 px-3.5 py-2 rounded-xl">
+            <span class="text-lg">⭐</span>
+            <div>
+              <div class="text-[11px] font-bold uppercase text-red-700 leading-none">Score</div>
+              <div class="text-lg font-black text-gray-900 leading-tight" id="match-score">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="match-hint-btn"
+            type="button"
+            class="btn-spicy inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold text-sm cursor-pointer"
+          >
+            <span>💡</span>
+            <span>Show Hint</span>
+          </button>
+          <button
+            id="match-reset-btn"
+            type="button"
+            class="btn-spicy inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-sm cursor-pointer"
+          >
+            <span>🔀</span>
+            <span>Shuffle / Play Again</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-3.5 bg-orange-100 rounded-full overflow-hidden border border-orange-200 mb-4">
+        <div
+          id="match-progress-bar"
+          class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-green-500 transition-all duration-300 rounded-full"
+          style="width: 0%;"
+        ></div>
+      </div>
+
+      <!-- Friendly Feedback & Hint Banner -->
+      <div
+        id="match-feedback"
+        role="status"
+        aria-live="polite"
+        class="mb-5 px-4 py-3.5 rounded-2xl border-2 border-orange-200 bg-white text-gray-800 font-semibold text-sm sm:text-base shadow-sm flex items-center gap-3 min-h-[60px]"
+      >
+        <span class="text-2xl shrink-0" id="match-feedback-icon">🌶️</span>
+        <span id="match-feedback-text">Tap a <strong>Word Part</strong> on the left, then tap its matching <strong>Meaning</strong> on the right!</span>
+      </div>
+
+      <!-- Matching Columns -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7">
+        <!-- Left Column: Word Parts -->
+        <div>
+          <h2 class="text-sm sm:text-base font-black uppercase tracking-wider text-orange-800 mb-3 flex items-center gap-2 px-1">
+            <span>🧩</span> Word Parts (Prefixes, Roots &amp; Suffixes)
+          </h2>
+          <div id="parts-column" class="grid grid-cols-1 gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Right Column: Meanings -->
+        <div>
+          <h2 class="text-sm sm:text-base font-black uppercase tracking-wider text-red-800 mb-3 flex items-center gap-2 px-1">
+            <span>💬</span> Meanings
+          </h2>
+          <div id="meanings-column" class="grid grid-cols-1 gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Banner (Shown when all 8 matched) -->
+      <div id="match-victory" class="hidden mt-6 bg-gradient-to-r from-green-50 to-emerald-50 border-3 border-green-500 rounded-3xl p-6 text-center shadow-lg animate-pop">
+        <div class="text-5xl mb-2">🏆🌶️🔥</div>
+        <h3 class="text-2xl sm:text-3xl font-black text-green-900 mb-1">Super Spicy Victory!</h3>
+        <p id="match-victory-msg" class="text-green-800 font-semibold mb-4">
+          You matched all 8 word parts! Ready to level up your skills?
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button
+            id="victory-play-again"
+            type="button"
+            class="btn-spicy px-5 py-3 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-extrabold text-base cursor-pointer"
+          >
+            🔀 Play Matching Again
+          </button>
+          <button
+            id="victory-go-detective"
+            type="button"
+            class="btn-spicy px-5 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-base cursor-pointer"
+          >
+            🔎 Try Word Detective →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================
+         MODE 2: WORD DETECTIVE (MULTIPLE CHOICE + CONTEXT)
+         ================================================= -->
+    <section id="section-detective" class="hidden animate-pop">
+      <div class="bg-white border-2 border-orange-200 rounded-3xl shadow-md p-5 sm:p-8 max-w-3xl mx-auto">
+        <!-- Detective Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-orange-100">
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-orange-600">Word Detective</div>
+            <h2 class="text-xl sm:text-2xl font-black text-gray-900">
+              Case <span id="det-q-num">1</span> of <span id="det-q-total">10</span>
+            </h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-amber-50 border border-amber-200 px-3.5 py-1.5 rounded-xl font-extrabold text-amber-900 text-sm">
+              🔥 Streak: <span id="det-streak">0</span>
+            </div>
+            <div class="bg-green-50 border border-green-200 px-3.5 py-1.5 rounded-xl font-extrabold text-green-900 text-sm">
+              ⭐ Score: <span id="det-score">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="det-question-area">
+          <div class="bg-orange-50/80 border-2 border-orange-200 rounded-2xl p-4 sm:p-5 mb-5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-orange-700 mb-1.5 flex items-center gap-1.5">
+              <span>📜</span> Context Clue
+            </div>
+            <p id="det-sentence" class="text-base sm:text-lg text-gray-900 font-semibold leading-relaxed">
+              <!-- Populated by JS -->
+            </p>
+          </div>
+
+          <h3 id="det-prompt" class="text-lg sm:text-xl font-extrabold text-gray-900 mb-4">
+            <!-- Populated by JS -->
+          </h3>
+
+          <!-- Multiple Choice Options -->
+          <div id="det-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Feedback Box -->
+          <div id="det-feedback" class="hidden rounded-2xl p-4 mb-5 border-2 font-semibold text-sm sm:text-base">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Next Button -->
+          <div class="flex justify-end">
+            <button
+              id="det-next-btn"
+              type="button"
+              class="hidden btn-spicy px-6 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-base cursor-pointer"
+            >
+              Next Case →
+            </button>
+          </div>
+        </div>
+
+        <!-- Detective Summary Screen -->
+        <div id="det-summary" class="hidden text-center py-4 animate-pop">
+          <div class="text-5xl mb-3" id="det-rank-emoji">🕵️‍♂️🌶️</div>
+          <h3 class="text-2xl sm:text-3xl font-black text-gray-900 mb-1" id="det-rank-title">Master Word Detective!</h3>
+          <p class="text-gray-700 font-semibold text-base sm:text-lg mb-6" id="det-summary-text"></p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button
+              id="det-restart-btn"
+              type="button"
+              class="btn-spicy px-6 py-3 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold cursor-pointer"
+            >
+              🔎 New Detective Round
+            </button>
+            <button
+              id="det-go-flashcards"
+              type="button"
+              class="btn-spicy px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold cursor-pointer"
+            >
+              ⚡ Review Flashcards →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================
+         MODE 3: QUICK CHECK / FLASHCARDS (SELF-TEST)
+         ================================================= -->
+    <section id="section-flashcards" class="hidden animate-pop">
+      <div class="max-w-2xl mx-auto">
+        <!-- Flashcard Controls & Mastery Counter -->
+        <div class="bg-white border-2 border-orange-200 rounded-2xl p-4 mb-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="bg-green-100 text-green-800 border border-green-300 px-3 py-1 rounded-xl font-extrabold text-sm">
+              🔥 Got It: <span id="fc-got-count">0</span> / 8
+            </span>
+            <span class="text-sm font-bold text-gray-600">
+              Card <span id="fc-index">1</span> of <span id="fc-total">8</span>
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="fc-filter-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl border-2 border-orange-200 bg-orange-50 hover:bg-orange-100 text-orange-900 font-bold text-xs sm:text-sm cursor-pointer transition"
+            >
+              🌶️ Study Still Learning
+            </button>
+            <button
+              id="fc-shuffle-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl border-2 border-orange-200 bg-white hover:bg-orange-50 text-gray-800 font-bold text-xs sm:text-sm cursor-pointer transition"
+            >
+              🔀 Shuffle
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div class="flashcard-scene mb-5">
+          <div id="flashcard-inner" class="flashcard-inner" tabindex="0" role="button" aria-label="Flip flashcard">
+            <!-- Front Face -->
+            <div class="flashcard-face bg-white border-4 border-orange-300 shadow-lg">
+              <span id="fc-type-badge" class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-4 badge-prefix">
+                Prefix
+              </span>
+              <div id="fc-part" class="text-4xl sm:text-5xl font-black text-gray-900 mb-2">
+                com/con-
+              </div>
+              <div id="fc-variants" class="text-sm sm:text-base font-bold text-orange-600 mb-6 min-h-[24px]">
+                (also col/cor/co/cog)
+              </div>
+              <div class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-gray-500 bg-gray-100 px-4 py-1.5 rounded-full">
+                <span>👆</span> Tap card or press Space to see meaning
+              </div>
+            </div>
+
+            <!-- Back Face -->
+            <div class="flashcard-face flashcard-back bg-gradient-to-br from-orange-50 to-amber-50 border-4 border-orange-500 shadow-lg">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-orange-700 mb-1">
+                Meaning
+              </div>
+              <div id="fc-meaning" class="text-2xl sm:text-3xl font-black text-gray-900 mb-2">
+                "together; with"
+              </div>
+              <div id="fc-note" class="hidden mb-3 px-3.5 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-300 text-sm font-extrabold">
+                These are nouns!
+              </div>
+              <div class="w-full max-w-md bg-white/90 border border-orange-200 rounded-2xl p-3.5 mt-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 mb-1.5">
+                  Lesson 3 Examples
+                </div>
+                <div id="fc-examples" class="flex flex-wrap justify-center gap-1.5">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Self-Test Buttons -->
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <button
+            id="fc-learning-btn"
+            type="button"
+            class="btn-spicy py-3.5 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 text-amber-950 font-extrabold text-sm sm:text-base cursor-pointer"
+          >
+            🌶️ Still Learning
+          </button>
+          <button
+            id="fc-gotit-btn"
+            type="button"
+            class="btn-spicy py-3.5 px-4 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-extrabold text-sm sm:text-base cursor-pointer"
+          >
+            🔥 Got It!
+          </button>
+        </div>
+
+        <!-- Navigation Arrows -->
+        <div class="flex items-center justify-between gap-3">
+          <button
+            id="fc-prev-btn"
+            type="button"
+            class="px-5 py-2.5 rounded-xl bg-white border-2 border-orange-200 hover:bg-orange-50 font-extrabold text-gray-800 text-sm cursor-pointer transition"
+          >
+            ← Previous
+          </button>
+          <button
+            id="fc-flip-btn"
+            type="button"
+            class="px-5 py-2.5 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-900 font-extrabold text-sm cursor-pointer transition"
+          >
+            🔄 Flip Card
+          </button>
+          <button
+            id="fc-next-btn"
+            type="button"
+            class="px-5 py-2.5 rounded-xl bg-white border-2 border-orange-200 hover:bg-orange-50 font-extrabold text-gray-800 text-sm cursor-pointer transition"
+          >
+            Next →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Reference Strip -->
+    <footer class="mt-8 text-center text-xs sm:text-sm text-gray-500 font-medium pb-4">
+      🌶️ Spicy Word Parts: Lesson 3 • Practice matching, context clues, and flashcards until you know all 8 by heart!
+    </footer>
+  </div>
+
+  <!-- =================================================
+       JAVASCRIPT: DATA, AUDIO, AND INTERACTIVE MODES
+       ================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------
+         1. LESSON 3 WORD PARTS DATA
+         ------------------------------------------------- */
+      const WORD_PARTS = [
+        {
+          id: 'com',
+          part: 'com/con-',
+          variants: '(also col/cor/co/cog)',
+          type: 'Prefix',
+          meaning: 'together; with',
+          note: '',
+          examples: ['compulsion', 'conspire', 'collaborate', 'cohesive']
+        },
+        {
+          id: 'pre',
+          part: 'pre-',
+          variants: '',
+          type: 'Prefix',
+          meaning: 'before',
+          note: '',
+          examples: ['preservation', 'preview', 'predict', 'prehistoric']
+        },
+        {
+          id: 'vis',
+          part: 'vis/vid',
+          variants: '',
+          type: 'Root',
+          meaning: 'to look or see',
+          note: '',
+          examples: ['visible', 'video', 'visit', 'evidence']
+        },
+        {
+          id: 'serve',
+          part: 'serve',
+          variants: '',
+          type: 'Root',
+          meaning: 'to keep or protect',
+          note: '',
+          examples: ['preserve', 'conservation', 'reserve', 'deserve']
+        },
+        {
+          id: 'vive',
+          part: 'vive',
+          variants: '',
+          type: 'Root',
+          meaning: 'to live',
+          note: '',
+          examples: ['revive', 'vivacious', 'vividly', 'survive']
+        },
+        {
+          id: 'vore',
+          part: 'vore',
+          variants: '',
+          type: 'Root',
+          meaning: 'to eat',
+          note: '',
+          examples: ['herbivore', 'insectivore', 'voracious', 'frugivore']
+        },
+        {
+          id: 'ion',
+          part: '-ion',
+          variants: '(-tion/-ation)',
+          type: 'Suffix',
+          meaning: 'the act or process of',
+          note: 'These are nouns!',
+          examples: ['division', 'action', 'migration', 'celebration', 'imagination']
+        },
+        {
+          id: 'ic',
+          part: '-ic',
+          variants: '',
+          type: 'Suffix',
+          meaning: 'relating to; like',
+          note: 'These are adjectives!',
+          examples: ['dramatic', 'prehistoric', 'artistic', 'gigantic', 'heroic', 'energetic']
+        }
+      ];
+
+      /* -------------------------------------------------
+         2. WORD DETECTIVE QUESTION BANK
+         (Uses examples & context clues from Lesson 3)
+         ------------------------------------------------- */
+      const DETECTIVE_BANK = [
+        {
+          partId: 'com',
+          sentence: 'For our science fair project, we decided to <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">collaborate</span> so we could build a larger solar panel model.',
+          prompt: 'The prefix col- (a form of com/con-) helps you know that "collaborate" means working...',
+          correct: 'together; with',
+          explain: 'com/con- (also col/cor/co/cog) is a prefix meaning "together; with." Collaborating means working together!'
+        },
+        {
+          partId: 'com',
+          sentence: 'After spending the weekend on a team trip, the players felt much more <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">cohesive</span> on the field.',
+          prompt: 'What does the prefix co- (from com/con-) mean in "cohesive"?',
+          correct: 'together; with',
+          explain: 'co- is a version of com/con-, meaning "together; with." A cohesive team sticks together!'
+        },
+        {
+          partId: 'pre',
+          sentence: 'We watched a short <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">preview</span> of the movie before it opened in theaters.',
+          prompt: 'What does the prefix pre- mean in the word "preview"?',
+          correct: 'before',
+          explain: 'pre- is a prefix meaning "before." A preview lets you see a movie before it officially comes out!'
+        },
+        {
+          partId: 'pre',
+          sentence: 'The encyclopedia had huge illustrations of dinosaurs and other <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">prehistoric</span> animals.',
+          prompt: 'In "prehistoric," what does the prefix pre- tell us?',
+          correct: 'before',
+          explain: 'pre- means "before," so prehistoric means from the time before written history!'
+        },
+        {
+          partId: 'vis',
+          sentence: 'The detective shone a flashlight to search for <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">evidence</span> that was clearly <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">visible</span>.',
+          prompt: 'What does the root vis/vid mean in "visible" and "evidence"?',
+          correct: 'to look or see',
+          explain: 'vis/vid is a root meaning "to look or see." Visible things can be seen, and evidence helps you see the truth!'
+        },
+        {
+          partId: 'serve',
+          sentence: 'Our science class started a <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">conservation</span> project to protect the wetlands behind our school.',
+          prompt: 'What does the root serve mean in "conservation" and "preserve"?',
+          correct: 'to keep or protect',
+          explain: 'serve is a root meaning "to keep or protect." Conservation is the act of protecting nature together!'
+        },
+        {
+          partId: 'serve',
+          sentence: 'The museum uses special climate-controlled cases to <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">preserve</span> ancient manuscripts.',
+          prompt: 'In "preserve," the root serve means...',
+          correct: 'to keep or protect',
+          explain: 'serve means "to keep or protect" (and pre- means "before"), so preserving keeps something safe!'
+        },
+        {
+          partId: 'vive',
+          sentence: 'A cool glass of water and a few minutes in the shade helped <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">revive</span> the tired soccer players.',
+          prompt: 'What does the root vive mean in "revive" and "vivacious"?',
+          correct: 'to live',
+          explain: 'vive is a root meaning "to live." To revive means to bring back to life or full energy!'
+        },
+        {
+          partId: 'vore',
+          sentence: 'As a strict <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">herbivore</span>, the giant panda spends up to twelve hours a day munching on bamboo.',
+          prompt: 'What does the root vore mean in "herbivore" and "voracious"?',
+          correct: 'to eat',
+          explain: 'vore is a root meaning "to eat." An herbivore eats plants, and a voracious appetite is super hungry!'
+        },
+        {
+          partId: 'vore',
+          sentence: 'Because the toucan is a <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">frugivore</span>, it eats berries and scatters seeds across the rainforest.',
+          prompt: 'The root vore in "frugivore" means...',
+          correct: 'to eat',
+          explain: 'vore means "to eat." A frugivore is a fruit-eating animal!'
+        },
+        {
+          partId: 'ion',
+          sentence: 'The whole class cheered during our <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">celebration</span> of the finished art project.',
+          prompt: 'What does the suffix -ion (-tion/-ation) mean in "celebration"?',
+          correct: 'the act or process of',
+          explain: '-ion (-tion/-ation) means "the act or process of" — and remember: words with this suffix are NOUNS!'
+        },
+        {
+          partId: 'ic',
+          sentence: 'The <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">heroic</span> firefighter and <span class="bg-amber-200 px-1.5 py-0.5 rounded font-black text-orange-950">energetic</span> rescue dog saved the kitten.',
+          prompt: 'What does the suffix -ic mean in "heroic" and "energetic"?',
+          correct: 'relating to; like',
+          explain: '-ic means "relating to; like" — and remember: words with this suffix are ADJECTIVES!'
+        }
+      ];
+
+      /* -------------------------------------------------
+         3. GENTLE WEB AUDIO SOUND EFFECTS (NO EXTERNAL URLS)
+         ------------------------------------------------- */
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', delay = 0, vol = 0.12) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + duration);
+        } catch (err) {
+          // Safely ignore audio restrictions
+        }
+      }
+
+      function playCorrectSound() {
+        playTone(523.25, 0.14, 'triangle', 0, 0.14);    // C5
+        playTone(659.25, 0.18, 'triangle', 0.09, 0.14); // E5
+      }
+
+      function playWrongSound() {
+        playTone(230, 0.18, 'sine', 0, 0.11);
+      }
+
+      function playVictorySound() {
+        playTone(523.25, 0.15, 'triangle', 0, 0.14);
+        playTone(659.25, 0.15, 'triangle', 0.12, 0.14);
+        playTone(783.99, 0.15, 'triangle', 0.24, 0.14);
+        playTone(1046.5, 0.35, 'triangle', 0.36, 0.16);
+      }
+
+      /* -------------------------------------------------
+         4. CONFETTI CELEBRATION EFFECT
+         ------------------------------------------------- */
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti() {
+        const colors = ['#ef4444', '#f97316', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'];
+        confettiPieces = Array.from({ length: 90 }, () => ({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 140,
+          w: 7 + Math.random() * 7,
+          h: 10 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2
+        }));
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        let frames = 0;
+
+        function animate() {
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          let active = 0;
+          for (const p of confettiPieces) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y < confettiCanvas.height + 30) {
+              active++;
+              confettiCtx.save();
+              confettiCtx.translate(p.x, p.y);
+              confettiCtx.rotate(p.rot);
+              confettiCtx.fillStyle = p.color;
+              confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              confettiCtx.restore();
+            }
+          }
+          frames++;
+          if (active > 0 && frames < 200) {
+            confettiAnimId = requestAnimationFrame(animate);
+          } else {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          }
+        }
+        animate();
+      }
+
+      /* -------------------------------------------------
+         5. UTILITY HELPERS
+         ------------------------------------------------- */
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function getBadgeClass(type) {
+        if (type === 'Prefix') return 'badge-prefix';
+        if (type === 'Root') return 'badge-root';
+        return 'badge-suffix';
+      }
+
+      /* -------------------------------------------------
+         6. NAVIGATION & SOUND TOGGLE
+         ------------------------------------------------- */
+      const tabs = {
+        matching: document.getElementById('tab-matching'),
+        detective: document.getElementById('tab-detective'),
+        flashcards: document.getElementById('tab-flashcards')
+      };
+      const sections = {
+        matching: document.getElementById('section-matching'),
+        detective: document.getElementById('section-detective'),
+        flashcards: document.getElementById('section-flashcards')
+      };
+
+      function switchMode(mode) {
+        Object.keys(tabs).forEach((key) => {
+          const isActive = key === mode;
+          tabs[key].classList.toggle('active', isActive);
+          sections[key].classList.toggle('hidden', !isActive);
+        });
+      }
+
+      tabs.matching.addEventListener('click', () => switchMode('matching'));
+      tabs.detective.addEventListener('click', () => switchMode('detective'));
+      tabs.flashcards.addEventListener('click', () => switchMode('flashcards'));
+
+      const soundToggleBtn = document.getElementById('sound-toggle-btn');
+      const soundIcon = document.getElementById('sound-icon');
+      const soundLabel = document.getElementById('sound-label');
+
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+        soundLabel.textContent = soundEnabled ? 'Sound On' : 'Sound Off';
+        if (soundEnabled) playTone(587.33, 0.1, 'sine', 0, 0.1);
+      });
+
+      /* -------------------------------------------------
+         7. MODE 1: MATCHING GAME LOGIC
+         ------------------------------------------------- */
+      const partsCol = document.getElementById('parts-column');
+      const meaningsCol = document.getElementById('meanings-column');
+      const matchCountEl = document.getElementById('match-count');
+      const matchStreakEl = document.getElementById('match-streak');
+      const matchScoreEl = document.getElementById('match-score');
+      const matchProgressBar = document.getElementById('match-progress-bar');
+      const matchFeedbackBox = document.getElementById('match-feedback');
+      const matchFeedbackIcon = document.getElementById('match-feedback-icon');
+      const matchFeedbackText = document.getElementById('match-feedback-text');
+      const matchVictoryBox = document.getElementById('match-victory');
+      const matchVictoryMsg = document.getElementById('match-victory-msg');
+
+      let selectedPartId = null;
+      let selectedMeaningId = null;
+      let matchedIds = new Set();
+      let matchScore = 0;
+      let matchStreak = 0;
+      let matchBusy = false;
+
+      const PRAISE_LIST = [
+        'Sizzling match!',
+        'Red-hot thinking!',
+        'You nailed it!',
+        'Awesome word power!',
+        'Way to go!',
+        'Spicy smart!'
+      ];
+
+      function setMatchFeedback(icon, htmlText, styleType = 'neutral') {
+        matchFeedbackIcon.textContent = icon;
+        matchFeedbackText.innerHTML = htmlText;
+        matchFeedbackBox.className = 'mb-5 px-4 py-3.5 rounded-2xl border-2 font-semibold text-sm sm:text-base shadow-sm flex items-center gap-3 min-h-[60px] transition-colors ';
+        if (styleType === 'success') {
+          matchFeedbackBox.className += 'border-green-400 bg-green-50 text-green-900';
+        } else if (styleType === 'error') {
+          matchFeedbackBox.className += 'border-red-300 bg-red-50 text-red-900';
+        } else if (styleType === 'hint') {
+          matchFeedbackBox.className += 'border-amber-400 bg-amber-50 text-amber-950';
+        } else {
+          matchFeedbackBox.className += 'border-orange-200 bg-white text-gray-800';
+        }
+      }
+
+      function updateMatchStats() {
+        matchCountEl.textContent = matchedIds.size;
+        matchStreakEl.textContent = matchStreak;
+        matchScoreEl.textContent = matchScore;
+        const pct = Math.round((matchedIds.size / WORD_PARTS.length) * 100);
+        matchProgressBar.style.width = pct + '%';
+      }
+
+      function initMatchingGame() {
+        selectedPartId = null;
+        selectedMeaningId = null;
+        matchedIds.clear();
+        matchScore = 0;
+        matchStreak = 0;
+        matchBusy = false;
+        matchVictoryBox.classList.add('hidden');
+        updateMatchStats();
+        setMatchFeedback(
+          '🌶️',
+          'Tap a <strong>Word Part</strong> on the left, then tap its matching <strong>Meaning</strong> on the right!',
+          'neutral'
+        );
+
+        const shuffledParts = shuffleArray(WORD_PARTS);
+        const shuffledMeanings = shuffleArray(WORD_PARTS);
+
+        partsCol.innerHTML = '';
+        meaningsCol.innerHTML = '';
+
+        shuffledParts.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.id = item.id;
+          btn.className = 'match-card w-full text-left p-3.5 sm:p-4 flex items-center justify-between gap-3';
+          btn.innerHTML = `
+            <div>
+              <div class="text-lg sm:text-xl font-black text-gray-900 leading-snug">
+                ${item.part}
+                ${item.variants ? `<span class="text-xs sm:text-sm font-bold text-orange-600 ml-1">${item.variants}</span>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${getBadgeClass(item.type)}">${item.type}</span>
+              <span class="match-check hidden text-green-600 text-xl font-black">✓</span>
+            </div>
+          `;
+          btn.addEventListener('click', () => handlePartClick(item.id, btn));
+          partsCol.appendChild(btn);
+        });
+
+        shuffledMeanings.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.id = item.id;
+          btn.className = 'match-card w-full text-left p-3.5 sm:p-4 flex items-center justify-between gap-3 min-h-[64px]';
+          btn.innerHTML = `
+            <div class="text-base sm:text-lg font-bold text-gray-800 leading-snug">
+              "${item.meaning}"
+            </div>
+            <span class="match-check hidden text-green-600 text-xl font-black shrink-0">✓</span>
+          `;
+          btn.addEventListener('click', () => handleMeaningClick(item.id, btn));
+          meaningsCol.appendChild(btn);
+        });
+      }
+
+      function clearSelections() {
+        partsCol.querySelectorAll('.match-card.selected').forEach((el) => el.classList.remove('selected'));
+        meaningsCol.querySelectorAll('.match-card.selected').forEach((el) => el.classList.remove('selected'));
+        selectedPartId = null;
+        selectedMeaningId = null;
+      }
+
+      function handlePartClick(id, btn) {
+        if (matchBusy || matchedIds.has(id)) return;
+        partsCol.querySelectorAll('.match-card.selected').forEach((el) => el.classList.remove('selected'));
+
+        if (selectedPartId === id) {
+          selectedPartId = null;
+          return;
+        }
+        selectedPartId = id;
+        btn.classList.add('selected');
+
+        if (selectedMeaningId) {
+          evaluateMatch();
+        }
+      }
+
+      function handleMeaningClick(id, btn) {
+        if (matchBusy || matchedIds.has(id)) return;
+        meaningsCol.querySelectorAll('.match-card.selected').forEach((el) => el.classList.remove('selected'));
+
+        if (selectedMeaningId === id) {
+          selectedMeaningId = null;
+          return;
+        }
+        selectedMeaningId = id;
+        btn.classList.add('selected');
+
+        if (selectedPartId) {
+          evaluateMatch();
+        }
+      }
+
+      function evaluateMatch() {
+        const partCard = partsCol.querySelector(`[data-id="${selectedPartId}"]`);
+        const meaningCard = meaningsCol.querySelector(`[data-id="${selectedMeaningId}"]`);
+
+        if (selectedPartId === selectedMeaningId) {
+          // Correct match!
+          const item = WORD_PARTS.find((w) => w.id === selectedPartId);
+          matchedIds.add(item.id);
+          matchStreak++;
+          matchScore += 10 + (matchStreak > 1 ? (matchStreak - 1) * 5 : 0);
+
+          partCard.classList.remove('selected');
+          meaningCard.classList.remove('selected');
+          partCard.classList.add('matched');
+          meaningCard.classList.add('matched');
+          partCard.querySelector('.match-check').classList.remove('hidden');
+          meaningCard.querySelector('.match-check').classList.remove('hidden');
+
+          const praise = PRAISE_LIST[Math.floor(Math.random() * PRAISE_LIST.length)];
+          const noteHtml = item.note
+            ? ` <span class="inline-block bg-purple-100 text-purple-900 border border-purple-300 px-2 py-0.5 rounded-full text-xs font-extrabold ml-1">⭐ ${item.note}</span>`
+            : '';
+
+          setMatchFeedback(
+            '✅',
+            `<strong>${praise}</strong> <span class="text-orange-700 font-black">${item.part}</span> means <em>"${item.meaning}"</em>.${noteHtml}`,
+            'success'
+          );
+
+          selectedPartId = null;
+          selectedMeaningId = null;
+          updateMatchStats();
+
+          if (matchedIds.size === WORD_PARTS.length) {
+            playVictorySound();
+            launchConfetti();
+            matchVictoryMsg.textContent = `You matched all 8 word parts with a final score of ${matchScore} points!`;
+            matchVictoryBox.classList.remove('hidden');
+          } else {
+            playCorrectSound();
+          }
+        } else {
+          // Incorrect try - gentle shake, no harsh penalty
+          matchBusy = true;
+          matchStreak = 0;
+          updateMatchStats();
+          playWrongSound();
+
+          partCard.classList.remove('selected');
+          meaningCard.classList.remove('selected');
+          partCard.classList.add('wrong');
+          meaningCard.classList.add('wrong');
+
+          setMatchFeedback(
+            '🌶️',
+            'Not quite a match—give it another try! Need help? Tap <strong>Show Hint</strong> for an example word.',
+            'error'
+          );
+
+          setTimeout(() => {
+            partCard.classList.remove('wrong');
+            meaningCard.classList.remove('wrong');
+            selectedPartId = null;
+            selectedMeaningId = null;
+            matchBusy = false;
+          }, 520);
+        }
+      }
+
+      // Show Hint Button
+      document.getElementById('match-hint-btn').addEventListener('click', () => {
+        if (matchedIds.size === WORD_PARTS.length) return;
+        let targetItem = null;
+        if (selectedPartId && !matchedIds.has(selectedPartId)) {
+          targetItem = WORD_PARTS.find((w) => w.id === selectedPartId);
+        } else {
+          const remaining = WORD_PARTS.filter((w) => !matchedIds.has(w.id));
+          targetItem = remaining[Math.floor(Math.random() * remaining.length)];
+        }
+        if (targetItem) {
+          const sampleWords = targetItem.examples.slice(0, 3).join(', ');
+          setMatchFeedback(
+            '💡',
+            `Hint for <strong>${targetItem.part}</strong> (${targetItem.type}): think of words like <span class="underline decoration-amber-500 decoration-2 font-bold">${sampleWords}</span>!`,
+            'hint'
+          );
+        }
+      });
+
+      document.getElementById('match-reset-btn').addEventListener('click', initMatchingGame);
+      document.getElementById('victory-play-again').addEventListener('click', initMatchingGame);
+      document.getElementById('victory-go-detective').addEventListener('click', () => {
+        switchMode('detective');
+      });
+
+      /* -------------------------------------------------
+         8. MODE 2: WORD DETECTIVE LOGIC
+         ------------------------------------------------- */
+      const detQNumEl = document.getElementById('det-q-num');
+      const detQTotalEl = document.getElementById('det-q-total');
+      const detStreakEl = document.getElementById('det-streak');
+      const detScoreEl = document.getElementById('det-score');
+      const detSentenceEl = document.getElementById('det-sentence');
+      const detPromptEl = document.getElementById('det-prompt');
+      const detOptionsEl = document.getElementById('det-options');
+      const detFeedbackEl = document.getElementById('det-feedback');
+      const detNextBtn = document.getElementById('det-next-btn');
+      const detQuestionArea = document.getElementById('det-question-area');
+      const detSummary = document.getElementById('det-summary');
+      const detRankEmoji = document.getElementById('det-rank-emoji');
+      const detRankTitle = document.getElementById('det-rank-title');
+      const detSummaryText = document.getElementById('det-summary-text');
+
+      let detQuestions = [];
+      let detIndex = 0;
+      let detScore = 0;
+      let detStreak = 0;
+      let detAnswered = false;
+
+      function initDetectiveGame() {
+        // Pick 10 shuffled questions from our bank
+        detQuestions = shuffleArray(DETECTIVE_BANK).slice(0, 10);
+        detIndex = 0;
+        detScore = 0;
+        detStreak = 0;
+        detAnswered = false;
+
+        detQTotalEl.textContent = detQuestions.length;
+        detStreakEl.textContent = '0';
+        detScoreEl.textContent = '0';
+        detQuestionArea.classList.remove('hidden');
+        detSummary.classList.add('hidden');
+
+        renderDetectiveQuestion();
+      }
+
+      function renderDetectiveQuestion() {
+        const q = detQuestions[detIndex];
+        detAnswered = false;
+        detQNumEl.textContent = detIndex + 1;
+        detSentenceEl.innerHTML = q.sentence;
+        detPromptEl.textContent = q.prompt;
+        detFeedbackEl.classList.add('hidden');
+        detNextBtn.classList.add('hidden');
+
+        // Build 4 unique meaning options (1 correct + 3 distractors)
+        const distractors = shuffleArray(
+          WORD_PARTS.map((w) => w.meaning).filter((m) => m !== q.correct)
+        ).slice(0, 3);
+        const choices = shuffleArray([q.correct, ...distractors]);
+
+        detOptionsEl.innerHTML = '';
+        choices.forEach((choice) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'match-card p-4 text-left font-bold text-gray-800 text-base sm:text-lg';
+          btn.textContent = `"${choice}"`;
+          btn.addEventListener('click', () => handleDetectiveChoice(choice, btn, q));
+          detOptionsEl.appendChild(btn);
+        });
+      }
+
+      function handleDetectiveChoice(choice, btn, q) {
+        if (detAnswered) return;
+        detAnswered = true;
+
+        const allBtns = Array.from(detOptionsEl.querySelectorAll('button'));
+        allBtns.forEach((b) => {
+          b.disabled = true;
+          if (b.textContent === `"${q.correct}"`) {
+            b.classList.add('matched');
+          }
+        });
+
+        detFeedbackEl.classList.remove('hidden');
+        if (choice === q.correct) {
+          detScore += 10;
+          detStreak++;
+          playCorrectSound();
+          detFeedbackEl.className = 'rounded-2xl p-4 mb-5 border-2 border-green-400 bg-green-50 text-green-900 font-semibold text-sm sm:text-base';
+          detFeedbackEl.innerHTML = `✅ <strong>Case Solved!</strong> ${q.explain}`;
+        } else {
+          detStreak = 0;
+          btn.classList.add('wrong');
+          playWrongSound();
+          detFeedbackEl.className = 'rounded-2xl p-4 mb-5 border-2 border-red-300 bg-red-50 text-red-900 font-semibold text-sm sm:text-base';
+          detFeedbackEl.innerHTML = `🌶️ <strong>Good try!</strong> The correct meaning is <em>"${q.correct}"</em>. ${q.explain}`;
+        }
+
+        detScoreEl.textContent = detScore;
+        detStreakEl.textContent = detStreak;
+        detNextBtn.textContent = detIndex === detQuestions.length - 1 ? 'See Detective Rank 🏆' : 'Next Case →';
+        detNextBtn.classList.remove('hidden');
+      }
+
+      detNextBtn.addEventListener('click', () => {
+        if (detIndex < detQuestions.length - 1) {
+          detIndex++;
+          renderDetectiveQuestion();
+        } else {
+          showDetectiveSummary();
+        }
+      });
+
+      function showDetectiveSummary() {
+        detQuestionArea.classList.add('hidden');
+        detSummary.classList.remove('hidden');
+        const maxScore = detQuestions.length * 10;
+        const pct = Math.round((detScore / maxScore) * 100);
+
+        if (pct >= 90) {
+          detRankEmoji.textContent = '🏆🔥🕵️‍♀️';
+          detRankTitle.textContent = 'Super Spicy Chief Detective!';
+          playVictorySound();
+          launchConfetti();
+        } else if (pct >= 70) {
+          detRankEmoji.textContent = '🌟🌶️🔎';
+          detRankTitle.textContent = 'Sharp-Eyed Word Detective!';
+          playVictorySound();
+        } else {
+          detRankEmoji.textContent = '🌶️📚✨';
+          detRankTitle.textContent = 'Rising Word Detective!';
+        }
+
+        detSummaryText.textContent = `You solved ${detScore / 10} out of ${detQuestions.length} cases (${pct}%)!`;
+      }
+
+      document.getElementById('det-restart-btn').addEventListener('click', initDetectiveGame);
+      document.getElementById('det-go-flashcards').addEventListener('click', () => switchMode('flashcards'));
+
+      /* -------------------------------------------------
+         9. MODE 3: QUICK CHECK / FLASHCARDS LOGIC
+         ------------------------------------------------- */
+      const fcInner = document.getElementById('flashcard-inner');
+      const fcTypeBadge = document.getElementById('fc-type-badge');
+      const fcPart = document.getElementById('fc-part');
+      const fcVariants = document.getElementById('fc-variants');
+      const fcMeaning = document.getElementById('fc-meaning');
+      const fcNote = document.getElementById('fc-note');
+      const fcExamples = document.getElementById('fc-examples');
+      const fcIndexEl = document.getElementById('fc-index');
+      const fcTotalEl = document.getElementById('fc-total');
+      const fcGotCountEl = document.getElementById('fc-got-count');
+      const fcFilterBtn = document.getElementById('fc-filter-btn');
+
+      let fcDeck = WORD_PARTS.slice();
+      let fcIndex = 0;
+      let fcGotItSet = new Set();
+      let fcFilterLearningOnly = false;
+
+      function renderFlashcard() {
+        if (fcDeck.length === 0) {
+          fcDeck = WORD_PARTS.slice();
+          fcFilterLearningOnly = false;
+          fcFilterBtn.textContent = '🌶️ Study Still Learning';
+        }
+        if (fcIndex >= fcDeck.length) fcIndex = 0;
+        if (fcIndex < 0) fcIndex = fcDeck.length - 1;
+
+        const card = fcDeck[fcIndex];
+        fcInner.classList.remove('is-flipped');
+
+        // Front
+        fcTypeBadge.textContent = card.type;
+        fcTypeBadge.className = `px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-4 ${getBadgeClass(card.type)}`;
+        fcPart.textContent = card.part;
+        fcVariants.textContent = card.variants || '';
+
+        // Back
+        fcMeaning.textContent = `"${card.meaning}"`;
+        if (card.note) {
+          fcNote.textContent = `⭐ ${card.note}`;
+          fcNote.classList.remove('hidden');
+        } else {
+          fcNote.classList.add('hidden');
+        }
+
+        fcExamples.innerHTML = '';
+        card.examples.forEach((word) => {
+          const span = document.createElement('span');
+          span.className = 'px-2.5 py-1 rounded-lg bg-orange-100 text-orange-950 font-bold text-xs sm:text-sm';
+          span.textContent = word;
+          fcExamples.appendChild(span);
+        });
+
+        fcIndexEl.textContent = fcIndex + 1;
+        fcTotalEl.textContent = fcDeck.length;
+        fcGotCountEl.textContent = fcGotItSet.size;
+      }
+
+      function flipFlashcard() {
+        fcInner.classList.toggle('is-flipped');
+        playTone(440, 0.06, 'sine', 0, 0.06);
+      }
+
+      fcInner.addEventListener('click', flipFlashcard);
+      document.getElementById('fc-flip-btn').addEventListener('click', flipFlashcard);
+
+      document.getElementById('fc-prev-btn').addEventListener('click', () => {
+        fcIndex--;
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-next-btn').addEventListener('click', () => {
+        fcIndex++;
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-gotit-btn').addEventListener('click', () => {
+        const card = fcDeck[fcIndex];
+        fcGotItSet.add(card.id);
+        playCorrectSound();
+
+        if (fcGotItSet.size === WORD_PARTS.length) {
+          playVictorySound();
+          launchConfetti();
+        }
+
+        if (fcFilterLearningOnly) {
+          fcDeck = WORD_PARTS.filter((w) => !fcGotItSet.has(w.id));
+          if (fcDeck.length === 0) {
+            fcFilterLearningOnly = false;
+            fcFilterBtn.textContent = '🌶️ Study Still Learning';
+            fcDeck = WORD_PARTS.slice();
+          }
+        } else {
+          fcIndex++;
+        }
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-learning-btn').addEventListener('click', () => {
+        const card = fcDeck[fcIndex];
+        fcGotItSet.delete(card.id);
+        fcIndex++;
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-shuffle-btn').addEventListener('click', () => {
+        fcDeck = shuffleArray(fcDeck);
+        fcIndex = 0;
+        renderFlashcard();
+      });
+
+      fcFilterBtn.addEventListener('click', () => {
+        fcFilterLearningOnly = !fcFilterLearningOnly;
+        if (fcFilterLearningOnly) {
+          const learning = WORD_PARTS.filter((w) => !fcGotItSet.has(w.id));
+          if (learning.length === 0) {
+            fcFilterLearningOnly = false;
+            fcFilterBtn.textContent = '🔥 All 8 Mastered!';
+            setTimeout(() => {
+              fcFilterBtn.textContent = '🌶️ Study Still Learning';
+            }, 1800);
+            return;
+          }
+          fcDeck = learning;
+          fcIndex = 0;
+          fcFilterBtn.textContent = '📚 Show All 8 Cards';
+        } else {
+          fcDeck = WORD_PARTS.slice();
+          fcIndex = 0;
+          fcFilterBtn.textContent = '🌶️ Study Still Learning';
+        }
+        renderFlashcard();
+      });
+
+      // Keyboard shortcuts for flashcards (Space to flip, Arrows to navigate)
+      document.addEventListener('keydown', (e) => {
+        if (sections.flashcards.classList.contains('hidden')) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipFlashcard();
+        } else if (e.code === 'ArrowRight') {
+          fcIndex++;
+          renderFlashcard();
+        } else if (e.code === 'ArrowLeft') {
+          fcIndex--;
+          renderFlashcard();
+        }
+      });
+
+      /* -------------------------------------------------
+         10. INITIALIZE ALL MODES ON LOAD
+         ------------------------------------------------- */
+      window.addEventListener('DOMContentLoaded', () => {
+        initMatchingGame();
+        initDetectiveGame();
+        renderFlashcard();
+      });
+    })();
+  </script>
+</body>
+</html>
