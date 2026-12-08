@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spicy Word Parts: Lesson 3 Sort</title>
+  <!-- Load Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font with clean rounded fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       LESSON 2-INSPIRED POLKA-DOT SPICY THEME
+       ========================================= */
+    :root {
+      --bg-cream: #fffdf5;
+      --dot-yellow: #fde047;
+      --bank-border: #fdba74;
+      --bucket-border: #6ee7b7;
+      --bucket-hover: #10b981;
+      --bucket-title: #166534;
+      --bucket-sub: #15803d;
+      --spicy-orange: #ea580c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-cream);
+      /* Subtle sunny polka-dot background matching Lesson 2 */
+      background-image: radial-gradient(var(--dot-yellow) 1.75px, transparent 1.75px);
+      background-size: 26px 26px;
+      color: #1f2937;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Spicy Word Bank Container */
+    .word-bank-box {
+      background: #ffffff;
+      border: 3px solid var(--bank-border);
+      border-radius: 1.5rem;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.08);
+    }
+
+    /* Draggable / Tappable Word Chips */
+    .word-chip {
+      background: #ffffff;
+      border: 2px solid #e5e7eb;
+      border-radius: 0.85rem;
+      padding: 0.55rem 1.05rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #1f2937;
+      box-shadow: 0 3px 0 #e5e7eb, 0 4px 8px rgba(0, 0, 0, 0.05);
+      cursor: grab;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .word-chip:hover {
+      border-color: #fb923c;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 #fed7aa, 0 6px 12px rgba(234, 88, 12, 0.12);
+    }
+
+    .word-chip:active {
+      cursor: grabbing;
+      transform: translateY(1px);
+    }
+
+    .word-chip.dragging {
+      opacity: 0.45;
+      transform: scale(0.96);
+    }
+
+    .word-chip.selected {
+      border-color: var(--spicy-orange);
+      background: #fff7ed;
+      color: #9a3412;
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.2), 0 4px 10px rgba(234, 88, 12, 0.15);
+    }
+
+    .word-chip.shake-wrong {
+      border-color: #ef4444;
+      background: #fee2e2;
+      color: #991b1b;
+      animation: gentleShake 0.4s ease-in-out;
+    }
+
+    /* Sort Drop Buckets (Mint Green Outline) */
+    .sort-bucket {
+      background: #ffffff;
+      border: 3px solid var(--bucket-border);
+      border-radius: 1.4rem;
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.08);
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+      min-height: 225px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .sort-bucket:hover {
+      border-color: #34d399;
+      box-shadow: 0 8px 18px rgba(16, 185, 129, 0.14);
+    }
+
+    .sort-bucket.drag-over {
+      border-color: var(--bucket-hover);
+      background: #ecfdf5;
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22), 0 10px 20px rgba(16, 185, 129, 0.16);
+    }
+
+    .sort-bucket.pulse-correct {
+      animation: bucketPop 0.35s ease;
+    }
+
+    .sort-bucket.shake-wrong {
+      border-color: #ef4444;
+      background: #fef2f2;
+      animation: gentleShake 0.4s ease-in-out;
+    }
+
+    /* Sorted Word Pill inside a Bucket */
+    .sorted-pill {
+      background: #dcfce7;
+      border: 1.5px solid #86efac;
+      color: #14532d;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 0.65rem;
+      animation: popIn 0.22s ease-out;
+    }
+
+    /* Animations */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes bucketPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.03); background-color: #dcfce7; }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Confetti Overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-200 selection:text-orange-950">
+
+  <!-- Confetti celebration canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main Page Wrapper -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- Compact Top Header & Controls -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-700 bg-orange-100 px-2.5 py-0.5 rounded-full mb-1">
+          <span>Grade 5 • Lesson 3</span>
+          <span>•</span>
+          <span>Word Sort</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-gray-900 leading-tight">
+          🌶️ Spicy Word Parts Sort
+        </h1>
+      </div>
+
+      <!-- Control Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="toggle-meanings-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border-2 border-amber-300 hover:bg-amber-50 text-amber-950 font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+        >
+          <span id="meanings-icon">🌶️</span>
+          <span id="meanings-label">Hide Meanings (Spicy Mode)</span>
+        </button>
+
+        <button
+          id="sound-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border-2 border-orange-200 hover:bg-orange-50 text-orange-900 font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+        >
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label">Sound On</span>
+        </button>
+
+        <button
+          id="reset-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+        >
+          <span>🔀</span>
+          <span>Reset &amp; Shuffle</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================
+         SPICY WORD BANK (TOP CONTAINER)
+         ================================================= -->
+    <section class="word-bank-box p-4 sm:p-6 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-xl sm:text-2xl" aria-hidden="true">🔥</span>
+          <h2 class="text-lg sm:text-xl font-black text-orange-600 tracking-tight">
+            Spicy Word Bank
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span
+            id="streak-pill"
+            class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm"
+          >
+            🔥 Streak: <span id="streak-count">0</span>
+          </span>
+          <span
+            id="words-left-pill"
+            class="px-3.5 py-1 rounded-full bg-orange-100 text-orange-900 font-extrabold text-xs sm:text-sm"
+          >
+            <span id="words-left-count">32</span> Words Left
+          </span>
+        </div>
+      </div>
+
+      <!-- Draggable / Tappable Words Area -->
+      <div id="word-bank" class="flex flex-wrap justify-center gap-2.5 sm:gap-3 min-h-[72px]">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Friendly Status / Feedback Strip -->
+      <div
+        id="feedback-bar"
+        role="status"
+        aria-live="polite"
+        class="mt-4 pt-3 border-t border-orange-100 flex items-center justify-center gap-2 text-center text-xs sm:text-sm font-bold text-gray-600"
+      >
+        <span id="feedback-icon">👆</span>
+        <span id="feedback-text">Drag any word into its matching green box below—or tap a word, then tap the right box!</span>
+      </div>
+    </section>
+
+    <!-- Victory Banner (Shown when all words are sorted) -->
+    <section
+      id="victory-banner"
+      class="hidden mb-6 bg-gradient-to-r from-emerald-50 to-green-50 border-3 border-emerald-400 rounded-3xl p-6 text-center shadow-md"
+    >
+      <div class="text-5xl mb-2">🏆🌶️🔥</div>
+      <h2 class="text-2xl sm:text-3xl font-black text-emerald-900 mb-1">
+        Super Spicy Sort Complete!
+      </h2>
+      <p id="victory-stats" class="text-emerald-800 font-bold text-sm sm:text-base mb-4">
+        You sorted all 32 words!
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button
+          id="victory-play-again"
+          type="button"
+          class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow cursor-pointer transition"
+        >
+          🔀 Sort Again
+        </button>
+        <button
+          id="victory-spicy-mode"
+          type="button"
+          class="px-5 py-2.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-sm sm:text-base shadow cursor-pointer transition"
+        >
+          🌶️ Try Again with Hidden Meanings
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================
+         SORT BUCKETS GRID (8 LESSON 3 WORD PARTS)
+         ================================================= -->
+    <section aria-label="Word Part Drop Boxes">
+      <div id="buckets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <footer class="mt-8 text-center text-xs sm:text-sm text-gray-500 font-semibold pb-4">
+      💡 Tip: Some words (like <em>preserve</em> or <em>conserve</em>) have TWO Lesson 3 word parts—either matching box counts!
+    </footer>
+  </div>
+
+  <!-- =================================================
+       JAVASCRIPT: WORD DATA, DRAG & DROP + TAP SORT
+       ================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------
+         1. LESSON 3 BUCKETS (ALL 8 WORD PARTS)
+         ------------------------------------------------- */
+      const BUCKETS = [
+        {
+          id: 'com',
+          emoji: '🤝',
+          title: 'COM / CON-',
+          variants: 'col • cor • co • cog',
+          meaning: 'together; with',
+          tag: 'Prefix'
+        },
+        {
+          id: 'pre',
+          emoji: '⏪',
+          title: 'PRE-',
+          variants: '',
+          meaning: 'before',
+          tag: 'Prefix'
+        },
+        {
+          id: 'vis',
+          emoji: '👀',
+          title: 'VIS / VID',
+          variants: '',
+          meaning: 'to look or see',
+          tag: 'Root'
+        },
+        {
+          id: 'serve',
+          emoji: '🛡️',
+          title: 'SERVE',
+          variants: '',
+          meaning: 'to keep or protect',
+          tag: 'Root'
+        },
+        {
+          id: 'vive',
+          emoji: '🌱',
+          title: 'VIVE',
+          variants: '',
+          meaning: 'to live',
+          tag: 'Root'
+        },
+        {
+          id: 'vore',
+          emoji: '🍽️',
+          title: 'VORE',
+          variants: '',
+          meaning: 'to eat',
+          tag: 'Root'
+        },
+        {
+          id: 'ion',
+          emoji: '⚡',
+          title: '-ION',
+          variants: '-tion • -ation (Nouns!)',
+          meaning: 'the act or process of',
+          tag: 'Suffix'
+        },
+        {
+          id: 'ic',
+          emoji: '🎨',
+          title: '-IC',
+          variants: '(Adjectives!)',
+          meaning: 'relating to; like',
+          tag: 'Suffix'
+        }
+      ];
+
+      /* -------------------------------------------------
+         2. LESSON 3 WORD BANK (32 WORDS, 4 PER PART)
+         Note: validBuckets supports multi-part words so
+         students are always rewarded for valid matches!
+         ------------------------------------------------- */
+      const WORDS_DATA = [
+        // com/con- (col/cor/co/cog)
+        { word: 'conspire', validBuckets: ['com'] },
+        { word: 'collaborate', validBuckets: ['com'] },
+        { word: 'cohesive', validBuckets: ['com'] },
+        { word: 'combine', validBuckets: ['com'] },
+
+        // pre-
+        { word: 'predict', validBuckets: ['pre'] },
+        { word: 'preview', validBuckets: ['pre'] },
+        { word: 'preheat', validBuckets: ['pre'] },
+        { word: 'prepay', validBuckets: ['pre'] },
+
+        // vis/vid
+        { word: 'visible', validBuckets: ['vis'] },
+        { word: 'video', validBuckets: ['vis'] },
+        { word: 'evidence', validBuckets: ['vis'] },
+        { word: 'visit', validBuckets: ['vis'] },
+
+        // serve
+        { word: 'reserve', validBuckets: ['serve'] },
+        { word: 'deserve', validBuckets: ['serve'] },
+        { word: 'preserve', validBuckets: ['serve', 'pre'] },
+        { word: 'conserve', validBuckets: ['serve', 'com'] },
+
+        // vive
+        { word: 'revive', validBuckets: ['vive'] },
+        { word: 'vivacious', validBuckets: ['vive'] },
+        { word: 'vividly', validBuckets: ['vive'] },
+        { word: 'survive', validBuckets: ['vive'] },
+
+        // vore
+        { word: 'herbivore', validBuckets: ['vore'] },
+        { word: 'insectivore', validBuckets: ['vore'] },
+        { word: 'voracious', validBuckets: ['vore'] },
+        { word: 'frugivore', validBuckets: ['vore'] },
+
+        // -ion (-tion/-ation)
+        { word: 'action', validBuckets: ['ion'] },
+        { word: 'migration', validBuckets: ['ion'] },
+        { word: 'celebration', validBuckets: ['ion'] },
+        { word: 'imagination', validBuckets: ['ion'] },
+
+        // -ic
+        { word: 'dramatic', validBuckets: ['ic'] },
+        { word: 'artistic', validBuckets: ['ic'] },
+        { word: 'gigantic', validBuckets: ['ic'] },
+        { word: 'heroic', validBuckets: ['ic'] }
+      ];
+
+      /* -------------------------------------------------
+         3. SOUND EFFECTS (WEB AUDIO API, OFFLINE SAFE)
+         ------------------------------------------------- */
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'triangle', delay = 0, vol = 0.12) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + duration);
+        } catch (e) {
+          // Ignore audio context errors gracefully
+        }
+      }
+
+      function playCorrectSound() {
+        playTone(523.25, 0.12, 'triangle', 0, 0.13);
+        playTone(659.25, 0.16, 'triangle', 0.08, 0.13);
+      }
+
+      function playWrongSound() {
+        playTone(215, 0.18, 'sine', 0, 0.11);
+      }
+
+      function playVictorySound() {
+        playTone(523.25, 0.14, 'triangle', 0, 0.14);
+        playTone(659.25, 0.14, 'triangle', 0.11, 0.14);
+        playTone(783.99, 0.14, 'triangle', 0.22, 0.14);
+        playTone(1046.5, 0.34, 'triangle', 0.33, 0.16);
+      }
+
+      /* -------------------------------------------------
+         4. CONFETTI CELEBRATION
+         ------------------------------------------------- */
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti() {
+        const colors = ['#ef4444', '#f97316', '#f59e0b', '#10b981', '#3b82f6', '#a855f7'];
+        confettiPieces = Array.from({ length: 95 }, () => ({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 140,
+          w: 7 + Math.random() * 7,
+          h: 10 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2
+        }));
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        let frames = 0;
+
+        function animate() {
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          let active = 0;
+          for (const p of confettiPieces) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y < confettiCanvas.height + 30) {
+              active++;
+              confettiCtx.save();
+              confettiCtx.translate(p.x, p.y);
+              confettiCtx.rotate(p.rot);
+              confettiCtx.fillStyle = p.color;
+              confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              confettiCtx.restore();
+            }
+          }
+          frames++;
+          if (active > 0 && frames < 200) {
+            confettiAnimId = requestAnimationFrame(animate);
+          } else {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          }
+        }
+        animate();
+      }
+
+      /* -------------------------------------------------
+         5. STATE & DOM REFERENCES
+         ------------------------------------------------- */
+      const wordBankEl = document.getElementById('word-bank');
+      const bucketsGridEl = document.getElementById('buckets-grid');
+      const wordsLeftCountEl = document.getElementById('words-left-count');
+      const streakCountEl = document.getElementById('streak-count');
+      const feedbackBarEl = document.getElementById('feedback-bar');
+      const feedbackIconEl = document.getElementById('feedback-icon');
+      const feedbackTextEl = document.getElementById('feedback-text');
+      const victoryBannerEl = document.getElementById('victory-banner');
+      const victoryStatsEl = document.getElementById('victory-stats');
+      const toggleMeaningsBtn = document.getElementById('toggle-meanings-btn');
+      const meaningsLabelEl = document.getElementById('meanings-label');
+
+      let remainingWords = [];
+      let selectedWordText = null;
+      let draggedWordText = null;
+      let hideMeanings = false;
+      let streak = 0;
+      let bestStreak = 0;
+      let totalAttempts = 0;
+      let correctAttempts = 0;
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function setFeedback(icon, htmlMsg, tone = 'neutral') {
+        feedbackIconEl.textContent = icon;
+        feedbackTextEl.innerHTML = htmlMsg;
+        feedbackBarEl.className = 'mt-4 pt-3 border-t border-orange-100 flex items-center justify-center gap-2 text-center text-xs sm:text-sm font-bold transition-colors ';
+        if (tone === 'success') {
+          feedbackBarEl.className += 'text-emerald-700';
+        } else if (tone === 'error') {
+          feedbackBarEl.className += 'text-red-600';
+        } else {
+          feedbackBarEl.className += 'text-gray-600';
+        }
+      }
+
+      /* -------------------------------------------------
+         6. RENDER BUCKETS & WORD BANK
+         ------------------------------------------------- */
+      function renderBuckets() {
+        bucketsGridEl.innerHTML = '';
+        BUCKETS.forEach((b) => {
+          const card = document.createElement('div');
+          card.className = 'sort-bucket p-4 text-center';
+          card.dataset.bucketId = b.id;
+
+          card.innerHTML = `
+            <div class="text-3xl mb-1" aria-hidden="true">${b.emoji}</div>
+            <div class="text-lg sm:text-xl font-black text-emerald-800 tracking-wide leading-tight">
+              ${b.title}
+            </div>
+            ${b.variants ? `<div class="text-[11px] font-bold text-emerald-600 mt-0.5">${b.variants}</div>` : ''}
+            <div class="bucket-meaning text-xs sm:text-sm font-bold text-emerald-700 mt-1 ${hideMeanings ? 'hidden' : ''}">
+              ${b.meaning}
+            </div>
+            <div class="w-full h-px bg-emerald-100 my-3"></div>
+            <div class="bucket-items flex flex-wrap justify-center content-start gap-1.5 flex-1">
+              <!-- Sorted words land here -->
+            </div>
+          `;
+
+          // Drag-and-Drop Events
+          card.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            card.classList.add('drag-over');
+          });
+
+          card.addEventListener('dragleave', () => {
+            card.classList.remove('drag-over');
+          });
+
+          card.addEventListener('drop', (e) => {
+            e.preventDefault();
+            card.classList.remove('drag-over');
+            const wordText = e.dataTransfer.getData('text/plain') || draggedWordText;
+            if (wordText) {
+              attemptSort(wordText, b.id, card);
+            }
+          });
+
+          // Click/Tap-to-Sort Support (Great for Chromebooks & Tablets!)
+          card.addEventListener('click', () => {
+            if (selectedWordText) {
+              attemptSort(selectedWordText, b.id, card);
+            }
+          });
+
+          bucketsGridEl.appendChild(card);
+        });
+      }
+
+      function renderWordBank() {
+        wordBankEl.innerHTML = '';
+        remainingWords.forEach((item) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'word-chip';
+          chip.textContent = item.word;
+          chip.draggable = true;
+          chip.dataset.word = item.word;
+
+          // Drag start/end
+          chip.addEventListener('dragstart', (e) => {
+            draggedWordText = item.word;
+            selectedWordText = null;
+            clearChipSelection();
+            chip.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', item.word);
+            e.dataTransfer.effectAllowed = 'move';
+          });
+
+          chip.addEventListener('dragend', () => {
+            chip.classList.remove('dragging');
+            draggedWordText = null;
+          });
+
+          // Tap/Click to select
+          chip.addEventListener('click', () => {
+            if (selectedWordText === item.word) {
+              selectedWordText = null;
+              chip.classList.remove('selected');
+              setFeedback('👆', 'Drag any word into its matching green box below—or tap a word, then tap the right box!', 'neutral');
+            } else {
+              clearChipSelection();
+              selectedWordText = item.word;
+              chip.classList.add('selected');
+              setFeedback('🎯', `Now tap the green box that matches <strong>"${item.word}"</strong>!`, 'neutral');
+            }
+          });
+
+          wordBankEl.appendChild(chip);
+        });
+
+        wordsLeftCountEl.textContent = remainingWords.length;
+      }
+
+      function clearChipSelection() {
+        wordBankEl.querySelectorAll('.word-chip.selected').forEach((el) => el.classList.remove('selected'));
+      }
+
+      /* -------------------------------------------------
+         7. CHECK SORT ATTEMPT
+         ------------------------------------------------- */
+      function attemptSort(wordText, bucketId, bucketEl) {
+        const wordObj = remainingWords.find((w) => w.word === wordText);
+        if (!wordObj) return;
+
+        totalAttempts++;
+        const chipEl = wordBankEl.querySelector(`[data-word="${wordText}"]`);
+        const bucketInfo = BUCKETS.find((b) => b.id === bucketId);
+
+        if (wordObj.validBuckets.includes(bucketId)) {
+          // CORRECT!
+          correctAttempts++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+          streakCountEl.textContent = streak;
+
+          // Remove from remaining bank
+          remainingWords = remainingWords.filter((w) => w.word !== wordText);
+          selectedWordText = null;
+          if (chipEl) chipEl.remove();
+
+          // Add neat green pill inside the bucket
+          const pill = document.createElement('span');
+          pill.className = 'sorted-pill';
+          pill.textContent = wordText;
+          bucketEl.querySelector('.bucket-items').appendChild(pill);
+
+          // Visual & audio celebration
+          bucketEl.classList.remove('pulse-correct');
+          void bucketEl.offsetWidth; // trigger reflow
+          bucketEl.classList.add('pulse-correct');
+
+          wordsLeftCountEl.textContent = remainingWords.length;
+
+          // Check if it was a bonus multi-part word
+          if (wordObj.validBuckets.length > 1) {
+            const otherId = wordObj.validBuckets.find((id) => id !== bucketId);
+            const otherBucket = BUCKETS.find((b) => b.id === otherId);
+            setFeedback(
+              '⭐',
+              `<strong>Awesome!</strong> "${wordText}" fits <strong>${bucketInfo.title}</strong> (and bonus: it also has <strong>${otherBucket.title}</strong>)!`,
+              'success'
+            );
+          } else {
+            setFeedback(
+              '✅',
+              `<strong>Nice sort!</strong> "${wordText}" belongs in <strong>${bucketInfo.title}</strong> (${bucketInfo.meaning}).`,
+              'success'
+            );
+          }
+
+          if (remainingWords.length === 0) {
+            playVictorySound();
+            launchConfetti();
+            const accuracy = Math.round((correctAttempts / totalAttempts) * 100);
+            victoryStatsEl.textContent = `You sorted all ${WORDS_DATA.length} words with ${accuracy}% accuracy and a best streak of ${bestStreak}!`;
+            victoryBannerEl.classList.remove('hidden');
+            wordBankEl.innerHTML = '<div class="text-emerald-700 font-extrabold text-base py-4">🎉 Word Bank Cleared! Amazing job!</div>';
+          } else {
+            playCorrectSound();
+          }
+        } else {
+          // INCORRECT - Gentle shake & helpful hint
+          streak = 0;
+          streakCountEl.textContent = '0';
+          playWrongSound();
+
+          bucketEl.classList.remove('shake-wrong');
+          void bucketEl.offsetWidth;
+          bucketEl.classList.add('shake-wrong');
+          setTimeout(() => bucketEl.classList.remove('shake-wrong'), 420);
+
+          if (chipEl) {
+            chipEl.classList.remove('shake-wrong');
+            void chipEl.offsetWidth;
+            chipEl.classList.add('shake-wrong');
+            setTimeout(() => chipEl.classList.remove('shake-wrong'), 420);
+          }
+
+          setFeedback(
+            '🌶️',
+            `Not quite! Look closely at the prefix, root, or suffix inside <strong>"${wordText}"</strong> and try another box.`,
+            'error'
+          );
+        }
+      }
+
+      /* -------------------------------------------------
+         8. INITIALIZE & BUTTON HANDLERS
+         ------------------------------------------------- */
+      function initGame() {
+        remainingWords = shuffleArray(WORDS_DATA);
+        selectedWordText = null;
+        draggedWordText = null;
+        streak = 0;
+        bestStreak = 0;
+        totalAttempts = 0;
+        correctAttempts = 0;
+
+        streakCountEl.textContent = '0';
+        victoryBannerEl.classList.add('hidden');
+        setFeedback('👆', 'Drag any word into its matching green box below—or tap a word, then tap the right box!', 'neutral');
+
+        renderBuckets();
+        renderWordBank();
+      }
+
+      // Toggle Meanings (Spicy Mode)
+      toggleMeaningsBtn.addEventListener('click', () => {
+        hideMeanings = !hideMeanings;
+        meaningsLabelEl.textContent = hideMeanings ? 'Show Meanings' : 'Hide Meanings (Spicy Mode)';
+        document.querySelectorAll('.bucket-meaning').forEach((el) => {
+          el.classList.toggle('hidden', hideMeanings);
+        });
+      });
+
+      // Sound Toggle
+      document.getElementById('sound-btn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('sound-label').textContent = soundEnabled ? 'Sound On' : 'Sound Off';
+        if (soundEnabled) playTone(587.33, 0.1, 'sine', 0, 0.1);
+      });
+
+      // Reset / Play Again Buttons
+      document.getElementById('reset-btn').addEventListener('click', initGame);
+      document.getElementById('victory-play-again').addEventListener('click', initGame);
+      document.getElementById('victory-spicy-mode').addEventListener('click', () => {
+        hideMeanings = true;
+        meaningsLabelEl.textContent = 'Show Meanings';
+        initGame();
+      });
+
+      window.addEventListener('DOMContentLoaded', initGame);
+    })();
+  </script>
+</body>
+</html>
