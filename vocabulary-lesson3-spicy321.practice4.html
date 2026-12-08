@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spot the Impostor! — False Friends Challenge</title>
+  <!-- Load Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Fredoka (playful display) & Inter (crisp UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       SPOT THE IMPOSTOR — DETECTIVE MYSTERY THEME
+       ========================================= */
+    :root {
+      --bg-mystery: #f8fafc;
+      --ink-dark: #0f172a;
+      --alert-red: #dc2626;
+      --detective-indigo: #312e81;
+      --clue-amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #eef2ff;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.14) 0%, transparent 35%),
+        radial-gradient(circle at 85% 12%, rgba(239, 68, 68, 0.1) 0%, transparent 32%),
+        radial-gradient(rgba(99, 102, 241, 0.18) 1.5px, transparent 1.5px);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+      color: var(--ink-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    /* Main Case File Board */
+    .case-board {
+      background: #ffffff;
+      border: 3px solid #c7d2fe;
+      border-radius: 1.75rem;
+      box-shadow: 0 14px 34px rgba(49, 46, 129, 0.12);
+    }
+
+    /* Emergency Meeting Header Banner inside Board */
+    .briefing-banner {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
+      border-radius: 1.35rem;
+      border: 2.5px solid #6366f1;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(30, 27, 75, 0.22);
+    }
+
+    /* Suspect Cards (4 Words) */
+    .suspect-card {
+      background: #ffffff;
+      border: 3px solid #e2e8f0;
+      border-radius: 1.35rem;
+      padding: 1.15rem 1.25rem;
+      text-align: left;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+      box-shadow: 0 5px 0 #e2e8f0, 0 6px 14px rgba(15, 23, 42, 0.05);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      width: 100%;
+    }
+
+    .suspect-card:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: #6366f1;
+      background: #eef2ff;
+      box-shadow: 0 7px 0 #a5b4fc, 0 10px 20px rgba(79, 70, 229, 0.14);
+    }
+
+    .suspect-card:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 #a5b4fc;
+    }
+
+    .suspect-card:disabled {
+      cursor: default;
+    }
+
+    /* Suspect Card Reveal States */
+    .suspect-card.impostor-caught {
+      border-color: #16a34a;
+      background: #dcfce7;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.22), 0 6px 16px rgba(22, 163, 74, 0.15);
+      animation: ejectPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .suspect-card.impostor-missed {
+      border-color: #ea580c;
+      background: #ffedd5;
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.2);
+    }
+
+    .suspect-card.wrong-vote {
+      border-color: #dc2626;
+      background: #fee2e2;
+      box-shadow: 0 4px 0 #fca5a5;
+      animation: gentleShake 0.4s ease;
+    }
+
+    .suspect-card.innocent-crew {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      opacity: 0.88;
+      box-shadow: 0 2px 0 #e2e8f0;
+    }
+
+    /* Highlighted Word Part inside Suspect Word */
+    .part-highlight {
+      color: #4f46e5;
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 4px;
+      text-decoration-color: #a5b4fc;
+    }
+
+    /* Role Badges */
+    .badge-prefix { background: #dbeafe; color: #1e40af; border: 1.5px solid #93c5fd; }
+    .badge-root   { background: #fef3c7; color: #92400e; border: 1.5px solid #fcd34d; }
+    .badge-suffix { background: #f3e8ff; color: #6b21a8; border: 1.5px solid #d8b4fe; }
+
+    /* Action Button */
+    .btn-next {
+      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #312e81, 0 8px 18px rgba(67, 56, 202, 0.3);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-next:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #312e81, 0 10px 22px rgba(67, 56, 202, 0.36);
+    }
+    .btn-next:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 #312e81;
+    }
+
+    /* Animations */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes ejectPop {
+      0%   { transform: scale(0.94); }
+      50%  { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fadeSlide {
+      0%   { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-slide {
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-200 selection:text-indigo-950">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main Wrapper -->
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+    <!-- =================================================
+         TOP HEADER & HUD
+         ================================================= -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+      <div class="flex items-center gap-3">
+        <div class="w-13 h-13 sm:w-15 sm:h-15 p-2.5 rounded-2xl bg-gradient-to-br from-indigo-600 to-red-600 flex items-center justify-center text-3xl shadow-md shrink-0">
+          🕵️‍♂️
+        </div>
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-800 bg-indigo-100 border border-indigo-300 px-2.5 py-0.5 rounded-full mb-1">
+            <span>Lessons 1–3</span>
+            <span>•</span>
+            <span>False Friends Challenge</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
+            Spot the <span class="text-red-600">Impostor!</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Score / Streak / Sound Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="bg-white border-2 border-amber-300 rounded-2xl px-3.5 py-1.5 shadow-sm flex items-center gap-1.5">
+          <span class="text-base">🔥</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-amber-700 leading-none">Streak</div>
+            <div id="hud-streak" class="font-display text-lg font-bold text-slate-900 leading-tight">0</div>
+          </div>
+        </div>
+
+        <div class="bg-white border-2 border-indigo-300 rounded-2xl px-3.5 py-1.5 shadow-sm flex items-center gap-1.5">
+          <span class="text-base">⭐</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-indigo-700 leading-none">Score</div>
+            <div id="hud-score" class="font-display text-lg font-bold text-slate-900 leading-tight">0</div>
+          </div>
+        </div>
+
+        <button
+          id="sound-btn"
+          type="button"
+          class="px-3 py-2.5 rounded-xl bg-white border-2 border-indigo-200 hover:bg-indigo-50 font-extrabold text-sm shadow-sm cursor-pointer transition"
+          aria-label="Toggle sound effects"
+        >
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================
+         MAIN CASE BOARD (ACTIVE ROUND)
+         ================================================= -->
+    <main id="case-board" class="case-board p-4 sm:p-7">
+
+      <!-- Progress Bar & Case Number -->
+      <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-500 mb-2">
+        <span>CASE FILE #<span id="case-current" class="text-slate-900">1</span> OF <span id="case-total" class="text-slate-900">30</span></span>
+        <span id="caught-counter" class="text-emerald-700">🚨 Impostors Caught: <span id="hud-caught">0</span></span>
+      </div>
+      <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-5">
+        <div
+          id="progress-bar"
+          class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-red-500 rounded-full transition-all duration-300"
+          style="width: 3%;"
+        ></div>
+      </div>
+
+      <!-- Emergency Meeting Target Part Briefing -->
+      <div class="briefing-banner p-4 sm:p-5 mb-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-red-500 text-white text-[11px] font-extrabold uppercase tracking-wider">
+                🚨 Emergency Meeting
+              </span>
+              <span id="target-role-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase badge-prefix">
+                Prefix
+              </span>
+              <span id="target-lesson-badge" class="text-xs font-bold text-indigo-200">
+                Lesson 3
+              </span>
+            </div>
+
+            <h2 class="font-display text-2xl sm:text-3xl font-bold leading-snug">
+              Target Word Part: <span id="target-part-label" class="text-amber-300">pre-</span>
+              <span class="text-base sm:text-lg font-sans font-bold text-indigo-100 block sm:inline sm:ml-2">
+                = "<span id="target-part-meaning">before</span>"
+              </span>
+            </h2>
+          </div>
+
+          <button
+            id="clue-btn"
+            type="button"
+            class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold text-xs sm:text-sm shadow cursor-pointer transition"
+          >
+            🔍 Reveal Word Clues
+          </button>
+        </div>
+
+        <p class="text-xs sm:text-sm font-semibold text-indigo-200 mt-3 pt-2.5 border-t border-white/15">
+          3 words truly use this word part. <strong>1 word is a sneaky IMPOSTOR</strong> that only <em>looks</em> like it does! Tap the impostor to vote it out!
+        </p>
+      </div>
+
+      <!-- 4 SUSPECT CARDS (2x2 GRID) -->
+      <div id="suspects-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mb-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- CASE VERDICT & EXPLANATION PANEL (SHOWN AFTER VOTE) -->
+      <div
+        id="verdict-panel"
+        role="status"
+        aria-live="polite"
+        class="hidden rounded-2xl p-4 sm:p-5 mb-5 border-2 animate-fade-slide"
+      >
+        <div class="flex items-start gap-3 mb-3">
+          <span id="verdict-icon" class="text-3xl shrink-0">🚨</span>
+          <div>
+            <h3 id="verdict-title" class="font-display text-xl sm:text-2xl font-bold leading-tight">
+              Impostor Ejected!
+            </h3>
+            <p id="verdict-explain" class="text-sm sm:text-base font-semibold mt-1">
+              <!-- Populated by JS -->
+            </p>
+          </div>
+        </div>
+
+        <!-- Mini Proof Strip of the 3 True Crewmates -->
+        <div class="bg-white/85 border border-slate-200 rounded-xl p-3">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+            ✅ Why the other 3 words are real crewmates:
+          </div>
+          <div id="crew-proof-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs sm:text-sm font-bold text-slate-800">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Next Case Button -->
+      <div class="flex justify-end">
+        <button
+          id="next-btn"
+          type="button"
+          class="hidden btn-next px-6 py-3 rounded-2xl font-display text-base sm:text-lg font-bold tracking-wide cursor-pointer"
+        >
+          Next Case File →
+        </button>
+      </div>
+    </main>
+
+    <!-- =================================================
+         MISSION COMPLETE SUMMARY SCREEN
+         ================================================= -->
+    <section id="summary-card" class="hidden case-board p-6 sm:p-9 text-center animate-fade-slide">
+      <div id="sum-emoji" class="text-6xl mb-2">🏆🕵️‍♂️🚨</div>
+      <h2 id="sum-title" class="font-display text-3xl sm:text-4xl font-bold text-indigo-700 mb-1">
+        Mission Accomplished!
+      </h2>
+      <p id="sum-subtitle" class="text-sm sm:text-base font-bold text-slate-600 mb-6">
+        You caught the sneaky False Friends!
+      </p>
+
+      <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mb-6">
+        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3.5">
+          <div class="text-[11px] font-extrabold uppercase text-indigo-700">Score</div>
+          <div id="sum-score" class="font-display text-2xl font-bold text-slate-900">0</div>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5">
+          <div class="text-[11px] font-extrabold uppercase text-emerald-700">Caught</div>
+          <div id="sum-caught" class="font-display text-2xl font-bold text-slate-900">0/30</div>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5">
+          <div class="text-[11px] font-extrabold uppercase text-amber-700">Best Streak</div>
+          <div id="sum-streak" class="font-display text-2xl font-bold text-slate-900">0</div>
+        </div>
+      </div>
+
+      <!-- Hall of Caught Impostors -->
+      <div class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-4 mb-6 max-w-xl mx-auto">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+          🚨 Impostors Ejected This Mission
+        </div>
+        <div id="sum-impostors-list" class="flex flex-wrap justify-center gap-1.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3">
+        <button
+          id="play-again-btn"
+          type="button"
+          class="btn-next px-6 py-3 rounded-2xl font-display text-base sm:text-lg font-bold cursor-pointer"
+        >
+          🔀 Play Again (Shuffled)
+        </button>
+      </div>
+    </section>
+
+    <footer class="mt-6 text-center text-xs sm:text-sm text-slate-500 font-semibold pb-4">
+      🕵️‍♂️ Critical Thinking Tip: Ask yourself, <em>"If I peel off the word part, does the meaning still match?"</em>
+    </footer>
+  </div>
+
+  <!-- =================================================
+       JAVASCRIPT: 30 FALSE FRIENDS CASES (LESSONS 1–3)
+       ================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------
+         1. 30 VERIFIED FALSE FRIENDS CASES (LESSONS 1–3)
+         ------------------------------------------------- */
+      const CASES = [
+        // --- PREFIXES (9) ---
+        {
+          part: 'pre-',
+          highlight: 'pre',
+          highlightPos: 'start',
+          role: 'Prefix',
+          lesson: 'Lesson 3',
+          meaning: 'before',
+          crew: [
+            { word: 'preview', clue: 'to see a movie before it opens', proof: 'pre- (before) + view' },
+            { word: 'prehistoric', clue: 'from the time before written history', proof: 'pre- (before) + historic' },
+            { word: 'predict', clue: 'to say what will happen before it occurs', proof: 'pre- (before) + dict (say)' }
+          ],
+          impostor: {
+            word: 'pretty',
+            clue: 'attractive or nice to look at',
+            reason: '"Pretty" comes from an Old English word (prættig) and has nothing to do with "before"—there is no root "tty"!'
+          }
+        },
+        {
+          part: 'pre-',
+          highlight: 'pre',
+          highlightPos: 'start',
+          role: 'Prefix',
+          lesson: 'Lesson 3',
+          meaning: 'before',
+          crew: [
+            { word: 'precaution', clue: 'care taken beforehand to stay safe', proof: 'pre- (before) + caution' },
+            { word: 'preheat', clue: 'to warm up an oven before baking', proof: 'pre- (before) + heat' },
+            { word: 'prepay', clue: 'to pay for something before getting it', proof: 'pre- (before) + pay' }
+          ],
+          impostor: {
+            word: 'pretzel',
+            clue: 'a twisted, salty baked snack',
+            reason: '"Pretzel" comes from a German/Latin word meaning "little arms"—not "before" a tzel!'
+          }
+        },
+        {
+          part: 're-',
+          highlight: 're',
+          highlightPos: 'start',
+          role: 'Prefix',
+          lesson: 'Lesson 1',
+          meaning: 'again (or back)',
+          crew: [
+            { word: 'revise', clue: 'to look over and improve again', proof: 're- (again) + vis (see)' },
+            { word: 'retract', clue: 'to pull something back in', proof: 're- (back) + tract (pull)' },
+            { word: 'revive', clue: 'to bring back to life again', proof: 're- (again) + vive (live)' }
+          ],
+          impostor: {
+            word: 'reach',
+            clue: 'to stretch out your arm to touch something',
+            reason: '"Reach" is a single Old English root word—it does NOT mean "to ach again"!'
+          }
+        },
+        {
+          part: 're-',
+          highlight: 're',
+          highlightPos: 'start',
+          role: 'Prefix',
+          lesson: 'Lesson 1',
+          meaning: 'again (or back)',
+          crew: [
+            { word: 'report', clue: 'to carry news or facts back', proof: 're- (back) + port (carry)' },
+            { word: 'reserve', clue: 'to keep or save back for later', proof: 're- (back) + serve (keep)' },
+            { word: 'rebuild', clue: 'to build something all over again', proof: 're- (again) + build' }
+          ],
+          impostor: {
+            word: 'ready',
+            clue: 'prepared to start right now',
+            reason: '"Ready" is a single root word—it is NOT "re-" + "ady"!'
+          }
+        },
+        {
+          part: 're-',
+          highlight: 're',
+          highlightPos: 'start',
+          role: 'Prefix',
+          lesson: 'Lesson 1',
+          meaning: 'again (or back)',
+          crew: [
+            { word: 'recycle', clue: 'to cycle and use materials again', proof: 're- (again) + cycle' },
+            { word: 'return', clue: 'to turn or come back to a place', proof: 're- (back) + turn' },
+            { word: 'rewrite', clue: 'to write something all over again', proof: 're- (again) + write' }
+          ],
+          impostor: {
+            word: 'reptile',
+            clue: 'a scaly, cold-blooded animal like a lizard or snake',
+            reason: '"Reptile" comes from the Latin word "repere" (to creep or crawl)—it does NOT use the prefix re-!'
+          }
+        },
+        {
+          part: 'dis-',
+          highlight: 'dis',
+          highlightPos: 'start',
+          role: 'Prefix',
+          lesson: 'Lesson 1',
+          meaning: 'lack of (or apart)',
+          crew: [
+            { word: 'disconnect', clue: 'to unplug or take apart a connection', proof: 'dis- (apart) + connect' },
+            { word: 'disappear', clue: 'to vanish; stop appearing', proof: 'dis- (lack of) + appear' },
+            { word: 'dislike', clue: 'to not like something', proof: 'dis- (lack of) + like' }
+          ],
+          impostor: {
+            word: 'disco',
+            clue: 'a funky dance style with shiny mirror balls',
+            reason: '"Disco" is short for the French word "discothèque" (record library)—not the prefix dis-!'
+          }
+        },
+        {
+          part: 'dis-',
+          highlight: 'dis',
+          highlightPos: 'start',
+          role: 'Prefix',
+          lesson: 'Lesson 1',
+          meaning: 'lack of (or apart)',
+          crew: [
+            { word: 'distract', clue: 'to pull someone’s attention apart', proof: 'dis- (apart) + tract (pull)' },
+            { word: 'disorderly', clue: 'having a lack of neat order', proof: 'dis- (lack of) + order + -ly' },
+            { word: 'disagree', clue: 'to have a different opinion', proof: 'dis- (lack of) + agree' }
+          ],
+          impostor: {
+            word: 'dish',
+            clue: 'a plate or bowl used for serving food',
+            reason: '"Dish" comes from the Latin word "discus" (a flat plate)—there is no prefix dis- or root "h"!'
+          }
+        },
+        {
+          part: 'com/con-',
+          highlight: 'con',
+          highlightPos: 'start',
+          role: 'Prefix',
+          lesson: 'Lessons 1–3',
+          meaning: 'together; with',
+          crew: [
+            { word: 'conserve', clue: 'to keep and protect nature together', proof: 'con- (together) + serve (protect)' },
+            { word: 'contract', clue: 'to pull tightly together', proof: 'con- (together) + tract (pull)' },
+            { word: 'conduction', clue: 'leading heat together through metal', proof: 'con- (together) + duct (lead) + -ion' }
+          ],
+          impostor: {
+            word: 'cone',
+            clue: 'a pointed shape that holds ice cream',
+            reason: '"Cone" comes from the Greek word "konos" (pinecone/peak)—not the prefix con-!'
+          }
+        },
+        {
+          part: 'com/con-',
+          highlight: 'com',
+          highlightPos: 'start',
+          role: 'Prefix',
+          lesson: 'Lessons 1–3',
+          meaning: 'together; with',
+          crew: [
+            { word: 'combine', clue: 'to mix two things together', proof: 'com- (together) + bi (two)' },
+            { word: 'companion', clue: 'a friend who travels with you', proof: 'com- (with) + panis (bread)' },
+            { word: 'compress', clue: 'to press or squeeze tightly together', proof: 'com- (together) + press' }
+          ],
+          impostor: {
+            word: 'comic',
+            clue: 'funny, or a book of illustrated stories',
+            reason: '"Comic" comes from the Greek word for comedy (komos)—it does NOT use the prefix com- ("together")!'
+          }
+        },
+
+        // --- ROOTS (10) ---
+        {
+          part: 'vis/vid',
+          highlight: 'vid',
+          altHighlight: 'vis',
+          highlightPos: 'any',
+          role: 'Root',
+          lesson: 'Lesson 3',
+          meaning: 'to look or see',
+          crew: [
+            { word: 'visible', clue: 'able to be seen clearly', proof: 'vis (see) + -ible' },
+            { word: 'video', clue: 'moving pictures you can watch', proof: 'vid (see) + -eo' },
+            { word: 'evidence', clue: 'clues that help you see the truth', proof: 'e- (out) + vid (see) + -ence' }
+          ],
+          impostor: {
+            word: 'vivid',
+            clue: 'bright, lively, and full of energy',
+            reason: 'Sneaky Lesson 3 crossover! "Vivid" actually comes from the root VIVE ("to live"), NOT vid ("to see")!'
+          }
+        },
+        {
+          part: 'val',
+          highlight: 'val',
+          highlightPos: 'any',
+          role: 'Root',
+          lesson: 'Lesson 2',
+          meaning: 'worthy',
+          crew: [
+            { word: 'valuable', clue: 'worth a great deal', proof: 'val (worthy) + -uable' },
+            { word: 'equivalent', clue: 'having equal worth or value', proof: 'equi (equal) + val (worthy)' },
+            { word: 'evaluate', clue: 'to judge how worthy or good something is', proof: 'e- + val (worthy) + -ate' }
+          ],
+          impostor: {
+            word: 'valley',
+            clue: 'low land nestled between hills or mountains',
+            reason: '"Valley" comes from the Latin word "vallis" (lowland)—it has nothing to do with being worthy!'
+          }
+        },
+        {
+          part: 'val',
+          highlight: 'val',
+          highlightPos: 'any',
+          role: 'Root',
+          lesson: 'Lesson 2',
+          meaning: 'worthy',
+          crew: [
+            { word: 'valid', clue: 'worthy of being trusted or accepted', proof: 'val (worthy) + -id' },
+            { word: 'valor', clue: 'great, worthy courage in danger', proof: 'val (worthy) + -or' },
+            { word: 'value', clue: 'how much something is worth', proof: 'val (worthy) + -ue' }
+          ],
+          impostor: {
+            word: 'avalanche',
+            clue: 'a massive wall of snow rushing down a mountain',
+            reason: '"Avalanche" has "val" hiding in the middle, but it comes from an Alpine French word meaning "to slide down"—not worthy!'
+          }
+        },
+        {
+          part: 'sta',
+          highlight: 'sta',
+          highlightPos: 'start',
+          role: 'Root',
+          lesson: 'Lesson 1',
+          meaning: 'to stand',
+          crew: [
+            { word: 'station', clue: 'a standing place where trains stop', proof: 'sta (stand) + -tion' },
+            { word: 'statue', clue: 'a carved figure standing still', proof: 'sta (stand) + -tue' },
+            { word: 'stable', clue: 'standing firm and steady', proof: 'sta (stand) + -ble' }
+          ],
+          impostor: {
+            word: 'star',
+            clue: 'a glowing ball of gas shining in space',
+            reason: '"Star" comes from Old English "steorra" and has nothing to do with standing!'
+          }
+        },
+        {
+          part: 'sta',
+          highlight: 'sta',
+          highlightPos: 'any',
+          role: 'Root',
+          lesson: 'Lesson 1',
+          meaning: 'to stand',
+          crew: [
+            { word: 'constant', clue: 'standing firm without changing', proof: 'con- (together) + sta (stand)' },
+            { word: 'distant', clue: 'standing far apart in space or time', proof: 'di- (apart) + sta (stand)' },
+            { word: 'obstacle', clue: 'something standing right in your way', proof: 'ob- (against) + sta (stand)' }
+          ],
+          impostor: {
+            word: 'mustache',
+            clue: 'hair growing right above the upper lip',
+            reason: '"Mustache" comes from the Greek word "mystax" (upper lip)—it has nothing to do with the root sta ("to stand")!'
+          }
+        },
+        {
+          part: 'ped',
+          highlight: 'ped',
+          highlightPos: 'any',
+          role: 'Root',
+          lesson: 'Lesson 1',
+          meaning: 'foot',
+          crew: [
+            { word: 'pedal', clue: 'a lever you push with your foot', proof: 'ped (foot) + -al' },
+            { word: 'bipedal', clue: 'walking upright on two feet', proof: 'bi (two) + ped (foot) + -al' },
+            { word: 'pedestrian', clue: 'a person traveling on foot', proof: 'ped (foot) + -estrian' }
+          ],
+          impostor: {
+            word: 'torpedo',
+            clue: 'an underwater missile (named after an electric ray fish)',
+            reason: '"Torpedo" comes from a Latin word meaning "numb or stiff" (like getting zapped!)—NOT foot!'
+          }
+        },
+        {
+          part: 'ped',
+          highlight: 'ped',
+          highlightPos: 'any',
+          role: 'Root',
+          lesson: 'Lesson 1',
+          meaning: 'foot',
+          crew: [
+            { word: 'pedestal', clue: 'the base or foot that holds up a statue', proof: 'ped (foot) + -estal' },
+            { word: 'centipede', clue: 'a creepy-crawly with lots of tiny feet', proof: 'centi (hundred) + ped (foot)' },
+            { word: 'impede', clue: 'to get in the way of someone’s feet and slow them down', proof: 'im- (in) + ped (foot)' }
+          ],
+          impostor: {
+            word: 'pediatrician',
+            clue: 'a doctor who takes care of kids and babies',
+            reason: 'Super sneaky! "Pediatrician" comes from the Greek word "pais" (child), NOT the Latin root ped ("foot")!'
+          }
+        },
+        {
+          part: 'port',
+          highlight: 'port',
+          highlightPos: 'any',
+          role: 'Root',
+          lesson: 'Lesson 2',
+          meaning: 'to carry',
+          crew: [
+            { word: 'export', clue: 'to carry goods out to another country', proof: 'ex- (out) + port (carry)' },
+            { word: 'portable', clue: 'light enough to carry around easily', proof: 'port (carry) + -able' },
+            { word: 'transportation', clue: 'carrying people or goods across distances', proof: 'trans- (across) + port (carry) + -ation' }
+          ],
+          impostor: {
+            word: 'portrait',
+            clue: 'a painting or photograph of a person',
+            reason: 'Plot twist! "Portrait" actually comes from Latin "trahere" (to draw/pull, like TRACT!)—not port ("to carry")!'
+          }
+        },
+        {
+          part: 'port',
+          highlight: 'port',
+          highlightPos: 'any',
+          role: 'Root',
+          lesson: 'Lesson 2',
+          meaning: 'to carry',
+          crew: [
+            { word: 'import', clue: 'to carry goods into a country', proof: 'im- (in) + port (carry)' },
+            { word: 'support', clue: 'to carry or hold up from underneath', proof: 'sub- (under) + port (carry)' },
+            { word: 'transport', clue: 'to carry people or cargo across a distance', proof: 'trans- (across) + port (carry)' }
+          ],
+          impostor: {
+            word: 'portion',
+            clue: 'a single serving or share of a meal',
+            reason: '"Portion" comes from the Latin word "portio" (a part or share)—NOT from port ("to carry")!'
+          }
+        },
+        {
+          part: 'vore',
+          highlight: 'vor',
+          highlightPos: 'any',
+          role: 'Root',
+          lesson: 'Lesson 3',
+          meaning: 'to eat',
+          crew: [
+            { word: 'herbivore', clue: 'an animal that eats plants', proof: 'herbi (plant) + vore (eat)' },
+            { word: 'carnivore', clue: 'an animal that eats meat', proof: 'carni (meat) + vore (eat)' },
+            { word: 'omnivore', clue: 'a creature that eats all kinds of food', proof: 'omni (all) + vore (eat)' }
+          ],
+          impostor: {
+            word: 'ivory',
+            clue: 'a creamy white material from tusks',
+            reason: '"Ivory" has the letters "vor" hiding inside it, but it comes from the Latin word for tusk (ebur)—not eating!'
+          }
+        },
+
+        // --- SUFFIXES (11) ---
+        {
+          part: '-ion',
+          highlight: 'ion',
+          highlightPos: 'end',
+          role: 'Suffix',
+          lesson: 'Lessons 1 & 3',
+          meaning: 'the act or process of',
+          crew: [
+            { word: 'extraction', clue: 'the act of pulling something out', proof: 'ex- + tract + -ion' },
+            { word: 'celebration', clue: 'the act of celebrating a special day', proof: 'celebrate + -ation' },
+            { word: 'vision', clue: 'the act or ability of seeing', proof: 'vis (see) + -ion' }
+          ],
+          impostor: {
+            word: 'onion',
+            clue: 'a crunchy bulb vegetable that makes your eyes water',
+            reason: '"Onion" is NOT "the act of on-ing"! It comes from a Latin word for a single pearl or bulb.'
+          }
+        },
+        {
+          part: '-ion',
+          highlight: 'ion',
+          highlightPos: 'end',
+          role: 'Suffix',
+          lesson: 'Lessons 1 & 3',
+          meaning: 'the act or process of',
+          crew: [
+            { word: 'revision', clue: 'the process of looking at writing again', proof: 're- + vis + -ion' },
+            { word: 'preservation', clue: 'the act of keeping something protected', proof: 'pre- + serv + -ation' },
+            { word: 'conduction', clue: 'the process of leading heat through matter', proof: 'con- + duct + -ion' }
+          ],
+          impostor: {
+            word: 'lion',
+            clue: 'a big roaring wild cat with a golden mane',
+            reason: '"Lion" comes from Latin "leo"—it definitely does NOT mean "the act or process of L"!'
+          }
+        },
+        {
+          part: '-ly',
+          highlight: 'ly',
+          highlightPos: 'end',
+          role: 'Suffix',
+          lesson: 'Lesson 1',
+          meaning: 'having the quality of',
+          crew: [
+            { word: 'vividly', clue: 'in a bright, lively way', proof: 'vivid + -ly' },
+            { word: 'disorderly', clue: 'having the quality of being messy', proof: 'dis- + order + -ly' },
+            { word: 'bravely', clue: 'in a courageous way', proof: 'brave + -ly' }
+          ],
+          impostor: {
+            word: 'butterfly',
+            clue: 'a colorful winged insect',
+            reason: 'Ha! "Butterfly" is a compound word made of "butter" + "fly"—not "butterf" + the suffix -ly!'
+          }
+        },
+        {
+          part: '-ly',
+          highlight: 'ly',
+          highlightPos: 'end',
+          role: 'Suffix',
+          lesson: 'Lesson 1',
+          meaning: 'having the quality of',
+          crew: [
+            { word: 'quickly', clue: 'in a fast, speedy way', proof: 'quick + -ly' },
+            { word: 'kindly', clue: 'in a warm, gentle way', proof: 'kind + -ly' },
+            { word: 'prehistorically', clue: 'in a way relating to before history', proof: 'pre- + historic + -al + -ly' }
+          ],
+          impostor: {
+            word: 'family',
+            clue: 'a group of relatives who live or belong together',
+            reason: '"Family" comes from Latin "familia" and is a noun—not the suffix -ly added to "fami"!'
+          }
+        },
+        {
+          part: '-ic',
+          highlight: 'ic',
+          highlightPos: 'end',
+          role: 'Suffix',
+          lesson: 'Lesson 3',
+          meaning: 'relating to; like (adjectives!)',
+          crew: [
+            { word: 'heroic', clue: 'like a brave hero (adjective)', proof: 'hero + -ic' },
+            { word: 'volcanic', clue: 'relating to a volcano (adjective)', proof: 'volcano + -ic' },
+            { word: 'artistic', clue: 'relating to art and creativity (adjective)', proof: 'artist + -ic' }
+          ],
+          impostor: {
+            word: 'picnic',
+            clue: 'an outdoor meal eaten on a blanket',
+            reason: '"Picnic" is a noun from French "pique-nique"—NOT an adjective made with the suffix -ic!'
+          }
+        },
+        {
+          part: '-ic',
+          highlight: 'ic',
+          highlightPos: 'end',
+          role: 'Suffix',
+          lesson: 'Lesson 3',
+          meaning: 'relating to; like (adjectives!)',
+          crew: [
+            { word: 'dramatic', clue: 'like a thrilling drama (adjective)', proof: 'drama + -ic' },
+            { word: 'prehistoric', clue: 'relating to before history (adjective)', proof: 'pre- + history + -ic' },
+            { word: 'energetic', clue: 'full of lively energy (adjective)', proof: 'energy + -ic' }
+          ],
+          impostor: {
+            word: 'garlic',
+            clue: 'a flavorful bulb used in pasta and pizza sauce',
+            reason: '"Garlic" comes from Old English "gar-leac" (spear-leek)—it’s a noun, NOT the adjective suffix -ic!'
+          }
+        },
+        {
+          part: '-al',
+          highlight: 'al',
+          highlightPos: 'end',
+          role: 'Suffix',
+          lesson: 'Lesson 2',
+          meaning: 'relating to',
+          crew: [
+            { word: 'pedal', clue: 'relating to a foot', proof: 'ped (foot) + -al' },
+            { word: 'revival', clue: 'relating to coming back to life', proof: 're- + viv (live) + -al' },
+            { word: 'portal', clue: 'relating to a doorway that carries you through', proof: 'port (carry) + -al' }
+          ],
+          impostor: {
+            word: 'sandal',
+            clue: 'an open summer shoe held on with straps',
+            reason: '"Sandal" comes from Greek "sandalon"—it is NOT "sand" + the suffix -al!'
+          }
+        },
+        {
+          part: '-al',
+          highlight: 'al',
+          highlightPos: 'end',
+          role: 'Suffix',
+          lesson: 'Lesson 2',
+          meaning: 'relating to',
+          crew: [
+            { word: 'musical', clue: 'relating to music and melodies', proof: 'music + -al' },
+            { word: 'natural', clue: 'relating to nature and the outdoors', proof: 'nature + -al' },
+            { word: 'magical', clue: 'relating to magic and wonder', proof: 'magic + -al' }
+          ],
+          impostor: {
+            word: 'petal',
+            clue: 'a colorful soft leaf on a blooming flower',
+            reason: '"Petal" comes from the Greek word "petalon" (thin leaf)—it definitely does NOT mean "relating to a pet"!'
+          }
+        },
+        {
+          part: '-ment',
+          highlight: 'ment',
+          highlightPos: 'end',
+          role: 'Suffix',
+          lesson: 'Lesson 1',
+          meaning: 'result of an action',
+          crew: [
+            { word: 'assignment', clue: 'the result of assigning a task', proof: 'assign + -ment' },
+            { word: 'movement', clue: 'the result of moving', proof: 'move + -ment' },
+            { word: 'excitement', clue: 'the feeling resulting from being excited', proof: 'excite + -ment' }
+          ],
+          impostor: {
+            word: 'cement',
+            clue: 'gray powder mixed with water to make sidewalks',
+            reason: '"Cement" comes from Latin "caementum" (crushed stone)—you can’t "ce" something to get cement!'
+          }
+        },
+        {
+          part: '-ment',
+          highlight: 'ment',
+          highlightPos: 'end',
+          role: 'Suffix',
+          lesson: 'Lesson 1',
+          meaning: 'result of an action',
+          crew: [
+            { word: 'amusement', clue: 'the happy result of being amused', proof: 'amuse + -ment' },
+            { word: 'agreement', clue: 'the result of agreeing together', proof: 'agree + -ment' },
+            { word: 'enjoyment', clue: 'the fun result of enjoying something', proof: 'enjoy + -ment' }
+          ],
+          impostor: {
+            word: 'comment',
+            clue: 'a spoken or written remark sharing an opinion',
+            reason: '"Comment" comes from Latin "com-" + "meminisse" (to keep in mind)—there is no suffix -ment (you can’t "com" something!).'
+          }
+        },
+        {
+          part: '-ian',
+          highlight: 'ian',
+          highlightPos: 'end',
+          role: 'Suffix',
+          lesson: 'Lesson 1',
+          meaning: 'one who',
+          crew: [
+            { word: 'musician', clue: 'one who plays or writes music', proof: 'music + -ian' },
+            { word: 'magician', clue: 'one who performs magic tricks', proof: 'magic + -ian' },
+            { word: 'librarian', clue: 'one who runs and cares for a library', proof: 'library + -ian' }
+          ],
+          impostor: {
+            word: 'durian',
+            clue: 'a spiky, famously smelly tropical fruit',
+            reason: '"Durian" comes from the Malay word "duri" (thorn)—it’s a prickly fruit, NOT "one who durs"!'
+          }
+        }
+      ];
+
+      /* -------------------------------------------------
+         2. WEB AUDIO SOUND EFFECTS (OFFLINE-SAFE)
+         ------------------------------------------------- */
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, dur, type = 'triangle', delay = 0, vol = 0.12) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + dur);
+        } catch (err) {
+          // Ignore audio context restrictions gracefully
+        }
+      }
+
+      function playCaughtSound() {
+        playTone(523.25, 0.12, 'triangle', 0, 0.14);
+        playTone(659.25, 0.12, 'triangle', 0.08, 0.14);
+        playTone(783.99, 0.2, 'triangle', 0.16, 0.15);
+      }
+
+      function playWrongVoteSound() {
+        playTone(230, 0.16, 'sawtooth', 0, 0.08);
+        playTone(185, 0.22, 'sawtooth', 0.12, 0.08);
+      }
+
+      function playVictorySound() {
+        playTone(523.25, 0.14, 'triangle', 0, 0.14);
+        playTone(659.25, 0.14, 'triangle', 0.11, 0.14);
+        playTone(783.99, 0.14, 'triangle', 0.22, 0.14);
+        playTone(1046.5, 0.35, 'triangle', 0.33, 0.16);
+      }
+
+      /* -------------------------------------------------
+         3. CONFETTI CELEBRATION
+         ------------------------------------------------- */
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti(count = 75) {
+        const colors = ['#4f46e5', '#ef4444', '#f59e0b', '#10b981', '#a855f7', '#38bdf8'];
+        confettiPieces = Array.from({ length: count }, () => ({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 140,
+          w: 7 + Math.random() * 7,
+          h: 10 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2
+        }));
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        let frames = 0;
+
+        function animate() {
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          let active = 0;
+          for (const p of confettiPieces) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y < confettiCanvas.height + 30) {
+              active++;
+              confettiCtx.save();
+              confettiCtx.translate(p.x, p.y);
+              confettiCtx.rotate(p.rot);
+              confettiCtx.fillStyle = p.color;
+              confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              confettiCtx.restore();
+            }
+          }
+          frames++;
+          if (active > 0 && frames < 190) {
+            confettiAnimId = requestAnimationFrame(animate);
+          } else {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          }
+        }
+        animate();
+      }
+
+      /* -------------------------------------------------
+         4. GAME STATE & DOM REFERENCES
+         ------------------------------------------------- */
+      let deck = [];
+      let currentIdx = 0;
+      let score = 0;
+      let streak = 0;
+      let bestStreak = 0;
+      let caughtCount = 0;
+      let caughtWords = [];
+      let cluesRevealed = false;
+      let hasVoted = false;
+
+      const caseBoardEl = document.getElementById('case-board');
+      const summaryCardEl = document.getElementById('summary-card');
+      const caseCurrentEl = document.getElementById('case-current');
+      const caseTotalEl = document.getElementById('case-total');
+      const hudCaughtEl = document.getElementById('hud-caught');
+      const hudStreakEl = document.getElementById('hud-streak');
+      const hudScoreEl = document.getElementById('hud-score');
+      const progressBarEl = document.getElementById('progress-bar');
+
+      const targetRoleBadgeEl = document.getElementById('target-role-badge');
+      const targetLessonBadgeEl = document.getElementById('target-lesson-badge');
+      const targetPartLabelEl = document.getElementById('target-part-label');
+      const targetPartMeaningEl = document.getElementById('target-part-meaning');
+      const clueBtnEl = document.getElementById('clue-btn');
+
+      const suspectsGridEl = document.getElementById('suspects-grid');
+      const verdictPanelEl = document.getElementById('verdict-panel');
+      const verdictIconEl = document.getElementById('verdict-icon');
+      const verdictTitleEl = document.getElementById('verdict-title');
+      const verdictExplainEl = document.getElementById('verdict-explain');
+      const crewProofListEl = document.getElementById('crew-proof-list');
+      const nextBtnEl = document.getElementById('next-btn');
+
+      /* -------------------------------------------------
+         5. UTILITIES
+         ------------------------------------------------- */
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function getRoleBadgeClass(role) {
+        if (role === 'Prefix') return 'badge-prefix';
+        if (role === 'Root') return 'badge-root';
+        return 'badge-suffix';
+      }
+
+      function highlightWordPart(word, part, altPart, pos) {
+        const lower = word.toLowerCase();
+        const targets = [part, altPart].filter(Boolean).map((t) => t.toLowerCase());
+
+        for (const t of targets) {
+          let idx = -1;
+          if (pos === 'start' && lower.startsWith(t)) {
+            idx = 0;
+          } else if (pos === 'end' && lower.endsWith(t)) {
+            idx = lower.length - t.length;
+          } else {
+            idx = lower.indexOf(t);
+          }
+
+          if (idx !== -1) {
+            const before = word.slice(0, idx);
+            const match = word.slice(idx, idx + t.length);
+            const after = word.slice(idx + t.length);
+            return `${before}<span class="part-highlight">${match}</span>${after}`;
+          }
+        }
+        return word;
+      }
+
+      function updateHUD() {
+        hudScoreEl.textContent = score;
+        hudStreakEl.textContent = streak;
+        hudCaughtEl.textContent = caughtCount;
+      }
+
+      /* -------------------------------------------------
+         6. RENDER CASE & HANDLE VOTE
+         ------------------------------------------------- */
+      function renderCase() {
+        const currentCase = deck[currentIdx];
+        hasVoted = false;
+        cluesRevealed = false;
+
+        caseCurrentEl.textContent = currentIdx + 1;
+        caseTotalEl.textContent = deck.length;
+        const pct = Math.round(((currentIdx + 1) / deck.length) * 100);
+        progressBarEl.style.width = pct + '%';
+
+        targetRoleBadgeEl.textContent = currentCase.role;
+        targetRoleBadgeEl.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase ${getRoleBadgeClass(currentCase.role)}`;
+        targetLessonBadgeEl.textContent = currentCase.lesson;
+        targetPartLabelEl.textContent = currentCase.part;
+        targetPartMeaningEl.textContent = currentCase.meaning;
+
+        clueBtnEl.disabled = false;
+        clueBtnEl.textContent = '🔍 Reveal Word Clues';
+        clueBtnEl.classList.remove('opacity-60', 'cursor-default');
+
+        verdictPanelEl.classList.add('hidden');
+        nextBtnEl.classList.add('hidden');
+
+        // Combine 3 crewmates + 1 impostor and shuffle
+        const suspects = shuffleArray([
+          ...currentCase.crew.map((c) => ({ ...c, isImpostor: false })),
+          { ...currentCase.impostor, isImpostor: true }
+        ]);
+
+        const suspectTags = ['SUSPECT A', 'SUSPECT B', 'SUSPECT C', 'SUSPECT D'];
+        suspectsGridEl.innerHTML = '';
+
+        suspects.forEach((suspect, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'suspect-card animate-fade-slide';
+          btn.dataset.impostor = suspect.isImpostor ? 'true' : 'false';
+          btn.dataset.word = suspect.word;
+
+          const highlighted = highlightWordPart(
+            suspect.word,
+            currentCase.highlight,
+            currentCase.altHighlight,
+            currentCase.highlightPos
+          );
+
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                ${suspectTags[i]}
+              </span>
+              <span class="status-pill hidden px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase"></span>
+            </div>
+            <div class="font-display text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
+              ${highlighted}
+            </div>
+            <div class="clue-line hidden mt-2 pt-2 border-t border-slate-200/80 text-xs sm:text-sm font-semibold text-slate-600">
+              💡 <em>${suspect.clue}</em>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => handleVote(btn, suspect, currentCase));
+          suspectsGridEl.appendChild(btn);
+        });
+      }
+
+      function revealClues() {
+        if (cluesRevealed) return;
+        cluesRevealed = true;
+        suspectsGridEl.querySelectorAll('.clue-line').forEach((el) => {
+          el.classList.remove('hidden');
+        });
+        clueBtnEl.textContent = '✅ Word Clues Shown';
+        clueBtnEl.disabled = true;
+        clueBtnEl.classList.add('opacity-60', 'cursor-default');
+        playTone(580, 0.08, 'sine', 0, 0.08);
+      }
+
+      function handleVote(selectedBtn, suspect, currentCase) {
+        if (hasVoted) return;
+        hasVoted = true;
+
+        // Always show clues after voting so students see the full context
+        suspectsGridEl.querySelectorAll('.clue-line').forEach((el) => el.classList.remove('hidden'));
+        clueBtnEl.disabled = true;
+        clueBtnEl.classList.add('opacity-60', 'cursor-default');
+
+        const allCards = Array.from(suspectsGridEl.querySelectorAll('.suspect-card'));
+        allCards.forEach((card) => {
+          card.disabled = true;
+          const isImp = card.dataset.impostor === 'true';
+          const pill = card.querySelector('.status-pill');
+          pill.classList.remove('hidden');
+
+          if (isImp) {
+            if (card === selectedBtn) {
+              card.classList.add('impostor-caught');
+              pill.textContent = '🚨 IMPOSTOR!';
+              pill.className = 'status-pill px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-emerald-600 text-white';
+            } else {
+              card.classList.add('impostor-missed');
+              pill.textContent = '🚨 IMPOSTOR';
+              pill.className = 'status-pill px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-orange-600 text-white';
+            }
+          } else if (card === selectedBtn) {
+            card.classList.add('wrong-vote');
+            pill.textContent = '❌ CREWMATE';
+            pill.className = 'status-pill px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-red-600 text-white';
+          } else {
+            card.classList.add('innocent-crew');
+            pill.textContent = '✅ CREWMATE';
+            pill.className = 'status-pill px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-slate-200 text-slate-700';
+          }
+        });
+
+        // Update Score & Verdict Panel
+        verdictPanelEl.classList.remove('hidden');
+        if (suspect.isImpostor) {
+          caughtCount++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+          const pts = cluesRevealed ? 10 : 15;
+          score += pts;
+          caughtWords.push(currentCase.impostor.word);
+          playCaughtSound();
+
+          verdictPanelEl.className = 'rounded-2xl p-4 sm:p-5 mb-5 border-2 border-emerald-400 bg-emerald-50 text-emerald-950 animate-fade-slide';
+          verdictIconEl.textContent = '🚨';
+          verdictTitleEl.textContent = `Impostor Ejected! (+${pts} pts)`;
+          verdictExplainEl.textContent = currentCase.impostor.reason;
+        } else {
+          streak = 0;
+          playWrongVoteSound();
+
+          verdictPanelEl.className = 'rounded-2xl p-4 sm:p-5 mb-5 border-2 border-red-300 bg-red-50 text-red-950 animate-fade-slide';
+          verdictIconEl.textContent = '😬';
+          verdictTitleEl.textContent = `Oops! "${suspect.word}" was a real crewmate! The impostor was "${currentCase.impostor.word}."`;
+          verdictExplainEl.textContent = currentCase.impostor.reason;
+        }
+
+        // Populate mini proof strip for the 3 true crewmates
+        crewProofListEl.innerHTML = currentCase.crew
+          .map(
+            (c) => `
+              <div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                <span class="text-indigo-700 font-black">${c.word}</span>
+                <div class="text-[11px] font-semibold text-slate-600">${c.proof}</div>
+              </div>
+            `
+          )
+          .join('');
+
+        updateHUD();
+        nextBtnEl.textContent = currentIdx === deck.length - 1 ? 'View Mission Report 🏆' : 'Next Case File →';
+        nextBtnEl.classList.remove('hidden');
+      }
+
+      /* -------------------------------------------------
+         7. START MISSION & SUMMARY
+         ------------------------------------------------- */
+      function startMission() {
+        deck = shuffleArray(CASES);
+        currentIdx = 0;
+        score = 0;
+        streak = 0;
+        bestStreak = 0;
+        caughtCount = 0;
+        caughtWords = [];
+
+        updateHUD();
+        caseBoardEl.classList.remove('hidden');
+        summaryCardEl.classList.add('hidden');
+        renderCase();
+      }
+
+      function showSummary() {
+        caseBoardEl.classList.add('hidden');
+        summaryCardEl.classList.remove('hidden');
+
+        const pct = Math.round((caughtCount / deck.length) * 100);
+        document.getElementById('sum-score').textContent = score;
+        document.getElementById('sum-caught').textContent = `${caughtCount}/${deck.length}`;
+        document.getElementById('sum-streak').textContent = bestStreak;
+
+        const emojiEl = document.getElementById('sum-emoji');
+        const titleEl = document.getElementById('sum-title');
+        const subEl = document.getElementById('sum-subtitle');
+
+        if (pct >= 90) {
+          emojiEl.textContent = '🏆🕵️‍♂️🚨';
+          titleEl.textContent = 'Master False-Friends Detective!';
+          subEl.textContent = `Incredible work! You spotted ${caughtCount} out of ${deck.length} sneaky impostors (${pct}%)!`;
+          playVictorySound();
+          launchConfetti(90);
+        } else if (pct >= 70) {
+          emojiEl.textContent = '🌟🔍🎉';
+          titleEl.textContent = 'Sharp-Eyed Word Sleuth!';
+          subEl.textContent = `Great detective work! You caught ${caughtCount} out of ${deck.length} impostors (${pct}%)!`;
+          playVictorySound();
+          launchConfetti(55);
+        } else {
+          emojiEl.textContent = '🕵️‍♀️📚✨';
+          titleEl.textContent = 'Junior Word Detective!';
+          subEl.textContent = `You caught ${caughtCount} out of ${deck.length} impostors (${pct}%). Try another mission to beat your streak!`;
+        }
+
+        const listEl = document.getElementById('sum-impostors-list');
+        if (caughtWords.length === 0) {
+          listEl.innerHTML = '<span class="text-xs font-bold text-slate-400">No impostors caught yet—give it another try!</span>';
+        } else {
+          listEl.innerHTML = caughtWords
+            .map(
+              (w) => `<span class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-red-900 font-extrabold text-xs sm:text-sm">${w}</span>`
+            )
+            .join('');
+        }
+      }
+
+      /* -------------------------------------------------
+         8. EVENT LISTENERS
+         ------------------------------------------------- */
+      clueBtnEl.addEventListener('click', revealClues);
+
+      nextBtnEl.addEventListener('click', () => {
+        if (currentIdx < deck.length - 1) {
+          currentIdx++;
+          renderCase();
+        } else {
+          showSummary();
+        }
+      });
+
+      document.getElementById('sound-btn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) playTone(580, 0.08, 'sine', 0, 0.09);
+      });
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startMission();
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        startMission();
+      });
+    })();
+  </script>
+</body>
+</html>
