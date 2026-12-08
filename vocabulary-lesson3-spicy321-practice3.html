@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spicy Word Factory: Arcade Kitchen</title>
+  <!-- Load Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Fredoka (arcade display) and Inter (crisp UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       SPICY WORD FACTORY — ARCADE KITCHEN THEME
+       ========================================= */
+    :root {
+      --bg-diner: #fff9f0;
+      --tile-amber: #fde68a;
+      --chili-red: #dc2626;
+      --spice-orange: #ea580c;
+      --mint-steel: #0f766e;
+      --ink-dark: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-diner);
+      /* Diner checkerboard/tile subtle pattern */
+      background-image:
+        radial-gradient(rgba(234, 88, 12, 0.14) 1.6px, transparent 1.6px);
+      background-size: 24px 24px;
+      color: var(--ink-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    /* Diner Awning Stripe Bar */
+    .awning-bar {
+      height: 12px;
+      background: repeating-linear-gradient(
+        90deg,
+        #dc2626 0px,
+        #dc2626 24px,
+        #fff7ed 24px,
+        #fff7ed 48px
+      );
+      border-bottom: 2px solid #b91c1c;
+    }
+
+    /* Kitchen Counter Stage */
+    .kitchen-counter {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 3px solid #f97316;
+      border-radius: 1.75rem;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Moving Conveyor Accent Strip */
+    .conveyor-strip {
+      height: 10px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #334155 0px,
+        #334155 12px,
+        #475569 12px,
+        #475569 24px
+      );
+      background-size: 34px 34px;
+      animation: conveyorMove 1.4s linear infinite;
+    }
+    @keyframes conveyorMove {
+      from { background-position: 0 0; }
+      to   { background-position: 34px 0; }
+    }
+
+    /* Order Ticket Card */
+    .order-ticket {
+      background: #fffdf7;
+      border: 2.5px solid #fcd34d;
+      border-radius: 1.25rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+
+    /* Mixer Bowl Panel */
+    .mixer-panel {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2.5px solid rgba(251, 146, 60, 0.55);
+      border-radius: 1.25rem;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Mixer Ingredient Slot */
+    .mixer-slot {
+      min-height: 58px;
+      border-radius: 0.95rem;
+      border: 2px dashed rgba(255, 255, 255, 0.32);
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.4rem 0.65rem;
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+    .mixer-slot.filled-prefix {
+      border-style: solid;
+      border-color: #60a5fa;
+      background: rgba(37, 99, 235, 0.35);
+      box-shadow: 0 0 12px rgba(96, 165, 250, 0.35);
+    }
+    .mixer-slot.filled-root {
+      border-style: solid;
+      border-color: #fbbf24;
+      background: rgba(217, 119, 6, 0.38);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+    }
+    .mixer-slot.filled-suffix {
+      border-style: solid;
+      border-color: #c084fc;
+      background: rgba(147, 51, 234, 0.38);
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.35);
+    }
+
+    /* Pantry Rack Container */
+    .pantry-card {
+      background: #ffffff;
+      border: 3px solid #fed7aa;
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.08);
+    }
+
+    /* Ingredient Bin Buttons */
+    .ing-btn {
+      border-radius: 0.9rem;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      padding: 0.45rem 0.65rem;
+      text-align: left;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+      box-shadow: 0 3px 0 #e2e8f0;
+    }
+    .ing-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .ing-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #e2e8f0;
+    }
+    .ing-prefix:hover { border-color: #60a5fa; background: #eff6ff; box-shadow: 0 4px 0 #93c5fd; }
+    .ing-root:hover   { border-color: #fbbf24; background: #fffbeb; box-shadow: 0 4px 0 #fcd34d; }
+    .ing-suffix:hover { border-color: #c084fc; background: #faf5ff; box-shadow: 0 4px 0 #d8b4fe; }
+
+    .ing-btn.active-prefix {
+      border-color: #2563eb;
+      background: #dbeafe;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    }
+    .ing-btn.active-root {
+      border-color: #d97706;
+      background: #fef3c7;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
+    }
+    .ing-btn.active-suffix {
+      border-color: #9333ea;
+      background: #f3e8ff;
+      box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.25);
+    }
+
+    /* Big Arcade Serve Button */
+    .btn-serve {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #15803d, 0 8px 20px rgba(22, 163, 74, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-serve:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #15803d, 0 10px 24px rgba(22, 163, 74, 0.42);
+    }
+    .btn-serve:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #15803d;
+    }
+
+    /* Mode Selector Buttons */
+    .mode-card {
+      border: 2.5px solid #fed7aa;
+      border-radius: 1.25rem;
+      background: #ffffff;
+      padding: 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .mode-card:hover {
+      border-color: #ea580c;
+      background: #fff7ed;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(234, 88, 12, 0.14);
+    }
+
+    /* Animations */
+    @keyframes slideInTicket {
+      0%   { transform: translateX(48px); opacity: 0; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+    .animate-ticket-in {
+      animation: slideInTicket 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.38s ease;
+    }
+
+    @keyframes popServe {
+      0%   { transform: scale(0.75); opacity: 0; }
+      55%  { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-serve {
+      animation: popServe 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-200 selection:text-orange-950">
+
+  <!-- Confetti Overlay -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Red & Cream Diner Awning -->
+  <div class="awning-bar" aria-hidden="true"></div>
+
+  <!-- Main Wrapper -->
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-5">
+
+    <!-- =================================================
+         TOP ARCADE HUD BAR
+         ================================================= -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0">
+          🍳
+        </div>
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-orange-800 bg-orange-100 border border-orange-300 px-2.5 py-0.5 rounded-full">
+            <span>Lessons 1–3</span>
+            <span>•</span>
+            <span>Arcade Word Kitchen</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-red-600 leading-tight">
+            Spicy Word Factory
+          </h1>
+        </div>
+      </div>
+
+      <!-- Live Score / Timer / Streak HUD -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <!-- Shift Timer -->
+        <div class="bg-white border-2 border-red-300 rounded-2xl px-3.5 py-1.5 shadow-sm flex items-center gap-1.5">
+          <span class="text-base">⏱️</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-red-600 leading-none">Shift</div>
+            <div id="hud-timer" class="font-display text-lg font-bold text-slate-900 leading-tight">75s</div>
+          </div>
+        </div>
+
+        <!-- Orders Served -->
+        <div class="bg-white border-2 border-emerald-300 rounded-2xl px-3.5 py-1.5 shadow-sm flex items-center gap-1.5">
+          <span class="text-base">🍽️</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-emerald-700 leading-none">Served</div>
+            <div id="hud-served" class="font-display text-lg font-bold text-slate-900 leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- Streak -->
+        <div class="bg-white border-2 border-amber-300 rounded-2xl px-3.5 py-1.5 shadow-sm flex items-center gap-1.5">
+          <span class="text-base">🔥</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-amber-700 leading-none">Streak</div>
+            <div id="hud-streak" class="font-display text-lg font-bold text-slate-900 leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- Score -->
+        <div class="bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-2xl px-4 py-1.5 shadow-md flex items-center gap-1.5">
+          <span class="text-base">⭐</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-orange-100 leading-none">Score</div>
+            <div id="hud-score" class="font-display text-lg font-bold leading-tight">0</div>
+          </div>
+        </div>
+
+        <!-- Sound & Menu -->
+        <button
+          id="pause-btn"
+          type="button"
+          class="hidden px-3 py-2.5 rounded-xl bg-white border-2 border-orange-200 hover:bg-orange-50 text-slate-800 font-extrabold text-xs sm:text-sm cursor-pointer shadow-sm"
+        >
+          ⏸️ Pause
+        </button>
+
+        <button
+          id="sound-btn"
+          type="button"
+          class="px-3 py-2.5 rounded-xl bg-white border-2 border-orange-200 hover:bg-orange-50 font-extrabold text-sm cursor-pointer shadow-sm"
+          aria-label="Toggle sound effects"
+        >
+          <span id="sound-icon">🔊</span>
+        </button>
+
+        <button
+          id="menu-btn"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-white border-2 border-orange-200 hover:bg-orange-50 text-slate-800 font-extrabold text-xs sm:text-sm cursor-pointer shadow-sm"
+        >
+          ⚙️ Modes
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================
+         KITCHEN COUNTER & MIXER STAGE
+         ================================================= -->
+    <section class="kitchen-counter mb-4">
+      <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+        <!-- LEFT: CUSTOMER ORDER TICKET -->
+        <div class="lg:col-span-6 flex flex-col">
+          <div id="order-ticket" class="order-ticket p-4 sm:p-5 flex-1 flex flex-col justify-between animate-ticket-in">
+            <div>
+              <!-- Ticket Top Row: Customer + Recipe Type -->
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2.5">
+                  <div id="customer-avatar" class="w-12 h-12 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-3xl shrink-0">
+                    🧑‍🚀
+                  </div>
+                  <div>
+                    <div id="customer-name" class="text-xs font-extrabold uppercase tracking-wider text-amber-800">
+                      Captain Nova
+                    </div>
+                    <div class="text-[11px] font-bold text-slate-500">
+                      Order #<span id="order-number">1</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Recipe Slots Badge -->
+                <div id="recipe-badge" class="px-2.5 py-1 rounded-full bg-orange-100 border border-orange-300 text-orange-900 font-extrabold text-xs">
+                  Prefix + Root
+                </div>
+              </div>
+
+              <!-- Customer Speech Request -->
+              <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 mb-3">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 mb-0.5">
+                  💬 Customer Order:
+                </div>
+                <p id="order-request" class="font-display text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
+                  "I need a word for: <span class="text-red-600">to look again</span>!"
+                </p>
+              </div>
+            </div>
+
+            <!-- Ticket Patience Timer Bar -->
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-500 mb-1">
+                <span id="ticket-bar-title">🍽️ Shift Progress</span>
+                <span id="ticket-time-label">Order 1 of 10</span>
+              </div>
+              <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                <div
+                  id="ticket-patience-bar"
+                  class="h-full bg-emerald-500 rounded-full transition-all duration-200"
+                  style="width: 10%;"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: THE SPICY MIXER BOWL -->
+        <div class="lg:col-span-6 flex flex-col">
+          <div id="mixer-panel" class="mixer-panel p-4 sm:p-5 flex-1 flex flex-col justify-between text-white">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                  <span>🥣</span> Spicy Word Mixer
+                </div>
+                <button
+                  id="hint-btn"
+                  type="button"
+                  class="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-amber-200 font-extrabold text-xs cursor-pointer transition"
+                >
+                  💡 Peek Recipe Hint
+                </button>
+              </div>
+
+              <!-- 3 Mixer Slots (Prefix, Root, Suffix) -->
+              <div id="mixer-slots-grid" class="grid grid-cols-3 gap-2.5 mb-3">
+                <button id="mix-prefix" type="button" class="mixer-slot" title="Tap to remove prefix">
+                  <span class="text-[10px] font-extrabold uppercase text-blue-300">Prefix</span>
+                  <span id="mix-prefix-val" class="font-display text-lg sm:text-xl font-bold text-white/45">—</span>
+                </button>
+
+                <button id="mix-root" type="button" class="mixer-slot" title="Tap to remove root">
+                  <span class="text-[10px] font-extrabold uppercase text-amber-300">Root</span>
+                  <span id="mix-root-val" class="font-display text-lg sm:text-xl font-bold text-white/45">—</span>
+                </button>
+
+                <button id="mix-suffix" type="button" class="mixer-slot" title="Tap to remove suffix">
+                  <span class="text-[10px] font-extrabold uppercase text-purple-300">Suffix</span>
+                  <span id="mix-suffix-val" class="font-display text-lg sm:text-xl font-bold text-white/45">—</span>
+                </button>
+              </div>
+
+              <!-- Mixer Feedback / Live Mix Status -->
+              <div
+                id="mixer-feedback"
+                role="status"
+                aria-live="polite"
+                class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-900/60 border border-white/15 text-xs sm:text-sm font-bold text-slate-200 flex items-center justify-center text-center mb-3"
+              >
+                Toss ingredients from the spice racks below, then hit SERVE!
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2.5">
+              <button
+                id="dump-btn"
+                type="button"
+                class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border-2 border-white/25 text-white font-extrabold text-xs sm:text-sm cursor-pointer transition"
+              >
+                🧹 Dump
+              </button>
+              <button
+                id="serve-btn"
+                type="button"
+                class="btn-serve flex-1 py-3 px-5 rounded-2xl font-display text-lg sm:text-xl font-bold tracking-wide cursor-pointer"
+              >
+                🔔 SERVE ORDER!
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDER UP! Floating Pop Banner -->
+      <div
+        id="order-up-overlay"
+        class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4 z-20"
+      >
+        <div class="bg-white border-4 border-emerald-400 rounded-3xl px-7 py-5 text-center shadow-2xl max-w-md w-full animate-pop-serve">
+          <div class="text-4xl mb-1">🔔🍽️✨</div>
+          <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-600">ORDER UP!</div>
+          <div id="served-word-big" class="font-display text-4xl font-bold text-slate-900 my-1">
+            revise
+          </div>
+          <div id="served-formula" class="text-xs sm:text-sm font-bold text-slate-600 mb-2">
+            re- (again) + vis (to look or see)
+          </div>
+          <div id="served-points" class="inline-block px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-sm">
+            +125 pts!
+          </div>
+        </div>
+      </div>
+
+      <!-- Moving Conveyor Belt Bottom Edge -->
+      <div class="conveyor-strip" aria-hidden="true"></div>
+    </section>
+
+    <!-- =================================================
+         FOCUSED PREP TRAY (CURATED CHOICES PER ORDER)
+         ================================================= -->
+    <section class="pantry-card p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-orange-100">
+        <div class="font-display text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+          <span>🧂</span> Prep Tray <span class="text-xs sm:text-sm font-sans font-bold text-slate-500">— Pick one from each section below!</span>
+        </div>
+      </div>
+
+      <div id="prep-tray-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <!-- PREFIX CHOICES (3) -->
+        <div id="wrap-prefix" class="bg-blue-50/50 border-2 border-blue-200 rounded-2xl p-3.5">
+          <h2 class="font-display text-base sm:text-lg font-bold text-blue-800 mb-2.5 flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span>
+            1. Pick a Prefix
+          </h2>
+          <div id="rack-prefix" class="grid grid-cols-1 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- ROOT CHOICES (4) -->
+        <div id="wrap-root" class="bg-amber-50/60 border-2 border-amber-200 rounded-2xl p-3.5">
+          <h2 class="font-display text-base sm:text-lg font-bold text-amber-800 mb-2.5 flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
+            2. Pick a Root
+          </h2>
+          <div id="rack-root" class="grid grid-cols-1 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- SUFFIX CHOICES (3) -->
+        <div id="wrap-suffix" class="bg-purple-50/50 border-2 border-purple-200 rounded-2xl p-3.5">
+          <h2 class="font-display text-base sm:text-lg font-bold text-purple-800 mb-2.5 flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span>
+            3. Pick a Suffix
+          </h2>
+          <div id="rack-suffix" class="grid grid-cols-1 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-4 text-center text-xs sm:text-sm text-slate-500 font-semibold pb-4">
+      🍳 Tip: Press <strong>Enter</strong> to serve fast! Each order gives you a tidy Prep Tray of Lessons 1–3 word parts.
+    </footer>
+  </div>
+
+  <!-- =================================================
+       START / MODE SELECTOR OVERLAY MODAL
+       ================================================= -->
+  <div
+    id="start-modal"
+    class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white border-4 border-orange-400 rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl animate-pop-serve max-h-[92vh] overflow-y-auto">
+      <div class="text-center mb-5">
+        <div class="text-5xl mb-1">🍳🌶️🔔</div>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-red-600">
+          Welcome to Spicy Word Factory!
+        </h2>
+        <p class="text-sm sm:text-base font-bold text-slate-600 mt-1">
+          Read each customer's order, pick the right word parts from your Prep Tray, and hit <strong>SERVE!</strong>
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+        <button type="button" data-mode="zen" class="mode-card border-teal-400 bg-teal-50/70">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-display text-lg font-bold text-teal-800">🧘 Chill Kitchen</span>
+            <span class="text-xs font-extrabold bg-teal-200 text-teal-900 px-2 py-0.5 rounded-full">No Timer!</span>
+          </div>
+          <p class="text-xs font-semibold text-slate-600">
+            Zero stress! Serve 10 orders at your own pace with meanings shown.
+          </p>
+        </button>
+
+        <button type="button" data-mode="mild" class="mode-card">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-display text-lg font-bold text-emerald-700">🌶️ Mild Shift</span>
+            <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">2 Min Shift</span>
+          </div>
+          <p class="text-xs font-semibold text-slate-600">
+            Relaxed 2-minute shift! Customers wait patiently (no customer countdown).
+          </p>
+        </button>
+
+        <button type="button" data-mode="spicy" class="mode-card">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-display text-lg font-bold text-orange-700">🌶️🌶️ Spicy Rush</span>
+            <span class="text-xs font-extrabold bg-orange-100 text-orange-900 px-2 py-0.5 rounded-full">Arcade</span>
+          </div>
+          <p class="text-xs font-semibold text-slate-600">
+            2-minute arcade shift with a generous 40s per customer + speed bonuses!
+          </p>
+        </button>
+
+        <button type="button" data-mode="chef" class="mode-card">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-display text-lg font-bold text-red-700">🌶️🌶️🌶️ Master Chef</span>
+            <span class="text-xs font-extrabold bg-red-100 text-red-800 px-2 py-0.5 rounded-full">No Meanings!</span>
+          </div>
+          <p class="text-xs font-semibold text-slate-600">
+            Meanings HIDDEN on the spice jars! No timer—just pure word-part mastery.
+          </p>
+        </button>
+      </div>
+
+      <div class="text-center text-xs font-bold text-slate-500">
+        Tap any mode above to open the kitchen!
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================
+       END-OF-SHIFT RECEIPT SUMMARY MODAL
+       ================================================= -->
+  <div
+    id="summary-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl text-center animate-pop-serve max-h-[90vh] overflow-y-auto">
+      <div id="sum-emoji" class="text-5xl mb-1">🏆👨‍🍳🌶️</div>
+      <h2 id="sum-title" class="font-display text-3xl font-bold text-orange-600 mb-1">
+        Shift Complete!
+      </h2>
+      <p id="sum-subtitle" class="text-sm sm:text-base font-bold text-slate-600 mb-5">
+        Amazing cooking in the Spicy Word Factory!
+      </p>
+
+      <div class="grid grid-cols-3 gap-2.5 mb-5">
+        <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-3">
+          <div class="text-[11px] font-extrabold uppercase text-orange-700">Score</div>
+          <div id="sum-score" class="font-display text-2xl font-bold text-slate-900">0</div>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+          <div class="text-[11px] font-extrabold uppercase text-emerald-700">Served</div>
+          <div id="sum-served" class="font-display text-2xl font-bold text-slate-900">0</div>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+          <div class="text-[11px] font-extrabold uppercase text-amber-700">Best Streak</div>
+          <div id="sum-streak" class="font-display text-2xl font-bold text-slate-900">0</div>
+        </div>
+      </div>
+
+      <!-- Kitchen Receipt of Words Cooked -->
+      <div class="bg-stone-50 border-2 border-dashed border-stone-300 rounded-2xl p-4 mb-5 text-left">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-2 text-center">
+          🧾 Words Cooked This Shift
+        </div>
+        <div id="sum-words-list" class="flex flex-wrap justify-center gap-1.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2.5">
+        <button
+          id="play-again-btn"
+          type="button"
+          class="btn-serve px-6 py-3 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer"
+        >
+          🔥 Cook Again!
+        </button>
+        <button
+          id="change-mode-btn"
+          type="button"
+          class="px-5 py-3 rounded-2xl bg-white border-2 border-orange-300 hover:bg-orange-50 text-orange-900 font-extrabold text-sm sm:text-base cursor-pointer"
+        >
+          ⚙️ Change Mode
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================
+       JAVASCRIPT: ARCADE ENGINE + 29 REAL L1–L3 RECIPES
+       ================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------
+         1. ALL 24 LESSONS 1–3 WORD PARTS (SPICE RACK)
+         ------------------------------------------------- */
+      const PREFIXES = [
+        { id: 'com', label: 'com/con-', meaning: 'together; with' },
+        { id: 're',  label: 're-',      meaning: 'again / back' },
+        { id: 'dis', label: 'dis-',     meaning: 'lack of / apart' },
+        { id: 'ex',  label: 'ex-',      meaning: 'out' },
+        { id: 'pre', label: 'pre-',     meaning: 'before' }
+      ];
+
+      const ROOTS = [
+        { id: 'sta',   label: 'sta',      meaning: 'to stand' },
+        { id: 'tract', label: 'tract',    meaning: 'to pull' },
+        { id: 'sign',  label: 'sign',     meaning: 'to place a mark' },
+        { id: 'ped',   label: 'ped',      meaning: 'foot' },
+        { id: 'cept',  label: 'cept',     meaning: 'to take' },
+        { id: 'val',   label: 'val',      meaning: 'worthy' },
+        { id: 'port',  label: 'port',     meaning: 'to carry' },
+        { id: 'equa',  label: 'equa',     meaning: 'same; equal' },
+        { id: 'duct',  label: 'duc/duct', meaning: 'to lead' },
+        { id: 'vis',   label: 'vis/vid',  meaning: 'to look or see' },
+        { id: 'serve', label: 'serve',    meaning: 'to keep or protect' },
+        { id: 'vive',  label: 'vive',     meaning: 'to live' },
+        { id: 'vore',  label: 'vore',     meaning: 'to eat' }
+      ];
+
+      const SUFFIXES = [
+        { id: 'ion',  label: '-ion',  meaning: 'act or process of' },
+        { id: 'ly',   label: '-ly',   meaning: 'having quality of' },
+        { id: 'ment', label: '-ment', meaning: 'result of action' },
+        { id: 'ian',  label: '-ian',  meaning: 'one who' },
+        { id: 'al',   label: '-al',   meaning: 'relating to' },
+        { id: 'ic',   label: '-ic',   meaning: 'relating to; like' }
+      ];
+
+      const ALL_MAP = {};
+      [...PREFIXES, ...ROOTS, ...SUFFIXES].forEach((p) => { ALL_MAP[p.id] = p; });
+
+      /* -------------------------------------------------
+         2. 29 AUTHENTIC LESSON 1–3 CUSTOMER ORDERS
+         ------------------------------------------------- */
+      const RECIPES = [
+        // 2-PART ORDERS (Prefix + Root)
+        { word: 'revise',   prefix: 're',  root: 'vis',   suffix: null, prompt: 'to look at something again' },
+        { word: 'preserve', prefix: 'pre', root: 'serve', suffix: null, prompt: 'to keep or protect beforehand' },
+        { word: 'conserve', prefix: 'com', root: 'serve', suffix: null, prompt: 'to keep and protect together' },
+        { word: 'reserve',  prefix: 're',  root: 'serve', suffix: null, prompt: 'to keep back for later' },
+        { word: 'revive',   prefix: 're',  root: 'vive',  suffix: null, prompt: 'to bring back to life again' },
+        { word: 'export',   prefix: 'ex',  root: 'port',  suffix: null, prompt: 'to carry goods out' },
+        { word: 'report',   prefix: 're',  root: 'port',  suffix: null, prompt: 'to carry news back' },
+        { word: 'extract',  prefix: 'ex',  root: 'tract', suffix: null, prompt: 'to pull something out' },
+        { word: 'retract',  prefix: 're',  root: 'tract', suffix: null, prompt: 'to pull something back' },
+        { word: 'contract', prefix: 'com', root: 'tract', suffix: null, prompt: 'to pull tightly together' },
+        { word: 'distract', prefix: 'dis', root: 'tract', suffix: null, prompt: 'to pull focus apart' },
+        { word: 'resign',   prefix: 're',  root: 'sign',  suffix: null, prompt: 'to place a mark / sign back a job' },
+
+        // 2-PART ORDERS (Root + Suffix)
+        { word: 'pedal',    prefix: null, root: 'ped',   suffix: 'al',  prompt: 'relating to a foot (on a bike!)' },
+        { word: 'portal',   prefix: null, root: 'port',  suffix: 'al',  prompt: 'relating to carrying you through' },
+        { word: 'equal',    prefix: null, root: 'equa',  suffix: 'al',  prompt: 'relating to being the same' },
+        { word: 'vision',   prefix: null, root: 'vis',   suffix: 'ion', prompt: 'the act or process of seeing' },
+        { word: 'station',  prefix: null, root: 'sta',   suffix: 'ion', prompt: 'the act or place of standing' },
+        { word: 'traction', prefix: null, root: 'tract', suffix: 'ion', prompt: 'the act or process of pulling' },
+
+        // 3-PART ORDERS (Prefix + Root + Suffix)
+        { word: 'extraction',   prefix: 'ex',  root: 'tract', suffix: 'ion', prompt: 'the act or process of pulling out' },
+        { word: 'distraction',  prefix: 'dis', root: 'tract', suffix: 'ion', prompt: 'the act of pulling attention apart' },
+        { word: 'contraction',  prefix: 'com', root: 'tract', suffix: 'ion', prompt: 'the act or process of pulling together' },
+        { word: 'retraction',   prefix: 're',  root: 'tract', suffix: 'ion', prompt: 'the act or process of pulling back' },
+        { word: 'preservation', prefix: 'pre', root: 'serve', suffix: 'ion', prompt: 'the act of protecting beforehand' },
+        { word: 'conservation', prefix: 'com', root: 'serve', suffix: 'ion', prompt: 'the act of protecting together' },
+        { word: 'revision',     prefix: 're',  root: 'vis',   suffix: 'ion', prompt: 'the act or process of looking again' },
+        { word: 'revival',      prefix: 're',  root: 'vive',  suffix: 'al',  prompt: 'relating to coming back to life again' },
+        { word: 'reception',    prefix: 're',  root: 'cept',  suffix: 'ion', prompt: 'the act of taking or welcoming back' },
+        { word: 'exception',    prefix: 'ex',  root: 'cept',  suffix: 'ion', prompt: 'the act of taking out of a group' },
+        { word: 'conduction',   prefix: 'com', root: 'duct',  suffix: 'ion', prompt: 'the act of leading heat together' },
+        { word: 'exportation',  prefix: 'ex',  root: 'port',  suffix: 'ion', prompt: 'the act of carrying goods out' }
+      ];
+
+      const CUSTOMERS = [
+        { avatar: '🧑‍🚀', name: 'Captain Nova' },
+        { avatar: '🦖', name: 'Professor Rex' },
+        { avatar: '🧙‍♀️', name: 'Wizard Willow' },
+        { avatar: '🤖', name: 'Chef Bot-9000' },
+        { avatar: '🦊', name: 'Detective Fox' },
+        { avatar: '🐙', name: 'Chef Octo' },
+        { avatar: '🐼', name: 'Master Bamboo' },
+        { avatar: '🦸', name: 'Super Zesty' }
+      ];
+
+      const MODES = {
+        zen:   { shiftSec: 0,   ticketSec: 0,  hideMeanings: false, timed: false, hasTicketTimer: false, pointsMult: 1,   goal: 10 },
+        mild:  { shiftSec: 120, ticketSec: 0,  hideMeanings: false, timed: true,  hasTicketTimer: false, pointsMult: 1.1, goal: 0 },
+        spicy: { shiftSec: 120, ticketSec: 40, hideMeanings: false, timed: true,  hasTicketTimer: true,  pointsMult: 1.3, goal: 0 },
+        chef:  { shiftSec: 0,   ticketSec: 0,  hideMeanings: true,  timed: false, hasTicketTimer: false, pointsMult: 2,   goal: 10 }
+      };
+
+      /* -------------------------------------------------
+         3. WEB AUDIO ARCADE KITCHEN SOUND EFFECTS
+         ------------------------------------------------- */
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, dur, type = 'triangle', delay = 0, vol = 0.12) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + dur);
+        } catch (e) {}
+      }
+
+      function playTossSound(freq = 500) {
+        playTone(freq, 0.08, 'sine', 0, 0.09);
+      }
+
+      function playBellDing() {
+        // Classic Diner Service Bell "DING!"
+        playTone(1046.5, 0.28, 'sine', 0, 0.15);
+        playTone(1567.98, 0.24, 'triangle', 0.05, 0.11);
+      }
+
+      function playBuzzSound() {
+        playTone(185, 0.18, 'sawtooth', 0, 0.09);
+      }
+
+      function playShiftEndSound() {
+        playTone(523.25, 0.14, 'triangle', 0, 0.13);
+        playTone(659.25, 0.14, 'triangle', 0.11, 0.13);
+        playTone(783.99, 0.14, 'triangle', 0.22, 0.13);
+        playTone(1046.5, 0.35, 'triangle', 0.33, 0.16);
+      }
+
+      /* -------------------------------------------------
+         4. CONFETTI CELEBRATION
+         ------------------------------------------------- */
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti(count = 55) {
+        const colors = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'];
+        confettiPieces = Array.from({ length: count }, () => ({
+          x: confettiCanvas.width * (0.25 + Math.random() * 0.5),
+          y: confettiCanvas.height * 0.25,
+          w: 7 + Math.random() * 6,
+          h: 9 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 9,
+          vy: -3 - Math.random() * 6,
+          gravity: 0.25,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.22,
+          life: 1
+        }));
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        function animate() {
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          let alive = 0;
+          for (const p of confettiPieces) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.rot += p.vrot;
+            p.life -= 0.015;
+            if (p.life > 0) {
+              alive++;
+              confettiCtx.save();
+              confettiCtx.globalAlpha = Math.max(0, p.life);
+              confettiCtx.translate(p.x, p.y);
+              confettiCtx.rotate(p.rot);
+              confettiCtx.fillStyle = p.color;
+              confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              confettiCtx.restore();
+            }
+          }
+          if (alive > 0) {
+            confettiAnimId = requestAnimationFrame(animate);
+          } else {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          }
+        }
+        animate();
+      }
+
+      /* -------------------------------------------------
+         5. GAME STATE & DOM REFERENCES
+         ------------------------------------------------- */
+      let activeModeKey = 'zen';
+      let modeConfig = MODES.zen;
+      let isPlaying = false;
+      let isPaused = false;
+      let isServingPause = false;
+
+      let shiftTimeLeft = 120;
+      let ticketTimeLeft = 40;
+      let timerInterval = null;
+
+      let orderQueue = [];
+      let currentOrder = null;
+      let orderCount = 0;
+      let servedCount = 0;
+      let score = 0;
+      let streak = 0;
+      let bestStreak = 0;
+      let cookedWords = [];
+
+      // Curated Prep Tray Options for the current order (keeps choices super tidy!)
+      let trayPrefixes = [];
+      let trayRoots = [];
+      let traySuffixes = [];
+
+      // Current Mixer Contents
+      let mixPrefix = null;
+      let mixRoot = null;
+      let mixSuffix = null;
+
+      // DOM elements
+      const hudTimerEl = document.getElementById('hud-timer');
+      const hudServedEl = document.getElementById('hud-served');
+      const hudStreakEl = document.getElementById('hud-streak');
+      const hudScoreEl = document.getElementById('hud-score');
+      const pauseBtnEl = document.getElementById('pause-btn');
+
+      const orderTicketEl = document.getElementById('order-ticket');
+      const customerAvatarEl = document.getElementById('customer-avatar');
+      const customerNameEl = document.getElementById('customer-name');
+      const orderNumberEl = document.getElementById('order-number');
+      const recipeBadgeEl = document.getElementById('recipe-badge');
+      const orderRequestEl = document.getElementById('order-request');
+      const ticketBarTitleEl = document.getElementById('ticket-bar-title');
+      const ticketTimeLabelEl = document.getElementById('ticket-time-label');
+      const ticketPatienceBarEl = document.getElementById('ticket-patience-bar');
+
+      const mixerPanelEl = document.getElementById('mixer-panel');
+      const mixerSlotsGridEl = document.getElementById('mixer-slots-grid');
+      const mixPrefixBtn = document.getElementById('mix-prefix');
+      const mixRootBtn = document.getElementById('mix-root');
+      const mixSuffixBtn = document.getElementById('mix-suffix');
+      const mixPrefixVal = document.getElementById('mix-prefix-val');
+      const mixRootVal = document.getElementById('mix-root-val');
+      const mixSuffixVal = document.getElementById('mix-suffix-val');
+      const mixerFeedbackEl = document.getElementById('mixer-feedback');
+
+      const orderUpOverlayEl = document.getElementById('order-up-overlay');
+      const servedWordBigEl = document.getElementById('served-word-big');
+      const servedFormulaEl = document.getElementById('served-formula');
+      const servedPointsEl = document.getElementById('served-points');
+
+      const prepTrayGridEl = document.getElementById('prep-tray-grid');
+      const wrapPrefixEl = document.getElementById('wrap-prefix');
+      const wrapRootEl = document.getElementById('wrap-root');
+      const wrapSuffixEl = document.getElementById('wrap-suffix');
+      const rackPrefixEl = document.getElementById('rack-prefix');
+      const rackRootEl = document.getElementById('rack-root');
+      const rackSuffixEl = document.getElementById('rack-suffix');
+
+      const startModalEl = document.getElementById('start-modal');
+      const summaryModalEl = document.getElementById('summary-modal');
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildCuratedOptions(pool, requiredId, count) {
+        if (!requiredId) return [];
+        const correctItem = pool.find((item) => item.id === requiredId);
+        const distractors = shuffleArray(pool.filter((item) => item.id !== requiredId)).slice(0, count - 1);
+        return shuffleArray([correctItem, ...distractors]);
+      }
+
+      /* -------------------------------------------------
+         6. RENDER FOCUSED PREP TRAY & MIXER
+         ------------------------------------------------- */
+      function renderRacks() {
+        const hideM = modeConfig.hideMeanings;
+        const needPrefix = !!(currentOrder && currentOrder.prefix);
+        const needSuffix = !!(currentOrder && currentOrder.suffix);
+
+        // Show only the ingredient sections needed for this order!
+        wrapPrefixEl.classList.toggle('hidden', !needPrefix);
+        wrapSuffixEl.classList.toggle('hidden', !needSuffix);
+
+        const activeCols = 1 + (needPrefix ? 1 : 0) + (needSuffix ? 1 : 0);
+        prepTrayGridEl.className = `grid grid-cols-1 ${activeCols === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-4 sm:gap-5`;
+
+        // Also match the Mixer Slots to the active order so it's super clean!
+        mixPrefixBtn.classList.toggle('hidden', !needPrefix);
+        mixSuffixBtn.classList.toggle('hidden', !needSuffix);
+        mixerSlotsGridEl.className = `grid ${activeCols === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-2.5 mb-3`;
+
+        // Prefixes (3 curated choices)
+        rackPrefixEl.innerHTML = '';
+        trayPrefixes.forEach((p) => {
+          const isSel = mixPrefix === p.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `ing-btn ing-prefix p-3 ${isSel ? 'active-prefix' : ''}`;
+          btn.innerHTML = `
+            <div class="font-display text-lg font-bold text-blue-900 leading-tight">${p.label}</div>
+            ${hideM ? '' : `<div class="text-xs font-bold text-slate-600 leading-tight mt-0.5">${p.meaning}</div>`}
+          `;
+          btn.addEventListener('click', () => {
+            if (!isPlaying || isPaused || isServingPause) return;
+            mixPrefix = isSel ? null : p.id;
+            playTossSound(580);
+            updateMixerUI();
+          });
+          rackPrefixEl.appendChild(btn);
+        });
+
+        // Roots (4 curated choices)
+        rackRootEl.innerHTML = '';
+        trayRoots.forEach((r) => {
+          const isSel = mixRoot === r.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `ing-btn ing-root p-3 ${isSel ? 'active-root' : ''}`;
+          btn.innerHTML = `
+            <div class="font-display text-lg font-bold text-amber-900 leading-tight">${r.label}</div>
+            ${hideM ? '' : `<div class="text-xs font-bold text-slate-600 leading-tight mt-0.5">${r.meaning}</div>`}
+          `;
+          btn.addEventListener('click', () => {
+            if (!isPlaying || isPaused || isServingPause) return;
+            mixRoot = isSel ? null : r.id;
+            playTossSound(460);
+            updateMixerUI();
+          });
+          rackRootEl.appendChild(btn);
+        });
+
+        // Suffixes (3 curated choices)
+        rackSuffixEl.innerHTML = '';
+        traySuffixes.forEach((s) => {
+          const isSel = mixSuffix === s.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `ing-btn ing-suffix p-3 ${isSel ? 'active-suffix' : ''}`;
+          btn.innerHTML = `
+            <div class="font-display text-lg font-bold text-purple-900 leading-tight">${s.label}</div>
+            ${hideM ? '' : `<div class="text-xs font-bold text-slate-600 leading-tight mt-0.5">${s.meaning}</div>`}
+          `;
+          btn.addEventListener('click', () => {
+            if (!isPlaying || isPaused || isServingPause) return;
+            mixSuffix = isSel ? null : s.id;
+            playTossSound(680);
+            updateMixerUI();
+          });
+          rackSuffixEl.appendChild(btn);
+        });
+      }
+
+      function updateMixerUI() {
+        renderRacks();
+
+        if (mixPrefix) {
+          mixPrefixBtn.className = 'mixer-slot filled-prefix';
+          mixPrefixVal.textContent = ALL_MAP[mixPrefix].label;
+          mixPrefixVal.className = 'font-display text-lg sm:text-xl font-bold text-white';
+        } else {
+          mixPrefixBtn.className = 'mixer-slot';
+          mixPrefixVal.textContent = '—';
+          mixPrefixVal.className = 'font-display text-lg sm:text-xl font-bold text-white/40';
+        }
+
+        if (mixRoot) {
+          mixRootBtn.className = 'mixer-slot filled-root';
+          mixRootVal.textContent = ALL_MAP[mixRoot].label;
+          mixRootVal.className = 'font-display text-lg sm:text-xl font-bold text-white';
+        } else {
+          mixRootBtn.className = 'mixer-slot';
+          mixRootVal.textContent = '—';
+          mixRootVal.className = 'font-display text-lg sm:text-xl font-bold text-white/40';
+        }
+
+        if (mixSuffix) {
+          mixSuffixBtn.className = 'mixer-slot filled-suffix';
+          mixSuffixVal.textContent = ALL_MAP[mixSuffix].label;
+          mixSuffixVal.className = 'font-display text-lg sm:text-xl font-bold text-white';
+        } else {
+          mixSuffixBtn.className = 'mixer-slot';
+          mixSuffixVal.textContent = '—';
+          mixSuffixVal.className = 'font-display text-lg sm:text-xl font-bold text-white/40';
+        }
+      }
+
+      function clearMixer() {
+        mixPrefix = null;
+        mixRoot = null;
+        mixSuffix = null;
+        updateMixerUI();
+      }
+
+      /* -------------------------------------------------
+         7. ORDER QUEUE & TICKET MANAGEMENT
+         ------------------------------------------------- */
+      function getRecipePatternLabel(order) {
+        const parts = [];
+        if (order.prefix) parts.push('Prefix');
+        if (order.root) parts.push('Root');
+        if (order.suffix) parts.push('Suffix');
+        return parts.join(' + ');
+      }
+
+      function nextOrder() {
+        if (orderQueue.length === 0) {
+          orderQueue = shuffleArray(RECIPES);
+        }
+        currentOrder = orderQueue.pop();
+        orderCount++;
+
+        // Stock the focused Prep Tray (just 3–4 tidy options per needed slot!)
+        trayPrefixes = buildCuratedOptions(PREFIXES, currentOrder.prefix, 3);
+        trayRoots = buildCuratedOptions(ROOTS, currentOrder.root, 4);
+        traySuffixes = buildCuratedOptions(SUFFIXES, currentOrder.suffix, 3);
+
+        clearMixer();
+
+        const cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+        customerAvatarEl.textContent = cust.avatar;
+        customerNameEl.textContent = cust.name;
+        orderNumberEl.textContent = orderCount;
+        recipeBadgeEl.textContent = getRecipePatternLabel(currentOrder);
+        orderRequestEl.innerHTML = `"I need a word for: <span class="text-red-600">${currentOrder.prompt}</span>!"`;
+
+        // Animate fresh ticket sliding in
+        orderTicketEl.classList.remove('animate-ticket-in');
+        void orderTicketEl.offsetWidth;
+        orderTicketEl.classList.add('animate-ticket-in');
+
+        mixerFeedbackEl.textContent = `Pick one from each section below, then hit SERVE!`;
+        mixerFeedbackEl.className = 'min-h-[42px] px-3 py-2 rounded-xl bg-slate-900/60 border border-white/15 text-xs sm:text-sm font-bold text-slate-200 flex items-center justify-center text-center mb-3';
+
+        if (modeConfig.hasTicketTimer) {
+          ticketTimeLeft = modeConfig.ticketSec;
+          ticketBarTitleEl.textContent = '⏳ Customer Patience';
+          updateTimerBars();
+        } else if (modeConfig.timed) {
+          ticketBarTitleEl.textContent = '😊 Patient Customer';
+          ticketTimeLabelEl.textContent = 'No rush on this order!';
+          ticketPatienceBarEl.style.width = '100%';
+          ticketPatienceBarEl.className = 'h-full bg-emerald-500 rounded-full transition-all duration-200';
+        } else {
+          const pct = Math.min(100, Math.round((servedCount / modeConfig.goal) * 100));
+          ticketBarTitleEl.textContent = '🍽️ Kitchen Goal';
+          ticketTimeLabelEl.textContent = `${servedCount} / ${modeConfig.goal} Orders Served`;
+          ticketPatienceBarEl.style.width = Math.max(8, pct) + '%';
+          ticketPatienceBarEl.className = 'h-full bg-teal-400 rounded-full transition-all duration-300';
+        }
+      }
+
+      /* -------------------------------------------------
+         8. SERVE & CHECK ORDER
+         ------------------------------------------------- */
+      function serveOrder() {
+        if (!isPlaying || isPaused || isServingPause || !currentOrder) return;
+
+        const matchPrefix = mixPrefix === currentOrder.prefix;
+        const matchRoot   = mixRoot === currentOrder.root;
+        const matchSuffix = mixSuffix === currentOrder.suffix;
+
+        if (matchPrefix && matchRoot && matchSuffix) {
+          // CORRECT ORDER SERVED!
+          isServingPause = true;
+          servedCount++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+          cookedWords.push(currentOrder.word);
+
+          const speedBonus = modeConfig.hasTicketTimer ? Math.round(ticketTimeLeft * 2) : 25;
+          const streakBonus = (streak - 1) * 15;
+          const earned = Math.round((100 + speedBonus + streakBonus) * modeConfig.pointsMult);
+          score += earned;
+
+          updateHUD();
+          playBellDing();
+          launchConfetti(42);
+
+          // Build Formula Breakdown
+          const formulaParts = [];
+          if (currentOrder.prefix) formulaParts.push(`${ALL_MAP[currentOrder.prefix].label} (${ALL_MAP[currentOrder.prefix].meaning})`);
+          if (currentOrder.root)   formulaParts.push(`${ALL_MAP[currentOrder.root].label} (${ALL_MAP[currentOrder.root].meaning})`);
+          if (currentOrder.suffix) formulaParts.push(`${ALL_MAP[currentOrder.suffix].label} (${ALL_MAP[currentOrder.suffix].meaning})`);
+
+          servedWordBigEl.textContent = currentOrder.word;
+          servedFormulaEl.textContent = formulaParts.join(' + ');
+          servedPointsEl.textContent = `+${earned} pts${streak >= 2 ? ` • 🔥 ${streak}x Streak!` : ''}`;
+          orderUpOverlayEl.classList.remove('hidden');
+
+          setTimeout(() => {
+            orderUpOverlayEl.classList.add('hidden');
+            isServingPause = false;
+            if (!isPlaying) return;
+
+            if (!modeConfig.timed && servedCount >= modeConfig.goal) {
+              endShift();
+            } else {
+              nextOrder();
+            }
+          }, 1250);
+        } else {
+          // WRONG MIX — Friendly specific feedback!
+          streak = 0;
+          updateHUD();
+          playBuzzSound();
+
+          mixerPanelEl.classList.remove('animate-shake');
+          void mixerPanelEl.offsetWidth;
+          mixerPanelEl.classList.add('animate-shake');
+
+          // Give a super helpful hint about what is off
+          let msg = 'Not quite that recipe! ';
+          if (!mixRoot) {
+            msg = 'Oops! Every word needs a Root in the amber slot!';
+          } else if (currentOrder.prefix && !mixPrefix) {
+            msg = 'Missing a blue Prefix! Check the recipe badge.';
+          } else if (!currentOrder.prefix && mixPrefix) {
+            msg = 'This order doesn’t use a Prefix—tap the blue slot to remove it!';
+          } else if (currentOrder.suffix && !mixSuffix) {
+            msg = 'Missing a purple Suffix! Check the recipe badge.';
+          } else if (!currentOrder.suffix && mixSuffix) {
+            msg = 'This order doesn’t use a Suffix—tap the purple slot to remove it!';
+          } else {
+            const wrongPieces = [];
+            if (!matchPrefix) wrongPieces.push('Prefix');
+            if (!matchRoot) wrongPieces.push('Root');
+            if (!matchSuffix) wrongPieces.push('Suffix');
+            msg = `Close! Double-check your ${wrongPieces.join(' & ')} and try again!`;
+          }
+
+          mixerFeedbackEl.textContent = `🌶️ ${msg}`;
+          mixerFeedbackEl.className = 'min-h-[42px] px-3 py-2 rounded-xl bg-red-500/25 border border-red-400 text-xs sm:text-sm font-bold text-red-100 flex items-center justify-center text-center mb-3';
+        }
+      }
+
+      /* -------------------------------------------------
+         9. TIMERS & HUD UPDATES
+         ------------------------------------------------- */
+      function updateHUD() {
+        hudScoreEl.textContent = score;
+        hudServedEl.textContent = servedCount;
+        hudStreakEl.textContent = streak;
+        hudTimerEl.textContent = modeConfig.timed ? `${Math.ceil(shiftTimeLeft)}s` : '∞';
+      }
+
+      function updateTimerBars() {
+        if (!modeConfig.hasTicketTimer) return;
+        const pct = Math.max(0, (ticketTimeLeft / modeConfig.ticketSec) * 100);
+        ticketPatienceBarEl.style.width = pct + '%';
+        ticketTimeLabelEl.textContent = `${Math.ceil(ticketTimeLeft)}s`;
+
+        if (pct > 50) {
+          ticketPatienceBarEl.className = 'h-full bg-emerald-500 rounded-full transition-all duration-100';
+        } else if (pct > 25) {
+          ticketPatienceBarEl.className = 'h-full bg-amber-400 rounded-full transition-all duration-100';
+        } else {
+          ticketPatienceBarEl.className = 'h-full bg-red-500 rounded-full transition-all duration-100';
+        }
+      }
+
+      function startTimerLoop() {
+        clearInterval(timerInterval);
+        if (!modeConfig.timed) return;
+
+        timerInterval = setInterval(() => {
+          if (!isPlaying || isPaused || isServingPause) return;
+
+          shiftTimeLeft -= 0.1;
+          if (modeConfig.hasTicketTimer) {
+            ticketTimeLeft -= 0.1;
+          }
+
+          if (shiftTimeLeft <= 0) {
+            shiftTimeLeft = 0;
+            updateHUD();
+            endShift();
+            return;
+          }
+
+          if (modeConfig.hasTicketTimer && ticketTimeLeft <= 0) {
+            // Customer left! Gently roll in next order
+            streak = 0;
+            playBuzzSound();
+            mixerFeedbackEl.textContent = `⏰ Time's up on "${currentOrder.word}"! Next customer arriving...`;
+            nextOrder();
+          }
+
+          updateHUD();
+          updateTimerBars();
+        }, 100);
+      }
+
+      /* -------------------------------------------------
+         10. START & END SHIFT
+         ------------------------------------------------- */
+      function startShift(modeKey) {
+        activeModeKey = modeKey;
+        modeConfig = MODES[modeKey];
+        isPlaying = true;
+        isPaused = false;
+        isServingPause = false;
+
+        shiftTimeLeft = modeConfig.shiftSec;
+        orderQueue = shuffleArray(RECIPES);
+        orderCount = 0;
+        servedCount = 0;
+        score = 0;
+        streak = 0;
+        bestStreak = 0;
+        cookedWords = [];
+
+        pauseBtnEl.classList.toggle('hidden', !modeConfig.timed);
+        pauseBtnEl.textContent = '⏸️ Pause';
+        startModalEl.classList.add('hidden');
+        summaryModalEl.classList.add('hidden');
+        orderUpOverlayEl.classList.add('hidden');
+
+        updateHUD();
+        nextOrder();
+        startTimerLoop();
+      }
+
+      function endShift() {
+        isPlaying = false;
+        clearInterval(timerInterval);
+        playShiftEndSound();
+        launchConfetti(85);
+
+        document.getElementById('sum-score').textContent = score;
+        document.getElementById('sum-served').textContent = servedCount;
+        document.getElementById('sum-streak').textContent = bestStreak;
+
+        const titleEl = document.getElementById('sum-title');
+        const emojiEl = document.getElementById('sum-emoji');
+        const subEl = document.getElementById('sum-subtitle');
+
+        if (servedCount >= 10) {
+          emojiEl.textContent = '🏆👨‍🍳🔥';
+          titleEl.textContent = '5-Star Spicy Word Chef!';
+          subEl.textContent = 'The whole diner is cheering! Incredible word-building speed!';
+        } else if (servedCount >= 5) {
+          emojiEl.textContent = '🌟🍳🌶️';
+          titleEl.textContent = 'Sous Chef of Etymology!';
+          subEl.textContent = 'Awesome shift! Try another round to beat your high score!';
+        } else {
+          emojiEl.textContent = '🥄🌶️✨';
+          titleEl.textContent = 'Rising Line Cook!';
+          subEl.textContent = 'Great warm-up! You’re getting faster with every order!';
+        }
+
+        const listEl = document.getElementById('sum-words-list');
+        if (cookedWords.length === 0) {
+          listEl.innerHTML = '<span class="text-xs font-bold text-stone-400">No orders served yet—jump back in and try Mild or Chill mode!</span>';
+        } else {
+          listEl.innerHTML = cookedWords
+            .map((w) => `<span class="px-2.5 py-1 rounded-lg bg-orange-100 border border-orange-300 text-orange-950 font-extrabold text-xs sm:text-sm">${w}</span>`)
+            .join('');
+        }
+
+        summaryModalEl.classList.remove('hidden');
+      }
+
+      /* -------------------------------------------------
+         11. EVENT LISTENERS
+         ------------------------------------------------- */
+      // Mode Buttons on Start Modal
+      document.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          startShift(btn.dataset.mode);
+        });
+      });
+
+      // Tap Mixer Slots to remove an ingredient
+      mixPrefixBtn.addEventListener('click', () => {
+        if (mixPrefix && isPlaying && !isServingPause) {
+          mixPrefix = null;
+          playTossSound(320);
+          updateMixerUI();
+        }
+      });
+      mixRootBtn.addEventListener('click', () => {
+        if (mixRoot && isPlaying && !isServingPause) {
+          mixRoot = null;
+          playTossSound(320);
+          updateMixerUI();
+        }
+      });
+      mixSuffixBtn.addEventListener('click', () => {
+        if (mixSuffix && isPlaying && !isServingPause) {
+          mixSuffix = null;
+          playTossSound(320);
+          updateMixerUI();
+        }
+      });
+
+      document.getElementById('dump-btn').addEventListener('click', () => {
+        if (!isPlaying || isServingPause) return;
+        clearMixer();
+        playTossSound(280);
+      });
+
+      document.getElementById('serve-btn').addEventListener('click', serveOrder);
+
+      // Peek Recipe Hint Button
+      document.getElementById('hint-btn').addEventListener('click', () => {
+        if (!isPlaying || isServingPause || !currentOrder) return;
+        const hintParts = [];
+        if (currentOrder.prefix) hintParts.push(`Prefix starts with "${ALL_MAP[currentOrder.prefix].label[0]}"`);
+        if (currentOrder.root)   hintParts.push(`Root = "${ALL_MAP[currentOrder.root].meaning}"`);
+        if (currentOrder.suffix) hintParts.push(`Suffix = "${ALL_MAP[currentOrder.suffix].meaning}"`);
+        mixerFeedbackEl.textContent = `💡 Recipe Hint: ${hintParts.join(' • ')}`;
+        mixerFeedbackEl.className = 'min-h-[42px] px-3 py-2 rounded-xl bg-amber-500/25 border border-amber-300 text-xs sm:text-sm font-bold text-amber-100 flex items-center justify-center text-center mb-3';
+        playTossSound(720);
+      });
+
+      // Keyboard Enter to Serve!
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && isPlaying && !isServingPause) {
+          e.preventDefault();
+          serveOrder();
+        }
+      });
+
+      document.getElementById('sound-btn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) playTossSound(600);
+      });
+
+      pauseBtnEl.addEventListener('click', () => {
+        if (!isPlaying || !modeConfig.timed) return;
+        isPaused = !isPaused;
+        pauseBtnEl.textContent = isPaused ? '▶️ Resume' : '⏸️ Pause';
+        mixerFeedbackEl.textContent = isPaused
+          ? '⏸️ Kitchen paused! Tap Resume when you are ready.'
+          : 'Pick one from each section below, then hit SERVE!';
+      });
+
+      document.getElementById('menu-btn').addEventListener('click', () => {
+        isPlaying = false;
+        clearInterval(timerInterval);
+        summaryModalEl.classList.add('hidden');
+        startModalEl.classList.remove('hidden');
+      });
+
+      document.getElementById('play-again-btn').addEventListener('click', () => {
+        startShift(activeModeKey);
+      });
+
+      document.getElementById('change-mode-btn').addEventListener('click', () => {
+        summaryModalEl.classList.add('hidden');
+        startModalEl.classList.remove('hidden');
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        renderRacks();
+      });
+    })();
+  </script>
+</body>
+</html>
