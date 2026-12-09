@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Family Tree Builder — Spicy Word Parts</title>
+  <!-- Load Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Fredoka (playful display) & Inter (crisp UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       WORD FAMILY TREE BUILDER — GREENHOUSE THEME
+       ========================================= */
+    :root {
+      --bg-meadow: #f0fdf4;
+      --ink-dark: #14532d;
+      --trunk-brown: #78350f;
+      --leaf-emerald: #16a34a;
+      --bloom-gold: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-meadow);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(134, 239, 172, 0.35) 0%, transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(253, 224, 71, 0.25) 0%, transparent 32%),
+        radial-gradient(rgba(22, 163, 74, 0.14) 1.5px, transparent 1.5px);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+      color: #1e293b;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    /* Root Tree Selector Pills */
+    .tree-tab {
+      background: #ffffff;
+      border: 2.5px solid #bbf7d0;
+      border-radius: 1.15rem;
+      padding: 0.55rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tree-tab:hover {
+      border-color: #22c55e;
+      background: #f0fdf4;
+      transform: translateY(-2px);
+    }
+    .tree-tab.active {
+      background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+      color: #ffffff;
+      border-color: #14532d;
+      box-shadow: 0 5px 14px rgba(21, 128, 61, 0.28);
+    }
+    .tree-tab.completed:not(.active) {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    /* Main Greenhouse Stage Card */
+    .greenhouse-card {
+      background: #ffffff;
+      border: 3px solid #86efac;
+      border-radius: 1.75rem;
+      box-shadow: 0 14px 32px rgba(20, 83, 45, 0.1);
+    }
+
+    /* Sky & Meadow Canvas behind the SVG Tree */
+    .tree-sky {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(254, 249, 195, 0.55) 0%, transparent 55%),
+        linear-gradient(180deg, #e0f2fe 0%, #ecfdf5 68%, #dcfce7 88%, #bbf7d0 100%);
+      border: 2.5px solid #bbf7d0;
+      border-radius: 1.4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Interactive SVG Node Styling */
+    .svg-branch {
+      fill: none;
+      stroke: #92400e;
+      stroke-linecap: round;
+      transition: stroke 0.35s ease, stroke-width 0.35s ease;
+    }
+    .svg-branch.locked {
+      stroke: #cbd5e1;
+      stroke-dasharray: 6 6;
+    }
+    .svg-branch.bloomed {
+      stroke: #78350f;
+    }
+
+    .tree-node {
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .tree-node:hover {
+      transform: scale(1.08);
+    }
+
+    .node-bloom-anim {
+      animation: bloomPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes bloomPop {
+      0%   { transform: scale(0.5); }
+      55%  { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+
+    .node-pulse-anim {
+      animation: nodePulse 0.45s ease;
+    }
+    @keyframes nodePulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.14); }
+    }
+
+    /* Grafting Workbench Tiles */
+    .graft-chip {
+      border-radius: 0.9rem;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      padding: 0.5rem 0.7rem;
+      text-align: left;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: all 0.14s ease;
+      box-shadow: 0 3px 0 #e2e8f0;
+    }
+    .graft-chip:hover {
+      transform: translateY(-2px);
+    }
+    .graft-chip:active {
+      transform: translateY(1px);
+    }
+
+    .chip-prefix:hover { border-color: #60a5fa; background: #eff6ff; box-shadow: 0 4px 0 #93c5fd; }
+    .chip-suffix:hover { border-color: #c084fc; background: #faf5ff; box-shadow: 0 4px 0 #d8b4fe; }
+
+    .graft-chip.selected-prefix {
+      border-color: #2563eb;
+      background: #dbeafe;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+    }
+    .graft-chip.selected-suffix {
+      border-color: #9333ea;
+      background: #f3e8ff;
+      box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.22);
+    }
+
+    /* Big Juicy Grow Button */
+    .btn-grow {
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #14532d, 0 8px 18px rgba(21, 128, 61, 0.3);
+      transition: transform 0.13s ease, box-shadow 0.13s ease;
+    }
+    .btn-grow:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #14532d, 0 10px 22px rgba(21, 128, 61, 0.38);
+    }
+    .btn-grow:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #14532d;
+    }
+
+    /* Shake Animation for Invalid Combos */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.38s ease;
+    }
+
+    @keyframes fadeSlide {
+      0%   { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide {
+      animation: fadeSlide 0.24s ease-out;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main Container -->
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- =================================================
+         TOP HEADER & ORCHARD PROGRESS HUD
+         ================================================= -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-green-700 flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0">
+          🌳
+        </div>
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full mb-0.5">
+            <span>Lessons 1–3</span>
+            <span>•</span>
+            <span>Powerhouse Roots</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-emerald-950 leading-tight">
+            Word Family <span class="text-emerald-600">Tree Builder</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Orchard Stats & Sound -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="bg-white border-2 border-emerald-300 rounded-2xl px-3.5 py-1.5 shadow-sm flex items-center gap-1.5">
+          <span class="text-base">🌿</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-emerald-700 leading-none">Orchard</div>
+            <div class="font-display text-base sm:text-lg font-bold text-slate-900 leading-tight">
+              <span id="hud-total-bloomed">0</span>/<span id="hud-total-words">56</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border-2 border-amber-300 rounded-2xl px-3.5 py-1.5 shadow-sm flex items-center gap-1.5">
+          <span class="text-base">⭐</span>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-amber-700 leading-none">Score</div>
+            <div id="hud-score" class="font-display text-base sm:text-lg font-bold text-slate-900 leading-tight">0</div>
+          </div>
+        </div>
+
+        <button
+          id="sound-btn"
+          type="button"
+          class="px-3 py-2.5 rounded-xl bg-white border-2 border-emerald-200 hover:bg-emerald-50 font-extrabold text-sm shadow-sm cursor-pointer transition"
+          aria-label="Toggle sound effects"
+        >
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================
+         POWERHOUSE ROOT SELECTOR BAR (6 TREES)
+         ================================================= -->
+    <nav aria-label="Choose a Powerhouse Root Tree" class="mb-4">
+      <div id="tree-tabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <!-- Populated by JS -->
+      </div>
+    </nav>
+
+    <!-- =================================================
+         MAIN GREENHOUSE STAGE (TREE + WORKBENCH)
+         ================================================= -->
+    <main class="greenhouse-card p-4 sm:p-6">
+
+      <!-- Top Tree Status Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-emerald-950 flex items-center gap-2">
+            <span>🌱 Root Tree:</span>
+            <span id="active-root-title" class="text-amber-700 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-xl">tract</span>
+            <span id="active-root-meaning" class="text-sm sm:text-base font-sans font-extrabold text-emerald-700">("to pull")</span>
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="tree-progress-pill" class="px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 font-extrabold text-xs sm:text-sm">
+            🌿 0 / 9 Branches Grown
+          </span>
+          <button
+            id="seed-hint-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold text-xs sm:text-sm shadow-sm cursor-pointer transition"
+          >
+            💡 Branch Clue
+          </button>
+          <button
+            id="reveal-rest-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border border-sky-300 text-sky-900 font-extrabold text-xs sm:text-sm shadow-sm cursor-pointer transition"
+          >
+            🌼 Reveal Rest
+          </button>
+        </div>
+      </div>
+
+      <!-- DYNAMIC SVG WORD FAMILY TREE -->
+      <div class="tree-sky mb-4">
+        <!-- SVG Canopy & Trunk -->
+        <svg
+          id="word-tree-svg"
+          viewBox="0 0 900 430"
+          class="w-full h-auto block select-none"
+          role="img"
+          aria-label="Interactive Word Family Tree"
+        >
+          <!-- Decorative Soft Clouds & Ground Mound -->
+          <ellipse cx="140" cy="68" rx="56" ry="20" fill="rgba(255,255,255,0.75)" />
+          <ellipse cx="176" cy="62" rx="38" ry="16" fill="rgba(255,255,255,0.75)" />
+          <ellipse cx="755" cy="76" rx="64" ry="22" fill="rgba(255,255,255,0.7)" />
+          <ellipse cx="715" cy="72" rx="40" ry="15" fill="rgba(255,255,255,0.7)" />
+
+          <!-- Lush Canopy Backdrop Silhouette -->
+          <g id="svg-canopy-bg" opacity="0.55">
+            <circle cx="450" cy="185" r="150" fill="#bbf7d0" />
+            <circle cx="290" cy="215" r="115" fill="#bbf7d0" />
+            <circle cx="610" cy="215" r="115" fill="#bbf7d0" />
+            <circle cx="215" cy="160" r="88" fill="#d9f99d" />
+            <circle cx="685" cy="160" r="88" fill="#d9f99d" />
+          </g>
+
+          <!-- Meadow Hill at Base -->
+          <path d="M0 392 Q450 342 900 392 L900 430 L0 430 Z" fill="#86efac" />
+          <path d="M180 415 Q450 375 720 415 L720 430 L180 430 Z" fill="#4ade80" opacity="0.55" />
+
+          <!-- Main Tree Trunk & Roots -->
+          <g id="svg-trunk">
+            <path
+              d="M422 396 Q432 340 432 265 L468 265 Q468 340 478 396 Q450 404 422 396 Z"
+              fill="#78350f"
+            />
+            <!-- Root flares -->
+            <path d="M428 386 Q398 398 372 404" stroke="#78350f" stroke-width="11" stroke-linecap="round" fill="none" />
+            <path d="M472 386 Q502 398 528 404" stroke="#78350f" stroke-width="11" stroke-linecap="round" fill="none" />
+            <!-- Wood grain highlight -->
+            <path d="M444 378 Q446 330 445 280" stroke="#92400e" stroke-width="4" stroke-linecap="round" fill="none" />
+          </g>
+
+          <!-- Branches Layer (Populated by JS) -->
+          <g id="svg-branches"></g>
+
+          <!-- Word Nodes Layer (Populated by JS) -->
+          <g id="svg-nodes"></g>
+
+          <!-- Center Powerhouse Root Medallion -->
+          <g id="svg-root-core" transform="translate(450, 278)">
+            <circle r="54" fill="#fef3c7" stroke="#d97706" stroke-width="6" />
+            <circle r="46" fill="#fffbeb" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3" />
+            <text
+              id="svg-root-label"
+              y="-3"
+              text-anchor="middle"
+              font-family="Fredoka, Inter, sans-serif"
+              font-size="25"
+              font-weight="700"
+              fill="#78350f"
+            >tract</text>
+            <text
+              id="svg-root-sub"
+              y="19"
+              text-anchor="middle"
+              font-family="Inter, sans-serif"
+              font-size="12"
+              font-weight="800"
+              fill="#b45309"
+            >"to pull"</text>
+          </g>
+        </svg>
+
+        <!-- Full Bloom Celebration Ribbon inside Sky -->
+        <div
+          id="tree-complete-banner"
+          class="hidden absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-amber-400 border-2 border-amber-600 text-amber-950 font-display font-bold text-sm sm:text-base shadow-lg animate-fade-slide whitespace-nowrap"
+        >
+          🌸 FULL BLOOM! Every branch unlocked! 🌸
+        </div>
+      </div>
+
+      <!-- Feedback / Word Inspector Banner -->
+      <div
+        id="feedback-banner"
+        role="status"
+        aria-live="polite"
+        class="rounded-2xl px-4 py-3 mb-5 border-2 border-emerald-200 bg-emerald-50/70 text-emerald-950 font-semibold text-sm sm:text-base flex items-center gap-3 min-h-[58px]"
+      >
+        <span id="feedback-icon" class="text-2xl shrink-0">🌱</span>
+        <span id="feedback-text">
+          Attach a <strong>Prefix</strong> and/or <strong>Suffix</strong> below to grow branches on the <strong>tract</strong> tree! (Or tap any <strong>?</strong> bud for a clue.)
+        </span>
+      </div>
+
+      <!-- =================================================
+           GRAFTING WORKBENCH (PREFIX + ROOT + SUFFIX)
+           ================================================= -->
+      <div id="workbench-box" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5">
+
+        <!-- Live Graft Preview & Grow Button -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 mb-4 border-b border-slate-200">
+          <!-- 3-Part Live Formula Display -->
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+            <button
+              id="slot-prefix"
+              type="button"
+              class="px-3.5 py-2 rounded-xl border-2 border-dashed border-blue-300 bg-white text-blue-400 font-display text-lg font-bold cursor-pointer transition hover:border-blue-500"
+              title="Tap to clear prefix"
+            >
+              + Prefix
+            </button>
+            <span class="font-black text-slate-400 text-lg">+</span>
+            <div
+              id="slot-root"
+              class="px-4 py-2 rounded-xl border-2 border-amber-400 bg-amber-100 text-amber-950 font-display text-lg font-bold shadow-xs"
+            >
+              tract
+            </div>
+            <span class="font-black text-slate-400 text-lg">+</span>
+            <button
+              id="slot-suffix"
+              type="button"
+              class="px-3.5 py-2 rounded-xl border-2 border-dashed border-purple-300 bg-white text-purple-400 font-display text-lg font-bold cursor-pointer transition hover:border-purple-500"
+              title="Tap to clear suffix"
+            >
+              + Suffix
+            </button>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex items-center justify-center md:justify-end gap-2">
+            <button
+              id="clear-graft-btn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-white border-2 border-slate-300 hover:bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm cursor-pointer transition"
+            >
+              🧹 Clear
+            </button>
+            <button
+              id="grow-btn"
+              type="button"
+              class="btn-grow px-6 py-2.5 rounded-2xl font-display text-base sm:text-lg font-bold tracking-wide cursor-pointer"
+            >
+              🌱 Grow Branch!
+            </button>
+          </div>
+        </div>
+
+        <!-- Two Columns: Prefixes & Suffixes for the Active Root -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <!-- Prefixes -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-display text-base sm:text-lg font-bold text-blue-800 flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span>
+                Prefixes <span class="text-xs font-sans font-bold text-slate-500">(optional)</span>
+              </h3>
+              <button id="none-prefix-btn" type="button" class="text-xs font-extrabold text-blue-700 hover:underline cursor-pointer">
+                None
+              </button>
+            </div>
+            <div id="prefix-chips" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Suffixes -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-display text-base sm:text-lg font-bold text-purple-800 flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span>
+                Suffixes <span class="text-xs font-sans font-bold text-slate-500">(optional)</span>
+              </h3>
+              <button id="none-suffix-btn" type="button" class="text-xs font-extrabold text-purple-700 hover:underline cursor-pointer">
+                None
+              </button>
+            </div>
+            <div id="suffix-chips" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Discovered Word Bank Strip for This Tree -->
+      <div class="mt-4 pt-4 border-t border-emerald-100">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-2">
+          🍃 Harvested Words on This Tree (Tap any word to inspect its meaning):
+        </div>
+        <div id="harvested-strip" class="flex flex-wrap gap-1.5 min-h-[34px]">
+          <span class="text-xs font-bold text-slate-400">No branches grown yet—attach a prefix or suffix above to start!</span>
+        </div>
+      </div>
+    </main>
+
+    <footer class="mt-5 text-center text-xs sm:text-sm text-emerald-800/75 font-semibold pb-4">
+      🌳 Tip: Tap any <strong>?</strong> bud on the tree for a hint, or press <strong>Enter</strong> to grow your grafted word!
+    </footer>
+  </div>
+
+  <!-- =================================================
+       JAVASCRIPT: 6 POWERHOUSE ROOT TREES (56 WORDS)
+       ================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------
+         1. 6 POWERHOUSE ROOT TREES (LESSONS 1–3)
+         ------------------------------------------------- */
+      const TREES = [
+        {
+          id: 'tract',
+          root: 'tract',
+          meaning: 'to pull',
+          lesson: 'L1 & L2',
+          prefixes: [
+            { id: 'ex',  label: 'ex-',  meaning: 'out' },
+            { id: 're',  label: 're-',  meaning: 'again / back' },
+            { id: 'con', label: 'con-', meaning: 'together' },
+            { id: 'dis', label: 'dis-', meaning: 'apart / lack of' }
+          ],
+          suffixes: [
+            { id: 'ion', label: '-ion', meaning: 'act or process of' }
+          ],
+          branches: [
+            { word: 'extract',     prefix: 'ex',  suffix: null,  def: 'to pull something out (like pulling out a tooth or juice)', formula: 'ex- (out) + tract (pull)' },
+            { word: 'retract',     prefix: 're',  suffix: null,  def: 'to pull something back in (like a cat’s claws)', formula: 're- (back) + tract (pull)' },
+            { word: 'contract',    prefix: 'con', suffix: null,  def: 'to pull tightly together and shrink in size', formula: 'con- (together) + tract (pull)' },
+            { word: 'distract',    prefix: 'dis', suffix: null,  def: 'to pull someone’s attention away or apart', formula: 'dis- (apart) + tract (pull)' },
+            { word: 'traction',    prefix: null,  suffix: 'ion', def: 'the act or grip of pulling across a surface without slipping', formula: 'tract (pull) + -ion (act of)' },
+            { word: 'extraction',  prefix: 'ex',  suffix: 'ion', def: 'the act or process of pulling something out', formula: 'ex- (out) + tract (pull) + -ion (act of)' },
+            { word: 'retraction',  prefix: 're',  suffix: 'ion', def: 'the act of pulling back a statement or mistake', formula: 're- (back) + tract (pull) + -ion (act of)' },
+            { word: 'contraction', prefix: 'con', suffix: 'ion', def: 'the act of pulling together (like two words into "can’t")', formula: 'con- (together) + tract (pull) + -ion (act of)' },
+            { word: 'distraction', prefix: 'dis', suffix: 'ion', def: 'something that pulls your focus apart', formula: 'dis- (apart) + tract (pull) + -ion (act of)' }
+          ]
+        },
+        {
+          id: 'port',
+          root: 'port',
+          meaning: 'to carry',
+          lesson: 'Lesson 2',
+          prefixes: [
+            { id: 'ex',    label: 'ex-',    meaning: 'out' },
+            { id: 're',    label: 're-',    meaning: 'back / again' },
+            { id: 'trans', label: 'trans-', meaning: 'across ✨' },
+            { id: 'im',    label: 'im-',    meaning: 'in / into ✨' }
+          ],
+          suffixes: [
+            { id: 'ion',  label: '-ation', meaning: 'act or process of' },
+            { id: 'al',   label: '-al',    meaning: 'relating to' },
+            { id: 'able', label: '-able',  meaning: 'able to be ✨' }
+          ],
+          branches: [
+            { word: 'export',         prefix: 'ex',    suffix: null,   def: 'to carry or ship goods out to another country', formula: 'ex- (out) + port (carry)' },
+            { word: 'report',         prefix: 're',    suffix: null,   def: 'to carry news or facts back to others', formula: 're- (back) + port (carry)' },
+            { word: 'transport',      prefix: 'trans', suffix: null,   def: 'to carry people or cargo across a distance', formula: 'trans- (across) + port (carry)' },
+            { word: 'import',         prefix: 'im',    suffix: null,   def: 'to carry goods into a country', formula: 'im- (in) + port (carry)' },
+            { word: 'portal',         prefix: null,    suffix: 'al',   def: 'a doorway relating to carrying you through to another place', formula: 'port (carry) + -al (relating to)' },
+            { word: 'portable',       prefix: null,    suffix: 'able', def: 'light enough to be able to carry around easily', formula: 'port (carry) + -able (able to be)' },
+            { word: 'exportation',    prefix: 'ex',    suffix: 'ion',  def: 'the act or process of carrying goods out to sell', formula: 'ex- (out) + port (carry) + -ation (act of)' },
+            { word: 'transportation', prefix: 'trans', suffix: 'ion',  def: 'the act or system of carrying people across distances', formula: 'trans- (across) + port (carry) + -ation (act of)' },
+            { word: 'transportable',  prefix: 'trans', suffix: 'able', def: 'able to be carried or moved across a distance', formula: 'trans- (across) + port (carry) + -able (able to be)' },
+            { word: 'exportable',     prefix: 'ex',    suffix: 'able', def: 'able to be carried or shipped out to another country', formula: 'ex- (out) + port (carry) + -able (able to be)' },
+            { word: 'importable',     prefix: 'im',    suffix: 'able', def: 'able to be carried or brought into a country', formula: 'im- (in) + port (carry) + -able (able to be)' },
+            { word: 'reportable',     prefix: 're',    suffix: 'able', def: 'important or notable enough to be able to carry back as news', formula: 're- (back) + port (carry) + -able (able to be)' },
+            { word: 'importation',    prefix: 'im',    suffix: 'ion',  def: 'the act or process of carrying goods into a country', formula: 'im- (in) + port (carry) + -ation (act of)' },
+            { word: 'portation',      prefix: null,    suffix: 'ion',  def: 'the act or process of carrying something from one place to another', formula: 'port (carry) + -ation (act of)' }
+          ]
+        },
+        {
+          id: 'vis',
+          root: 'vis/vid',
+          meaning: 'to look or see',
+          lesson: 'Lesson 3',
+          prefixes: [
+            { id: 're',    label: 're-',    meaning: 'again' },
+            { id: 'super', label: 'super-', meaning: 'over ✨' },
+            { id: 'en',    label: 'en-',    meaning: 'in / into ✨' },
+            { id: 'in',    label: 'in-',    meaning: 'not ✨' }
+          ],
+          suffixes: [
+            { id: 'ion',  label: '-ion',  meaning: 'act or process of' },
+            { id: 'al',   label: '-al',   meaning: 'relating to' },
+            { id: 'ible', label: '-ible', meaning: 'able to be ✨' }
+          ],
+          branches: [
+            { word: 'vision',      prefix: null,    suffix: 'ion',  def: 'the act or ability of seeing', formula: 'vis (see) + -ion (act of)' },
+            { word: 'visual',      prefix: null,    suffix: 'al',   def: 'relating to sight and seeing', formula: 'vis (see) + -al (relating to)' },
+            { word: 'visible',     prefix: null,    suffix: 'ible', def: 'able to be seen clearly', formula: 'vis (see) + -ible (able to be)' },
+            { word: 'invisible',   prefix: 'in',    suffix: 'ible', def: 'not able to be seen', formula: 'in- (not) + vis (see) + -ible (able to be)' },
+            { word: 'revise',      prefix: 're',    suffix: null,   def: 'to look over your writing again to improve it', formula: 're- (again) + vis (see)' },
+            { word: 'revision',    prefix: 're',    suffix: 'ion',  def: 'the act or process of looking over work again', formula: 're- (again) + vis (see) + -ion (act of)' },
+            { word: 'supervise',   prefix: 'super', suffix: null,   def: 'to look over and watch a group to keep them safe', formula: 'super- (over) + vis (see)' },
+            { word: 'supervision', prefix: 'super', suffix: 'ion',  def: 'the act of watching over someone or something', formula: 'super- (over) + vis (see) + -ion (act of)' },
+            { word: 'envision',    prefix: 'en',    suffix: 'ion',  def: 'to see a picture inside your mind', formula: 'en- (in) + vis (see) + -ion (act of)' },
+            { word: 'revisal',     prefix: 're',    suffix: 'al',   def: 'the act of looking over something again to make changes or improvements', formula: 're- (again) + vis (see) + -al (relating to)' }
+          ]
+        },
+        {
+          id: 'serve',
+          root: 'serve',
+          meaning: 'to keep or protect',
+          lesson: 'Lesson 3',
+          prefixes: [
+            { id: 'pre', label: 'pre-', meaning: 'before' },
+            { id: 'con', label: 'con-', meaning: 'together' },
+            { id: 're',  label: 're-',  meaning: 'back / again' },
+            { id: 'ob',  label: 'ob-',  meaning: 'toward ✨' }
+          ],
+          suffixes: [
+            { id: 'ion', label: '-ation', meaning: 'act or process of' }
+          ],
+          branches: [
+            { word: 'preserve',     prefix: 'pre', suffix: null,  def: 'to keep and protect something beforehand so it lasts', formula: 'pre- (before) + serve (protect)' },
+            { word: 'conserve',     prefix: 'con', suffix: null,  def: 'to keep and protect nature or resources together', formula: 'con- (together) + serve (protect)' },
+            { word: 'reserve',      prefix: 're',  suffix: null,  def: 'to keep or save back for later use', formula: 're- (back) + serve (keep)' },
+            { word: 'observe',      prefix: 'ob',  suffix: null,  def: 'to keep careful watch on something', formula: 'ob- (toward) + serve (keep watch)' },
+            { word: 'preservation', prefix: 'pre', suffix: 'ion', def: 'the act or process of keeping something safe and protected', formula: 'pre- (before) + serv (protect) + -ation (act of)' },
+            { word: 'conservation', prefix: 'con', suffix: 'ion', def: 'the act of protecting wildlife and Earth together', formula: 'con- (together) + serv (protect) + -ation (act of)' },
+            { word: 'reservation',  prefix: 're',  suffix: 'ion', def: 'the act of keeping a seat or table saved for you', formula: 're- (back) + serv (keep) + -ation (act of)' },
+            { word: 'observation',  prefix: 'ob',  suffix: 'ion', def: 'the act of keeping close watch and noticing details', formula: 'ob- (toward) + serv (keep watch) + -ation (act of)' }
+          ]
+        },
+        {
+          id: 'cept',
+          root: 'cept',
+          meaning: 'to take',
+          lesson: 'Lesson 1',
+          prefixes: [
+            { id: 're',  label: 're-',  meaning: 'back / again' },
+            { id: 'ex',  label: 'ex-',  meaning: 'out' },
+            { id: 'con', label: 'con-', meaning: 'together' },
+            { id: 'ac',  label: 'ac-',  meaning: 'to / toward ✨' }
+          ],
+          suffixes: [
+            { id: 'ion',  label: '-ion',  meaning: 'act or process of' },
+            { id: 'al',   label: '-al',   meaning: 'relating to' },
+            { id: 'able', label: '-able', meaning: 'able to be ✨' }
+          ],
+          branches: [
+            { word: 'except',      prefix: 'ex',  suffix: null,   def: 'to leave or take out of a group', formula: 'ex- (out) + cept (take)' },
+            { word: 'accept',      prefix: 'ac',  suffix: null,   def: 'to take in or welcome gladly', formula: 'ac- (toward) + cept (take)' },
+            { word: 'concept',     prefix: 'con', suffix: null,   def: 'an idea taken together in your mind', formula: 'con- (together) + cept (take)' },
+            { word: 'reception',   prefix: 're',  suffix: 'ion',  def: 'the act of taking in or welcoming guests', formula: 're- (back) + cept (take) + -ion (act of)' },
+            { word: 'exception',   prefix: 'ex',  suffix: 'ion',  def: 'the act of taking someone or something out of a rule', formula: 'ex- (out) + cept (take) + -ion (act of)' },
+            { word: 'conception',  prefix: 'con', suffix: 'ion',  def: 'the process of forming an idea together in your mind', formula: 'con- (together) + cept (take) + -ion (act of)' },
+            { word: 'conceptual',  prefix: 'con', suffix: 'al',   def: 'relating to big ideas and concepts', formula: 'con- (together) + cept (take) + -al (relating to)' },
+            { word: 'acceptable',  prefix: 'ac',  suffix: 'able', def: 'good enough to be able to take or approve', formula: 'ac- (toward) + cept (take) + -able (able to be)' }
+          ]
+        },
+        {
+          id: 'vive',
+          root: 'vive',
+          meaning: 'to live',
+          lesson: 'Lesson 3',
+          prefixes: [
+            { id: 're',  label: 're-',  meaning: 'again' },
+            { id: 'sur', label: 'sur-', meaning: 'above / beyond ✨' },
+            { id: 'con', label: 'con-', meaning: 'together' }
+          ],
+          suffixes: [
+            { id: 'al',  label: '-al',  meaning: 'relating to' },
+            { id: 'ly',  label: '-ly',  meaning: 'having the quality of' },
+            { id: 'id',  label: '-id',  meaning: 'full of ✨' }
+          ],
+          branches: [
+            { word: 'revive',    prefix: 're',  suffix: null, def: 'to bring back to life or full energy again', formula: 're- (again) + vive (live)' },
+            { word: 'survive',   prefix: 'sur', suffix: null, def: 'to live beyond danger and stay alive', formula: 'sur- (beyond) + vive (live)' },
+            { word: 'revival',   prefix: 're',  suffix: 'al', def: 'relating to coming back to life again', formula: 're- (again) + viv (live) + -al (relating to)' },
+            { word: 'survival',  prefix: 'sur', suffix: 'al', def: 'relating to staying alive through challenges', formula: 'sur- (beyond) + viv (live) + -al (relating to)' },
+            { word: 'convivial', prefix: 'con', suffix: 'al', def: 'lively, cheerful, and enjoying life together', formula: 'con- (together) + viv (live) + -ial (relating to)' },
+            { word: 'vivid',     prefix: null,  suffix: 'id', def: 'bright, clear, and full of life', formula: 'viv (live) + -id (full of)' },
+            { word: 'vividly',   prefix: null,  suffix: 'ly', def: 'in a bright, lively, unforgettable way', formula: 'vivid (full of life) + -ly (having quality of)' }
+          ]
+        }
+      ];
+
+      /* -------------------------------------------------
+         2. WEB AUDIO CHIMES (OFFLINE-SAFE)
+         ------------------------------------------------- */
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, dur, type = 'triangle', delay = 0, vol = 0.12) {
+        if (!soundEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + dur);
+        } catch (e) {}
+      }
+
+      function playBloomSound() {
+        playTone(523.25, 0.13, 'triangle', 0, 0.13);
+        playTone(659.25, 0.14, 'triangle', 0.08, 0.13);
+        playTone(783.99, 0.22, 'sine', 0.16, 0.12);
+      }
+
+      function playFullTreeSound() {
+        playTone(523.25, 0.14, 'triangle', 0, 0.14);
+        playTone(659.25, 0.14, 'triangle', 0.1, 0.14);
+        playTone(783.99, 0.14, 'triangle', 0.2, 0.14);
+        playTone(1046.5, 0.38, 'triangle', 0.3, 0.16);
+      }
+
+      function playWrongSound() {
+        playTone(215, 0.16, 'sine', 0, 0.1);
+      }
+
+      function playTapSound(freq = 500) {
+        playTone(freq, 0.06, 'sine', 0, 0.07);
+      }
+
+      /* -------------------------------------------------
+         3. CONFETTI / PETAL CELEBRATION
+         ------------------------------------------------- */
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti(count = 80) {
+        const colors = ['#22c55e', '#84cc16', '#facc15', '#f97316', '#38bdf8', '#a855f7'];
+        confettiPieces = Array.from({ length: count }, () => ({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 140,
+          w: 7 + Math.random() * 7,
+          h: 10 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2
+        }));
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        let frames = 0;
+        function animate() {
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          let active = 0;
+          for (const p of confettiPieces) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y < confettiCanvas.height + 30) {
+              active++;
+              confettiCtx.save();
+              confettiCtx.translate(p.x, p.y);
+              confettiCtx.rotate(p.rot);
+              confettiCtx.fillStyle = p.color;
+              confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              confettiCtx.restore();
+            }
+          }
+          frames++;
+          if (active > 0 && frames < 190) {
+            confettiAnimId = requestAnimationFrame(animate);
+          } else {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          }
+        }
+        animate();
+      }
+
+      /* -------------------------------------------------
+         4. STATE & DOM REFERENCES
+         ------------------------------------------------- */
+      let activeTreeIdx = 0;
+      // Map treeId -> Set of unlocked word strings
+      const unlockedByTree = {};
+      // Map treeId -> Set of word strings revealed via "Reveal Rest" (no points awarded)
+      const revealedByTree = {};
+      TREES.forEach((t) => {
+        unlockedByTree[t.id] = new Set();
+        revealedByTree[t.id] = new Set();
+      });
+
+      let selectedPrefixId = null;
+      let selectedSuffixId = null;
+      let score = 0;
+      let lastBloomedWord = null;
+      let lastRevealedWords = new Set();
+      let revealConfirmPending = false;
+      let revealConfirmTimer = null;
+
+      const treeTabsEl = document.getElementById('tree-tabs');
+      const activeRootTitleEl = document.getElementById('active-root-title');
+      const activeRootMeaningEl = document.getElementById('active-root-meaning');
+      const treeProgressPillEl = document.getElementById('tree-progress-pill');
+      const treeCompleteBannerEl = document.getElementById('tree-complete-banner');
+      const revealRestBtnEl = document.getElementById('reveal-rest-btn');
+
+      const svgBranchesEl = document.getElementById('svg-branches');
+      const svgNodesEl = document.getElementById('svg-nodes');
+      const svgRootLabelEl = document.getElementById('svg-root-label');
+      const svgRootSubEl = document.getElementById('svg-root-sub');
+
+      const feedbackBannerEl = document.getElementById('feedback-banner');
+      const feedbackIconEl = document.getElementById('feedback-icon');
+      const feedbackTextEl = document.getElementById('feedback-text');
+
+      const workbenchBoxEl = document.getElementById('workbench-box');
+      const slotPrefixEl = document.getElementById('slot-prefix');
+      const slotRootEl = document.getElementById('slot-root');
+      const slotSuffixEl = document.getElementById('slot-suffix');
+      const prefixChipsEl = document.getElementById('prefix-chips');
+      const suffixChipsEl = document.getElementById('suffix-chips');
+      const harvestedStripEl = document.getElementById('harvested-strip');
+
+      const hudTotalBloomedEl = document.getElementById('hud-total-bloomed');
+      const hudTotalWordsEl = document.getElementById('hud-total-words');
+      const hudScoreEl = document.getElementById('hud-score');
+
+      const TOTAL_ORCHARD_WORDS = TREES.reduce((sum, t) => sum + t.branches.length, 0);
+      hudTotalWordsEl.textContent = TOTAL_ORCHARD_WORDS;
+
+      /* -------------------------------------------------
+         5. COMPUTE ORGANIC ARCH POSITIONS FOR BRANCH NODES
+         ------------------------------------------------- */
+      function getBranchPositions(count) {
+        // Spread nodes gracefully across a 2-tier leafy canopy arch above the center root (450, 278)
+        const layouts = {
+          7: [
+            { x: 165, y: 215 }, { x: 235, y: 120 }, { x: 355, y: 68 },
+            { x: 450, y: 138 },
+            { x: 545, y: 68 }, { x: 665, y: 120 }, { x: 735, y: 215 }
+          ],
+          8: [
+            { x: 155, y: 225 }, { x: 210, y: 125 }, { x: 330, y: 68 }, { x: 450, y: 130 },
+            { x: 570, y: 68 }, { x: 690, y: 125 }, { x: 745, y: 225 }, { x: 320, y: 185 }
+          ],
+          9: [
+            { x: 145, y: 225 }, { x: 205, y: 125 }, { x: 325, y: 66 }, { x: 450, y: 58 },
+            { x: 575, y: 66 }, { x: 695, y: 125 }, { x: 755, y: 225 },
+            { x: 295, y: 185 }, { x: 605, y: 185 }
+          ],
+          10: [
+            { x: 120, y: 222 }, { x: 135, y: 124 }, { x: 265, y: 54 }, { x: 450, y: 44 },
+            { x: 635, y: 54 }, { x: 765, y: 124 }, { x: 780, y: 222 },
+            { x: 335, y: 132 }, { x: 565, y: 132 }, { x: 450, y: 188 }
+          ],
+          11: [
+            { x: 115, y: 222 }, { x: 125, y: 124 }, { x: 265, y: 54 }, { x: 450, y: 44 },
+            { x: 635, y: 54 }, { x: 775, y: 124 }, { x: 785, y: 222 },
+            { x: 335, y: 130 }, { x: 565, y: 130 }, { x: 290, y: 212 }, { x: 610, y: 212 }
+          ],
+          12: [
+            { x: 105, y: 222 }, { x: 115, y: 132 }, { x: 205, y: 66 }, { x: 375, y: 44 },
+            { x: 525, y: 44 }, { x: 695, y: 66 }, { x: 785, y: 132 },
+            { x: 320, y: 122 }, { x: 580, y: 122 },
+            { x: 280, y: 204 }, { x: 620, y: 204 }, { x: 795, y: 222 }
+          ],
+          14: [
+            { x: 105, y: 166 }, { x: 115, y: 104 }, { x: 185, y: 42 }, { x: 360, y: 42 },
+            { x: 540, y: 42 }, { x: 715, y: 42 }, { x: 785, y: 104 },
+            { x: 315, y: 104 }, { x: 585, y: 104 },
+            { x: 295, y: 166 }, { x: 605, y: 166 }, { x: 795, y: 166 },
+            { x: 195, y: 228 }, { x: 705, y: 228 }
+          ]
+        };
+        return layouts[count] || layouts[14];
+      }
+
+      function setFeedback(icon, htmlMsg, tone = 'neutral') {
+        feedbackIconEl.textContent = icon;
+        feedbackTextEl.innerHTML = htmlMsg;
+        feedbackBannerEl.className = 'rounded-2xl px-4 py-3 mb-5 border-2 font-semibold text-sm sm:text-base flex items-center gap-3 min-h-[58px] transition-colors ';
+        if (tone === 'success') {
+          feedbackBannerEl.className += 'border-emerald-400 bg-emerald-50 text-emerald-950';
+        } else if (tone === 'error') {
+          feedbackBannerEl.className += 'border-red-300 bg-red-50 text-red-900';
+        } else if (tone === 'hint') {
+          feedbackBannerEl.className += 'border-amber-400 bg-amber-50 text-amber-950';
+        } else {
+          feedbackBannerEl.className += 'border-emerald-200 bg-emerald-50/70 text-emerald-950';
+        }
+      }
+
+      /* -------------------------------------------------
+         6. RENDER TABS, SVG TREE, WORKBENCH & HARVEST STRIP
+         ------------------------------------------------- */
+      function updateOrchardHUD() {
+        let totalBloomed = 0;
+        TREES.forEach((t) => { totalBloomed += unlockedByTree[t.id].size; });
+        hudTotalBloomedEl.textContent = totalBloomed;
+        hudScoreEl.textContent = score;
+      }
+
+      function resetRevealConfirm() {
+        revealConfirmPending = false;
+        if (revealConfirmTimer) {
+          clearTimeout(revealConfirmTimer);
+          revealConfirmTimer = null;
+        }
+        updateRevealButton();
+      }
+
+      function updateRevealButton() {
+        const tree = TREES[activeTreeIdx];
+        const remaining = tree.branches.length - unlockedByTree[tree.id].size;
+
+        if (remaining <= 0) {
+          revealRestBtnEl.classList.add('hidden');
+          return;
+        }
+
+        revealRestBtnEl.classList.remove('hidden');
+        if (revealConfirmPending) {
+          revealRestBtnEl.textContent = `🌼 Sure? Reveal ${remaining} Left`;
+          revealRestBtnEl.className = 'px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 border border-amber-700 text-white font-extrabold text-xs sm:text-sm shadow-sm cursor-pointer transition';
+        } else {
+          revealRestBtnEl.textContent = '🌼 Reveal Rest';
+          revealRestBtnEl.className = 'px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border border-sky-300 text-sky-900 font-extrabold text-xs sm:text-sm shadow-sm cursor-pointer transition';
+        }
+      }
+
+      function renderTabs() {
+        treeTabsEl.innerHTML = '';
+        TREES.forEach((t, idx) => {
+          const count = unlockedByTree[t.id].size;
+          const total = t.branches.length;
+          const isComplete = count === total;
+          const isActive = idx === activeTreeIdx;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `tree-tab text-left ${isActive ? 'active' : ''} ${isComplete ? 'completed' : ''}`;
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-display text-base sm:text-lg font-bold">${t.root}</span>
+              <span class="text-xs font-extrabold ${isActive ? 'text-emerald-100' : 'text-emerald-700'}">
+                ${isComplete ? '🌸' : `${count}/${total}`}
+              </span>
+            </div>
+            <div class="text-[11px] font-bold truncate ${isActive ? 'text-emerald-100' : 'text-slate-500'}">
+              "${t.meaning}"
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            if (activeTreeIdx === idx) return;
+            activeTreeIdx = idx;
+            selectedPrefixId = null;
+            selectedSuffixId = null;
+            lastBloomedWord = null;
+            lastRevealedWords.clear();
+            resetRevealConfirm();
+            playTapSound(520);
+            renderAll();
+            setFeedback(
+              '🌱',
+              `Switched to the <strong>${t.root}</strong> ("${t.meaning}") tree! Attach a prefix and/or suffix to grow all ${t.branches.length} branches.`,
+              'neutral'
+            );
+          });
+          treeTabsEl.appendChild(btn);
+        });
+      }
+
+      function renderSVGTree() {
+        const tree = TREES[activeTreeIdx];
+        const unlocked = unlockedByTree[tree.id];
+        const revealed = revealedByTree[tree.id];
+        const positions = getBranchPositions(tree.branches.length);
+
+        svgRootLabelEl.textContent = tree.root;
+        svgRootSubEl.textContent = `"${tree.meaning}"`;
+
+        activeRootTitleEl.textContent = tree.root;
+        activeRootMeaningEl.textContent = `("${tree.meaning}")`;
+        treeProgressPillEl.textContent = `🌿 ${unlocked.size} / ${tree.branches.length} Branches Grown`;
+        const isTreeComplete = unlocked.size === tree.branches.length;
+        treeCompleteBannerEl.classList.toggle('hidden', !isTreeComplete);
+        if (isTreeComplete) {
+          treeCompleteBannerEl.textContent = revealed.size > 0
+            ? '🌼 TREE COMPLETE! Tap any golden word to review! 🌼'
+            : '🌸 FULL BLOOM! Every branch unlocked! 🌸';
+        }
+
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        svgBranchesEl.innerHTML = '';
+        svgNodesEl.innerHTML = '';
+
+        tree.branches.forEach((b, i) => {
+          const pos = positions[i];
+          const isUnlocked = unlocked.has(b.word);
+          const isRevealed = revealed.has(b.word);
+
+          // Curved organic branch from root medallion (450, 270) to node (pos.x, pos.y)
+          const midX = (450 + pos.x) / 2;
+          const ctrlY = Math.min(270, pos.y) + 55;
+          const path = document.createElementNS(SVG_NS, 'path');
+          path.setAttribute('d', `M 450 268 Q ${midX} ${ctrlY} ${pos.x} ${pos.y}`);
+          path.setAttribute('class', `svg-branch ${isUnlocked ? 'bloomed' : 'locked'}`);
+          path.setAttribute('stroke-width', isUnlocked ? '7' : '3.5');
+          svgBranchesEl.appendChild(path);
+
+          // Interactive Leaf / Bud Node
+          const g = document.createElementNS(SVG_NS, 'g');
+          const shouldAnimate = lastBloomedWord === b.word || lastRevealedWords.has(b.word);
+          g.setAttribute('class', `tree-node ${shouldAnimate ? 'node-bloom-anim' : ''}`);
+          g.dataset.word = b.word;
+
+          const pillWidth = isUnlocked ? Math.max(106, b.word.length * 10.2 + 28) : 64;
+          const pillHeight = isUnlocked ? 40 : 34;
+
+          const rect = document.createElementNS(SVG_NS, 'rect');
+          rect.setAttribute('x', pos.x - pillWidth / 2);
+          rect.setAttribute('y', pos.y - pillHeight / 2);
+          rect.setAttribute('width', pillWidth);
+          rect.setAttribute('height', pillHeight);
+          rect.setAttribute('rx', pillHeight / 2);
+
+          if (isRevealed) {
+            rect.setAttribute('fill', '#fef3c7');
+            rect.setAttribute('stroke', '#f59e0b');
+            rect.setAttribute('stroke-width', '3');
+          } else if (isUnlocked) {
+            rect.setAttribute('fill', '#16a34a');
+            rect.setAttribute('stroke', '#fef08a');
+            rect.setAttribute('stroke-width', '3');
+          } else {
+            rect.setAttribute('fill', '#ffffff');
+            rect.setAttribute('stroke', '#94a3b8');
+            rect.setAttribute('stroke-width', '2.5');
+            rect.setAttribute('stroke-dasharray', '4 3');
+          }
+          g.appendChild(rect);
+
+          const txt = document.createElementNS(SVG_NS, 'text');
+          txt.setAttribute('x', pos.x);
+          txt.setAttribute('y', pos.y + 5);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('font-family', 'Fredoka, Inter, sans-serif');
+          txt.setAttribute('font-size', isUnlocked ? '16' : '15');
+          txt.setAttribute('font-weight', '700');
+          txt.setAttribute('fill', isRevealed ? '#92400e' : (isUnlocked ? '#ffffff' : '#64748b'));
+          txt.textContent = isUnlocked ? b.word : '🌱 ?';
+          g.appendChild(txt);
+
+          // Click handler: inspect unlocked word OR get clue for locked bud
+          g.addEventListener('click', () => {
+            if (isUnlocked) {
+              playTapSound(640);
+              setFeedback(
+                isRevealed ? '🌼' : '🍃',
+                `<strong class="${isRevealed ? 'text-amber-800' : 'text-emerald-800'}">${b.word}</strong> = <strong>${b.formula}</strong> — <em>${b.def}</em>.`,
+                isRevealed ? 'hint' : 'success'
+              );
+            } else {
+              playTapSound(480);
+              const pattern = [
+                b.prefix ? 'Prefix' : null,
+                'Root',
+                b.suffix ? 'Suffix' : null
+              ].filter(Boolean).join(' + ');
+              setFeedback(
+                '💡',
+                `<strong>Bud Clue (${pattern}):</strong> Grow a word that means <em>"${b.def}"</em>!`,
+                'hint'
+              );
+            }
+          });
+
+          svgNodesEl.appendChild(g);
+        });
+      }
+
+      function renderWorkbench() {
+        const tree = TREES[activeTreeIdx];
+
+        // Update Live Slots
+        const preObj = tree.prefixes.find((p) => p.id === selectedPrefixId);
+        const sufObj = tree.suffixes.find((s) => s.id === selectedSuffixId);
+
+        slotRootEl.textContent = tree.root;
+
+        if (preObj) {
+          slotPrefixEl.textContent = preObj.label;
+          slotPrefixEl.className = 'px-3.5 py-2 rounded-xl border-2 border-blue-500 bg-blue-100 text-blue-950 font-display text-lg font-bold cursor-pointer transition';
+        } else {
+          slotPrefixEl.textContent = '+ Prefix';
+          slotPrefixEl.className = 'px-3.5 py-2 rounded-xl border-2 border-dashed border-blue-300 bg-white text-blue-400 font-display text-lg font-bold cursor-pointer transition hover:border-blue-500';
+        }
+
+        if (sufObj) {
+          slotSuffixEl.textContent = sufObj.label;
+          slotSuffixEl.className = 'px-3.5 py-2 rounded-xl border-2 border-purple-500 bg-purple-100 text-purple-950 font-display text-lg font-bold cursor-pointer transition';
+        } else {
+          slotSuffixEl.textContent = '+ Suffix';
+          slotSuffixEl.className = 'px-3.5 py-2 rounded-xl border-2 border-dashed border-purple-300 bg-white text-purple-400 font-display text-lg font-bold cursor-pointer transition hover:border-purple-500';
+        }
+
+        // Prefix Chips
+        prefixChipsEl.innerHTML = '';
+        tree.prefixes.forEach((p) => {
+          const isSel = selectedPrefixId === p.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `graft-chip chip-prefix ${isSel ? 'selected-prefix' : ''}`;
+          btn.innerHTML = `
+            <div class="font-display text-base sm:text-lg font-bold text-blue-900 leading-tight">${p.label}</div>
+            <div class="text-[11px] font-bold text-slate-600 leading-tight mt-0.5">${p.meaning}</div>
+          `;
+          btn.addEventListener('click', () => {
+            selectedPrefixId = isSel ? null : p.id;
+            playTapSound(560);
+            renderWorkbench();
+          });
+          prefixChipsEl.appendChild(btn);
+        });
+
+        // Suffix Chips
+        suffixChipsEl.innerHTML = '';
+        tree.suffixes.forEach((s) => {
+          const isSel = selectedSuffixId === s.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `graft-chip chip-suffix ${isSel ? 'selected-suffix' : ''}`;
+          btn.innerHTML = `
+            <div class="font-display text-base sm:text-lg font-bold text-purple-900 leading-tight">${s.label}</div>
+            <div class="text-[11px] font-bold text-slate-600 leading-tight mt-0.5">${s.meaning}</div>
+          `;
+          btn.addEventListener('click', () => {
+            selectedSuffixId = isSel ? null : s.id;
+            playTapSound(640);
+            renderWorkbench();
+          });
+          suffixChipsEl.appendChild(btn);
+        });
+      }
+
+      function renderHarvestedStrip() {
+        const tree = TREES[activeTreeIdx];
+        const unlocked = unlockedByTree[tree.id];
+        const revealed = revealedByTree[tree.id];
+
+        if (unlocked.size === 0) {
+          harvestedStripEl.innerHTML = '<span class="text-xs font-bold text-slate-400">No branches grown yet—attach a prefix or suffix above to start!</span>';
+          return;
+        }
+
+        harvestedStripEl.innerHTML = '';
+        tree.branches
+          .filter((b) => unlocked.has(b.word))
+          .forEach((b) => {
+            const isRev = revealed.has(b.word);
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = isRev
+              ? 'px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-extrabold text-xs sm:text-sm cursor-pointer transition'
+              : 'px-3 py-1 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-950 font-extrabold text-xs sm:text-sm cursor-pointer transition';
+            pill.textContent = `${isRev ? '🌼' : '🍃'} ${b.word}`;
+            pill.addEventListener('click', () => {
+              playTapSound(620);
+              setFeedback(
+                isRev ? '🌼' : '🍃',
+                `<strong class="${isRev ? 'text-amber-800' : 'text-emerald-800'}">${b.word}</strong> = <strong>${b.formula}</strong> — <em>${b.def}</em>.`,
+                isRev ? 'hint' : 'success'
+              );
+            });
+            harvestedStripEl.appendChild(pill);
+          });
+      }
+
+      function renderAll() {
+        updateOrchardHUD();
+        updateRevealButton();
+        renderTabs();
+        renderSVGTree();
+        renderWorkbench();
+        renderHarvestedStrip();
+      }
+
+      /* -------------------------------------------------
+         7. GROW BRANCH LOGIC
+         ------------------------------------------------- */
+      function attemptGrowBranch() {
+        const tree = TREES[activeTreeIdx];
+        const unlocked = unlockedByTree[tree.id];
+
+        if (!selectedPrefixId && !selectedSuffixId) {
+          playWrongSound();
+          workbenchBoxEl.classList.remove('animate-shake');
+          void workbenchBoxEl.offsetWidth;
+          workbenchBoxEl.classList.add('animate-shake');
+          setFeedback('🌱', 'Attach at least one <strong>Prefix</strong> or <strong>Suffix</strong> to the root before growing a branch!', 'error');
+          return;
+        }
+
+        const match = tree.branches.find(
+          (b) => b.prefix === selectedPrefixId && b.suffix === selectedSuffixId
+        );
+
+        if (!match) {
+          playWrongSound();
+          workbenchBoxEl.classList.remove('animate-shake');
+          void workbenchBoxEl.offsetWidth;
+          workbenchBoxEl.classList.add('animate-shake');
+          setFeedback(
+            '🍂',
+            'Hmm, that combo doesn’t form a real branch on this tree! Try swapping the prefix or suffix—or tap <strong>💡 Branch Clue</strong>.',
+            'error'
+          );
+          return;
+        }
+
+        if (unlocked.has(match.word)) {
+          playTapSound(420);
+          setFeedback(
+            '🌿',
+            `You already grew <strong>${match.word}</strong> (${match.formula})! Try a different prefix or suffix combo.`,
+            'hint'
+          );
+          const existingNode = svgNodesEl.querySelector(`[data-word="${match.word}"]`);
+          if (existingNode) {
+            existingNode.classList.remove('node-pulse-anim');
+            void existingNode.offsetWidth;
+            existingNode.classList.add('node-pulse-anim');
+          }
+          return;
+        }
+
+        // NEW BRANCH BLOOMED!
+        unlocked.add(match.word);
+        lastBloomedWord = match.word;
+        lastRevealedWords.clear();
+        resetRevealConfirm();
+        const pts = match.prefix && match.suffix ? 25 : 15;
+        score += pts;
+
+        // Reset graft slots cleanly for next combo
+        selectedPrefixId = null;
+        selectedSuffixId = null;
+
+        renderAll();
+
+        if (unlocked.size === tree.branches.length) {
+          playFullTreeSound();
+          launchConfetti(90);
+          setFeedback(
+            '🌸',
+            `<strong>FULL BLOOM! (+${pts} pts)</strong> You grew <strong>${match.word}</strong> (${match.formula}) and completed the entire <strong>${tree.root}</strong> Word Family Tree! Try another root tab above!`,
+            'success'
+          );
+        } else {
+          playBloomSound();
+          setFeedback(
+            '🌿',
+            `<strong>Branch Bloomed! (+${pts} pts)</strong> <strong class="text-emerald-800">${match.word}</strong> = ${match.formula} — <em>${match.def}</em>.`,
+            'success'
+          );
+        }
+      }
+
+      /* -------------------------------------------------
+         8. EVENT LISTENERS
+         ------------------------------------------------- */
+      document.getElementById('grow-btn').addEventListener('click', attemptGrowBranch);
+
+      document.getElementById('clear-graft-btn').addEventListener('click', () => {
+        selectedPrefixId = null;
+        selectedSuffixId = null;
+        playTapSound(360);
+        renderWorkbench();
+      });
+
+      slotPrefixEl.addEventListener('click', () => {
+        if (selectedPrefixId) {
+          selectedPrefixId = null;
+          playTapSound(360);
+          renderWorkbench();
+        }
+      });
+
+      slotSuffixEl.addEventListener('click', () => {
+        if (selectedSuffixId) {
+          selectedSuffixId = null;
+          playTapSound(360);
+          renderWorkbench();
+        }
+      });
+
+      document.getElementById('none-prefix-btn').addEventListener('click', () => {
+        selectedPrefixId = null;
+        renderWorkbench();
+      });
+
+      document.getElementById('none-suffix-btn').addEventListener('click', () => {
+        selectedSuffixId = null;
+        renderWorkbench();
+      });
+
+      document.getElementById('seed-hint-btn').addEventListener('click', () => {
+        const tree = TREES[activeTreeIdx];
+        const unlocked = unlockedByTree[tree.id];
+        const lockedBranches = tree.branches.filter((b) => !unlocked.has(b.word));
+
+        if (lockedBranches.length === 0) {
+          setFeedback('🌸', `This entire <strong>${tree.root}</strong> tree is already in full bloom! Pick another root tab above to keep growing.`, 'success');
+          return;
+        }
+
+        const pick = lockedBranches[Math.floor(Math.random() * lockedBranches.length)];
+        const pattern = [
+          pick.prefix ? 'Prefix' : null,
+          'Root',
+          pick.suffix ? 'Suffix' : null
+        ].filter(Boolean).join(' + ');
+        playTapSound(580);
+        setFeedback(
+          '💡',
+          `<strong>Branch Clue (${pattern}):</strong> Try growing a word that means <em>"${pick.def}"</em>!`,
+          'hint'
+        );
+      });
+
+      revealRestBtnEl.addEventListener('click', () => {
+        const tree = TREES[activeTreeIdx];
+        const unlocked = unlockedByTree[tree.id];
+        const revealed = revealedByTree[tree.id];
+        const lockedBranches = tree.branches.filter((b) => !unlocked.has(b.word));
+
+        if (lockedBranches.length === 0) return;
+
+        // Two-step confirmation to prevent accidental reveals
+        if (!revealConfirmPending) {
+          revealConfirmPending = true;
+          updateRevealButton();
+          playTapSound(460);
+          setFeedback(
+            '🌼',
+            `Stuck on the last ${lockedBranches.length === 1 ? 'branch' : `${lockedBranches.length} branches`}? Tap <strong>Sure? Reveal ${lockedBranches.length} Left</strong> again to fill them in (no points added), or keep experimenting!`,
+            'hint'
+          );
+          if (revealConfirmTimer) clearTimeout(revealConfirmTimer);
+          revealConfirmTimer = setTimeout(() => {
+            resetRevealConfirm();
+          }, 5000);
+          return;
+        }
+
+        // Confirmed: reveal all remaining branches on this tree
+        lastBloomedWord = null;
+        lastRevealedWords = new Set();
+        lockedBranches.forEach((b) => {
+          unlocked.add(b.word);
+          revealed.add(b.word);
+          lastRevealedWords.add(b.word);
+        });
+
+        selectedPrefixId = null;
+        selectedSuffixId = null;
+        resetRevealConfirm();
+        playBloomSound();
+        renderAll();
+
+        setFeedback(
+          '🌼',
+          `<strong>Filled in ${lockedBranches.length} remaining ${lockedBranches.length === 1 ? 'branch' : 'branches'}!</strong> Tap any <strong>golden word</strong> on the tree or below to see how it’s built and what it means.`,
+          'hint'
+        );
+      });
+
+      document.getElementById('sound-btn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) playTapSound(580);
+      });
+
+      // Keyboard shortcut: Enter to grow branch!
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          attemptGrowBranch();
+        }
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
