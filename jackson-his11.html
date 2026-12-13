@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World History Units 1–5 | Interactive Study & Exam Prep</title>
+  <!-- Load Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    /* Smooth blur transition for Active Recall Mode */
+    .recall-cell {
+      transition: filter 0.25s ease, background-color 0.25s ease, transform 0.15s ease;
+    }
+    .recall-blurred {
+      filter: blur(7px);
+      user-select: none;
+      cursor: pointer;
+    }
+    .recall-blurred:hover {
+      filter: blur(4px);
+    }
+    /* Subtle scrollbar for wide tables on mobile */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER & PROGRESS DASHBOARD                                       -->
+  <!-- ===================================================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Brand & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              9th Grade World History Prep
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">
+              Units 1–5 (c. 1200–1900) • Comparisons &amp; Stimulus Exam Practice
+            </p>
+          </div>
+        </div>
+
+        <!-- Score, Streak & Reset Controls -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-1.5 bg-indigo-50 text-indigo-800 px-3 py-1.5 rounded-xl border border-indigo-100">
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-500">Score</span>
+            <span id="stat-score" class="text-sm sm:text-base font-extrabold">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-amber-50 text-amber-800 px-3 py-1.5 rounded-xl border border-amber-100">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">Streak</span>
+            <span id="stat-streak" class="text-sm sm:text-base font-extrabold">0 🔥</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-xl border border-emerald-100">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Mastery</span>
+            <span id="stat-overall-mastery" class="text-sm sm:text-base font-extrabold">0%</span>
+          </div>
+          <button id="btn-open-reset" type="button" class="text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-xl transition cursor-pointer" title="Reset study progress">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Per-Unit Mastery Mini Bars -->
+      <div class="mt-3 pt-2.5 border-t border-slate-100 grid grid-cols-5 gap-2" id="unit-mastery-bars">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTAINER: TABS & UNIT FILTER                                    -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Inline Notification Banner (replaces browser alert()) -->
+    <div id="toast-banner" class="hidden rounded-2xl px-4 py-3 text-sm font-medium shadow-sm border flex items-center justify-between animate-fade-in">
+      <span id="toast-message"></span>
+      <button type="button" onclick="hideToast()" class="ml-4 text-xs font-bold opacity-75 hover:opacity-100 px-2 py-1 rounded-lg">Dismiss</button>
+    </div>
+
+    <!-- Primary Module Tabs + Unit Filter Bar -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+      <!-- Module Switcher -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-1 bg-slate-100 rounded-xl">
+        <button id="tab-btn-tables" type="button" onclick="switchTab('tables')"
+          class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition cursor-pointer bg-white text-indigo-700 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          1. Head-to-Head Comparison Tables
+        </button>
+        <button id="tab-btn-exam" type="button" onclick="switchTab('exam')"
+          class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition cursor-pointer text-slate-600 hover:text-slate-900">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          2. Exam Predictions &amp; Stimulus Practice
+        </button>
+      </div>
+
+      <!-- Unit Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Filter Unit:</span>
+        <div id="unit-filter-container" class="flex flex-wrap gap-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 1: HEAD-TO-HEAD COMPARISON TABLES                            -->
+    <!-- =================================================================== -->
+    <section id="module-tables" class="space-y-6 animate-fade-in">
+      <!-- Mode Toggle Toolbar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Interactive Comparison Tables</h2>
+          <p class="text-sm text-slate-600">
+            Compare key empires, trade networks, labor systems, and ideologies side-by-side. Flip on <strong>Active Recall Mode</strong> to quiz yourself before testing each table!
+          </p>
+        </div>
+
+        <!-- Study vs Blur Toggle -->
+        <div class="flex items-center gap-2 shrink-0 bg-slate-100 p-1 rounded-xl">
+          <button id="btn-mode-study" type="button" onclick="setRecallMode(false)"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-white text-indigo-700 shadow-sm">
+            👁️ Study Mode
+          </button>
+          <button id="btn-mode-recall" type="button" onclick="setRecallMode(true)"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:text-slate-900">
+            🧠 Blur / Active Recall
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Recall Helper Tip (visible only when Blur mode is on) -->
+      <div id="recall-tip" class="hidden bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-2xl px-4 py-3 text-sm flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">💡</span>
+          <span><strong>Active Recall Mode is ON:</strong> Try to remember each detail first, then <strong>click any blurred cell</strong> to reveal the answer.</span>
+        </div>
+        <button type="button" onclick="resetAllBlurs()" class="text-xs font-bold bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 transition shrink-0 cursor-pointer">
+          Re-Blur All
+        </button>
+      </div>
+
+      <!-- Comparison Table Cards Container -->
+      <div id="tables-container" class="space-y-6">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 2: EXAM PREDICTIONS & STIMULUS-BASED PRACTICE                -->
+    <!-- =================================================================== -->
+    <section id="module-exam" class="hidden space-y-6 animate-fade-in">
+
+      <!-- 1. Expandable "Likely on the Exam" Predictions Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <button type="button" onclick="togglePredictions()"
+          class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition cursor-pointer">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">🎯</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Top 5 "Likely on the Exam" Predictions</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Big-picture themes, essay prompts, and must-use vocabulary from Units 1–5</p>
+            </div>
+          </div>
+          <span id="predictions-chevron" class="text-slate-400 font-bold text-sm px-3 py-1 rounded-lg bg-slate-100 transition">
+            Show Guide ▼
+          </span>
+        </button>
+
+        <div id="predictions-content" class="hidden border-t border-slate-200 p-5 bg-slate-50/70">
+          <div id="predictions-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Stimulus-Based Practice Quiz Engine -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Quiz Header Bar -->
+        <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-extrabold text-slate-900">Stimulus-Based Practice</h2>
+              <span id="quiz-mode-badge" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                Reviewing Missed Questions
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500" id="quiz-subtitle">
+              Read the historical stimulus carefully and apply Causation, Comparison, or Continuity &amp; Change.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-review-missed-top" type="button" onclick="startMissedReview()"
+              class="hidden text-xs font-bold px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+              Review Missed (<span id="missed-count-badge">0</span>)
+            </button>
+            <button id="btn-exit-review" type="button" onclick="exitMissedReview()"
+              class="hidden text-xs font-bold px-3 py-2 rounded-xl bg-slate-200 text-slate-700 hover:bg-slate-300 transition cursor-pointer">
+              Back to All Questions
+            </button>
+            <span id="quiz-progress-text" class="text-xs sm:text-sm font-bold text-slate-600 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+              Question 1 of 18
+            </span>
+          </div>
+        </div>
+
+        <!-- Quiz Progress Bar -->
+        <div class="w-full h-1.5 bg-slate-100">
+          <div id="quiz-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Active Question Area -->
+        <div id="quiz-body" class="p-5 sm:p-7 space-y-6">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Quiz Summary Area (shown when finishing a set) -->
+        <div id="quiz-summary" class="hidden p-6 sm:p-8 text-center space-y-5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: QUICK-CHECK MATCH GAME ("TEST THIS TABLE")                     -->
+  <!-- ===================================================================== -->
+  <div id="match-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <span id="match-unit-badge" class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">Unit</span>
+          <h3 id="match-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">Quick-Check Match</h3>
+        </div>
+        <button type="button" onclick="closeMatchModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <!-- Modal Body -->
+      <div id="match-modal-body" class="p-5 sm:p-6 space-y-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: RESET CONFIRMATION (NO BROWSER confirm())                      -->
+  <!-- ===================================================================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-fade-in">
+      <h3 class="text-lg font-extrabold text-slate-900">Reset Study Progress?</h3>
+      <p class="text-sm text-slate-600">
+        This will clear your score, answer streak, per-unit mastery bars, and saved quiz answers so you can start fresh.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">
+          Yes, Reset All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION DATA & LOGIC (VANILLA JAVASCRIPT)                         -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. UNIT METADATA & COLOR TOKENS
+    // =========================================================================
+    const UNITS = {
+      1: {
+        id: 1,
+        short: "Unit 1",
+        title: "The Global Tapestry",
+        dates: "c. 1200–1450",
+        badgeBg: "bg-emerald-100",
+        badgeText: "text-emerald-800",
+        border: "border-emerald-200",
+        bar: "bg-emerald-500",
+        pillActive: "bg-emerald-600 text-white border-emerald-600",
+        headerBg: "bg-emerald-50/70"
+      },
+      2: {
+        id: 2,
+        short: "Unit 2",
+        title: "Networks of Exchange",
+        dates: "c. 1200–1450",
+        badgeBg: "bg-amber-100",
+        badgeText: "text-amber-800",
+        border: "border-amber-200",
+        bar: "bg-amber-500",
+        pillActive: "bg-amber-600 text-white border-amber-600",
+        headerBg: "bg-amber-50/70"
+      },
+      3: {
+        id: 3,
+        short: "Unit 3",
+        title: "Gunpowder Empires",
+        dates: "c. 1450–1750",
+        badgeBg: "bg-rose-100",
+        badgeText: "text-rose-800",
+        border: "border-rose-200",
+        bar: "bg-rose-500",
+        pillActive: "bg-rose-600 text-white border-rose-600",
+        headerBg: "bg-rose-50/70"
+      },
+      4: {
+        id: 4,
+        short: "Unit 4",
+        title: "Maritime Empires",
+        dates: "c. 1450–1750",
+        badgeBg: "bg-blue-100",
+        badgeText: "text-blue-800",
+        border: "border-blue-200",
+        bar: "bg-blue-500",
+        pillActive: "bg-blue-600 text-white border-blue-600",
+        headerBg: "bg-blue-50/70"
+      },
+      5: {
+        id: 5,
+        short: "Unit 5",
+        title: "Revolutions & Industry",
+        dates: "c. 1750–1900",
+        badgeBg: "bg-violet-100",
+        badgeText: "text-violet-800",
+        border: "border-violet-200",
+        bar: "bg-violet-500",
+        pillActive: "bg-violet-600 text-white border-violet-600",
+        headerBg: "bg-violet-50/70"
+      }
+    };
+
+    // =========================================================================
+    // 2. MODULE 1 DATA: 8 HEAD-TO-HEAD COMPARISON TABLES + MATCH QUESTIONS
+    // =========================================================================
+    const COMPARISON_TABLES = [
+      {
+        id: "t1-americas",
+        unit: 1,
+        title: "The Americas: Aztec Empire vs. Inca Empire",
+        subtitle: "Isolated from Afro-Eurasia, both built powerful states with distinct tax and labor systems.",
+        columns: ["Aztec Empire", "Inca Empire"],
+        rows: [
+          {
+            label: "Region & Capital",
+            values: [
+              "Mesoamerica (central Mexico), centered at the island capital of Tenochtitlan.",
+              "Andean mountains of South America, connected by the vast Qhapaq Ñan road system."
+            ]
+          },
+          {
+            label: "Political Control",
+            values: [
+              "Tribute empire: allowed conquered neighbors to keep local rulers as long as they paid regular tribute.",
+              "Centralized mountain empire tightly integrated through state roads, runners, and direct administration."
+            ]
+          },
+          {
+            label: "Labor & Tax System",
+            values: [
+              "Conquered territories paid taxes in physical goods (food, cloth, luxuries) and human captives.",
+              "Mit'a system: mandatory public labor service on roads, bridges, and mountain terraces instead of money taxes."
+            ]
+          },
+          {
+            label: "Religion & Legitimacy",
+            values: [
+              "State-sponsored human sacrifice using war captives to honor the gods and intimidate rivals.",
+              "State religion tied to the ruler's authority, mobilizing labor for monumental Andean projects."
+            ]
+          }
+        ],
+        matchQuestions: [
+          {
+            prompt: "Built the Qhapaq Ñan mountain road network to unify a centralized Andean empire.",
+            options: ["Aztec Empire", "Inca Empire"],
+            answer: 1,
+            explanation: "The Inca built the Qhapaq Ñan road system across the Andes Mountains."
+          },
+          {
+            prompt: "Centered at Tenochtitlan and collected taxes in goods and war captives from conquered neighbors.",
+            options: ["Aztec Empire", "Inca Empire"],
+            answer: 0,
+            explanation: "The Aztecs ran a Mesoamerican tribute empire from Tenochtitlan."
+          },
+          {
+            prompt: "Used the mit'a system—requiring citizens to perform mandatory public labor instead of paying money taxes.",
+            options: ["Aztec Empire", "Inca Empire"],
+            answer: 1,
+            explanation: "The Inca mit'a system required public labor on roads and agricultural terraces."
+          },
+          {
+            prompt: "Practiced state-sponsored human sacrifice using captives collected through tribute.",
+            options: ["Aztec Empire", "Inca Empire"],
+            answer: 0,
+            explanation: "Aztec tribute included captives used for state-sponsored human sacrifice."
+          }
+        ]
+      },
+      {
+        id: "t1-beliefs",
+        unit: 1,
+        title: "Belief Systems & Social Order: Caste vs. Feudalism vs. Bhakti & Sufism",
+        subtitle: "How religion and social hierarchies maintained order or spread faith peacefully across Eurasia.",
+        columns: ["Hindu Caste System", "European Feudalism & Manorialism", "Bhakti & Sufism"],
+        rows: [
+          {
+            label: "Core Structure",
+            values: [
+              "Rigid Hindu social hierarchy where birth determines lifelong status and occupation.",
+              "Feudalism: political/military exchange of land for loyalty (kings, lords, knights). Manorialism: economic system tying serfs to agricultural estates.",
+              "Mystical devotional movements within Hinduism (Bhakti) and Islam (Sufism)."
+            ]
+          },
+          {
+            label: "Role in Society",
+            values: [
+              "Maintained social order across South Asia even without a single centralized empire.",
+              "Provided local protection and food production in politically fragmented Western Europe (alongside the unifying Catholic Church).",
+              "Emphasized a direct, personal relationship with God rather than strict hierarchy or formal rituals."
+            ]
+          },
+          {
+            label: "Social Mobility & Spread",
+            values: [
+              "Very little mobility—roles are inherited by birth.",
+              "Low mobility—serfs were legally tied to the manor's land in exchange for protection.",
+              "Appealed to ordinary people and helped Hinduism and Islam spread peacefully across South and Southeast Asia."
+            ]
+          }
+        ],
+        matchQuestions: [
+          {
+            prompt: "Kept social order in South Asia through birth-determined status and occupation without needing one centralized empire.",
+            options: ["Hindu Caste System", "European Feudalism & Manorialism", "Bhakti & Sufism"],
+            answer: 0,
+            explanation: "The Hindu Caste System organized society by birth and occupation."
+          },
+          {
+            prompt: "Mystical devotional movements emphasizing a direct, personal relationship with God.",
+            options: ["Hindu Caste System", "European Feudalism & Manorialism", "Bhakti & Sufism"],
+            answer: 2,
+            explanation: "Both Bhakti (Hindu) and Sufism (Islamic) focused on personal devotion and spread faiths peacefully."
+          },
+          {
+            prompt: "Combined a land-for-loyalty military hierarchy with an economic system tying serfs to agricultural estates.",
+            options: ["Hindu Caste System", "European Feudalism & Manorialism", "Bhakti & Sufism"],
+            answer: 1,
+            explanation: "Feudalism was the political/military structure; manorialism was the agricultural estate economy."
+          }
+        ]
+      },
+      {
+        id: "t1-states",
+        unit: 1,
+        title: "Regional States: Delhi Sultanate vs. Byzantine Empire vs. SE Asian Sea-Based States",
+        subtitle: "Comparing how states in India, Eastern Europe, and Southeast Asia built wealth and cultural identity.",
+        columns: ["Delhi Sultanate", "Byzantine Empire", "Srivijaya & Majapahit"],
+        rows: [
+          {
+            label: "Region & Geography",
+            values: [
+              "Northern India (South Asia).",
+              "Eastern Europe & Eastern Mediterranean (capital at Constantinople).",
+              "Maritime Southeast Asia, controlling the strategic Strait of Malacca."
+            ]
+          },
+          {
+            label: "Religion & Culture",
+            values: [
+              "Muslim minority ruled over a Hindu majority, blending Indo-Islamic architecture and culture.",
+              "Preserved Roman law and Eastern Orthodox Christianity until falling in 1453.",
+              "Srivijaya was Buddhist; Majapahit was Hindu-Buddhist—reflecting Indian cultural influence."
+            ]
+          },
+          {
+            label: "Source of Power",
+            values: [
+              "Land-based Islamic rule in northern India navigating a diverse religious population.",
+              "Imperial bureaucracy, Roman legal traditions, and control of Constantinople's strategic crossroads.",
+              "Sea-based states that grew rich by taxing merchant ships passing through the Strait of Malacca."
+            ]
+          }
+        ],
+        matchQuestions: [
+          {
+            prompt: "Grew wealthy by taxing merchant ships sailing through the Strait of Malacca.",
+            options: ["Delhi Sultanate", "Byzantine Empire", "Srivijaya & Majapahit"],
+            answer: 2,
+            explanation: "Srivijaya (Buddhist) and Majapahit (Hindu-Buddhist) were sea-based states controlling the Strait of Malacca."
+          },
+          {
+            prompt: "Preserved Roman law and Eastern Orthodox Christianity until its fall in 1453.",
+            options: ["Delhi Sultanate", "Byzantine Empire", "Srivijaya & Majapahit"],
+            answer: 1,
+            explanation: "The Byzantine Empire preserved Roman law and Eastern Orthodox Christianity until the Ottoman conquest in 1453."
+          },
+          {
+            prompt: "A Muslim minority ruled a Hindu majority in northern India, creating blended Indo-Islamic architecture.",
+            options: ["Delhi Sultanate", "Byzantine Empire", "Srivijaya & Majapahit"],
+            answer: 0,
+            explanation: "The Delhi Sultanate blended Islamic and Hindu architectural and cultural traditions in northern India."
+          }
+        ]
+      },
+      {
+        id: "t2-trade",
+        unit: 2,
+        title: "Trade Networks: Silk Roads vs. Trans-Saharan vs. Indian Ocean",
+        subtitle: "Long-distance routes acted like an archipelago connecting urban hubs while spreading tech, faith, and disease.",
+        columns: ["Silk Roads", "Trans-Saharan Trade", "Indian Ocean Network"],
+        rows: [
+          {
+            label: "Environment & Key Goods",
+            values: [
+              "Overland steppes & deserts connecting China to the Mediterranean; luxury goods, Chinese printing & gunpowder.",
+              "Sahara Desert; West African gold shipped north and Saharan salt shipped south.",
+              "Maritime sea lanes across the Indian Ocean; spices, bulk & luxury goods linking East Africa, India, SE Asia, and China."
+            ]
+          },
+          {
+            label: "Tech & Innovations",
+            values: [
+              "Chinese paper money (flying cash), credit, and roadside inns (caravanserai).",
+              "Arabian camels and specialized camel saddles used by Berber merchants.",
+              "Predictable monsoon winds, lateen sail (tacking against wind), astrolabe (latitude), and magnetic compass."
+            ]
+          },
+          {
+            label: "Major States & Hubs",
+            values: [
+              "Mongol Empire (Pax Mongolica policed routes and made overland trade safe).",
+              "Mali Empire (taxed gold-salt trade); Timbuktu became a famed center of Islamic scholarship under Mansa Musa.",
+              "Swahili Coast city-states (Kilwa), Malacca, and maritime kingdoms taxing sea lanes."
+            ]
+          },
+          {
+            label: "Cultural & Biological Spread",
+            values: [
+              "Chinese printing/gunpowder moved west; Black Death (bubonic plague) spread in the 1340s, killing 30–60% of Europe.",
+              "Spread of Islam to West Africa; Mansa Musa's 1324 hajj flooded Egypt with gold.",
+              "Merchant diaspora communities peacefully spread Islam, Buddhism, and Hinduism, creating blended languages like Swahili."
+            ]
+          }
+        ],
+        matchQuestions: [
+          {
+            prompt: "Relied on predictable seasonal monsoon winds, lateen sails, and permanent merchant diaspora communities.",
+            options: ["Silk Roads", "Trans-Saharan Trade", "Indian Ocean Network"],
+            answer: 2,
+            explanation: "Indian Ocean sailors timed voyages to monsoon winds and used lateen sails, astrolabes, and compasses."
+          },
+          {
+            prompt: "Used Arabian camels and saddles to transport West African gold north and Saharan salt south.",
+            options: ["Silk Roads", "Trans-Saharan Trade", "Indian Ocean Network"],
+            answer: 1,
+            explanation: "Berber merchants crossed the Sahara with camels, enriching the Mali Empire."
+          },
+          {
+            prompt: "Policed during the Pax Mongolica and supported by caravanserai, flying cash, and credit—but also spread the Black Death.",
+            options: ["Silk Roads", "Trans-Saharan Trade", "Indian Ocean Network"],
+            answer: 0,
+            explanation: "Mongol security revived Silk Road trade, though bubonic plague also traveled these overland routes in the 1340s."
+          },
+          {
+            prompt: "Connected Timbuktu and Mali to the wider Islamic world, highlighted by Mansa Musa's 1324 hajj.",
+            options: ["Silk Roads", "Trans-Saharan Trade", "Indian Ocean Network"],
+            answer: 1,
+            explanation: "Mali taxed the Trans-Saharan gold-salt trade and turned Timbuktu into a center of Islamic scholarship."
+          }
+        ]
+      },
+      {
+        id: "t3-gunpowder",
+        unit: 3,
+        title: "Gunpowder Empires: Ottoman vs. Safavid vs. Mughal",
+        subtitle: "Post-Mongol land empires used cannons, muskets, and centralized bureaucracies to rule diverse populations.",
+        columns: ["Ottoman Empire", "Safavid Empire", "Mughal Empire"],
+        rows: [
+          {
+            label: "Branch of Islam & Region",
+            values: [
+              "Sunni Islam; Anatolia, Balkans, and Eastern Mediterranean (capital at Istanbul).",
+              "Shia Islam (mandatory Twelver Shi'ism); Persia (modern Iran).",
+              "Sunni rulers governing a Hindu majority; India (South Asia)."
+            ]
+          },
+          {
+            label: "Key Rulers & Milestones",
+            values: [
+              "Sultan Mehmed II used massive cannons in 1453 to conquer Constantinople, ending the Byzantine Empire.",
+              "Safavid shahs enforced Twelver Shi'ism, sparking a bitter religious & territorial rivalry with the Sunni Ottomans.",
+              "Akbar the Great expanded the empire with religious tolerance; later ruler Aurangzeb reversed tolerance, sparking revolts."
+            ]
+          },
+          {
+            label: "Religious / Minority Policy",
+            values: [
+              "Millet system: Christians and Jews governed their own communities under their own laws in exchange for loyalty and the jizya tax.",
+              "Mandatory Twelver Shi'ism as the state religion; fierce sectarian conflict with Sunni neighbors.",
+              "Akbar abolished the jizya tax on non-Muslims and married Hindu princesses (later reversed by Aurangzeb)."
+            ]
+          },
+          {
+            label: "Military & Bureaucracy",
+            values: [
+              "Devshirme ('blood tax') recruited Balkan Christian boys, converting them into elite Janissary infantry and top officials loyal only to the Sultan.",
+              "Gunpowder army defending Persia's borders against rival empires.",
+              "Used gunpowder weaponry and local tax officials called zamindars to fund the centralized state."
+            ]
+          }
+        ],
+        matchQuestions: [
+          {
+            prompt: "Used the devshirme 'blood tax' to train elite Janissary soldiers and allowed minorities autonomy under the millet system.",
+            options: ["Ottoman Empire", "Safavid Empire", "Mughal Empire"],
+            answer: 0,
+            explanation: "The Ottomans combined devshirme/Janissaries for loyalty with the millet system for religious minorities."
+          },
+          {
+            prompt: "Established Twelver Shi'ism as the mandatory state religion in Persia, fueling rivalry with neighboring Sunni powers.",
+            options: ["Ottoman Empire", "Safavid Empire", "Mughal Empire"],
+            answer: 1,
+            explanation: "The Safavid Empire in Persia made Twelver Shi'ism mandatory, clashing with the Sunni Ottomans."
+          },
+          {
+            prompt: "Under Akbar the Great, abolished the jizya tax on non-Muslims and relied on local tax officials called zamindars.",
+            options: ["Ottoman Empire", "Safavid Empire", "Mughal Empire"],
+            answer: 2,
+            explanation: "Mughal ruler Akbar promoted tolerance in Hindu-majority India and used zamindars to collect taxes."
+          },
+          {
+            prompt: "Captured Constantinople in 1453 with massive cannons under Sultan Mehmed II and renamed it Istanbul.",
+            options: ["Ottoman Empire", "Safavid Empire", "Mughal Empire"],
+            answer: 0,
+            explanation: "Mehmed II's 1453 conquest ended the Byzantine Empire and established Istanbul as the Ottoman capital."
+          }
+        ]
+      },
+      {
+        id: "t4-maritime",
+        unit: 4,
+        title: "Maritime Strategies: Portugal vs. Dutch VOC vs. Spain (New Spain)",
+        subtitle: "Driven by 'Gold, God, and Glory,' European states used distinct models to dominate global trade and colonies.",
+        columns: ["Portuguese Trading Post Empire", "Dutch East India Company (VOC)", "Spanish Colonial Empire (New Spain)"],
+        rows: [
+          {
+            label: "Core Strategy",
+            values: [
+              "Seized strategic fortified ports in the Indian Ocean to tax spice merchants rather than conquering huge inland territories.",
+              "First international megacorporation & joint-stock company—investors bought shares to spread risk while monopolizing the Indonesian spice trade.",
+              "Conquered vast territorial colonies in the Americas (west of the 1494 Treaty of Tordesillas line)."
+            ]
+          },
+          {
+            label: "Governance & Powers",
+            values: [
+              "Crown-directed naval forts and armed ships controlling Indian Ocean choke points.",
+              "Granted sovereign-like powers by the Dutch government to wage war, sign treaties, and manage trade monopolies.",
+              "Ruled by royal viceroys representing the Spanish crown across colonial territories."
+            ]
+          },
+          {
+            label: "Social & Economic Impact",
+            values: [
+              "Bypassed overland Asian middlemen; secured eastern trade routes granted by the Treaty of Tordesillas.",
+              "Used fluyt cargo ships and pooled investor capital to dominate Asian maritime spice commerce.",
+              "Enforced the Casta System racial hierarchy: Peninsulares → Criollos → Mestizos → Indigenous peoples → Enslaved Africans."
+            ]
+          }
+        ],
+        matchQuestions: [
+          {
+            prompt: "A joint-stock megacorporation where investors shared risk and the company could wage war and monopolize the Indonesian spice trade.",
+            options: ["Portuguese Trading Post Empire", "Dutch East India Company (VOC)", "Spanish Colonial Empire"],
+            answer: 1,
+            explanation: "The Dutch VOC pooled investor shares and held government-granted powers to wage war and sign treaties."
+          },
+          {
+            prompt: "Ruled territorial American colonies through viceroys and enforced the racial Casta System (Peninsulares, Criollos, Mestizos).",
+            options: ["Portuguese Trading Post Empire", "Dutch East India Company (VOC)", "Spanish Colonial Empire"],
+            answer: 2,
+            explanation: "New Spain was governed by viceroys under the strict racial Casta System."
+          },
+          {
+            prompt: "Avoided conquering huge inland empires, instead seizing strategic fortified Indian Ocean ports to tax spice traders.",
+            options: ["Portuguese Trading Post Empire", "Dutch East India Company (VOC)", "Spanish Colonial Empire"],
+            answer: 0,
+            explanation: "Portugal built a Trading Post Empire using fortified ports to tax Indian Ocean merchants."
+          }
+        ]
+      },
+      {
+        id: "t4-labor",
+        unit: 4,
+        title: "Labor Systems: Chattel Slavery vs. Indentured Servitude vs. Inca Mit'a",
+        subtitle: "Comparing coerced and mandatory labor systems across the Atlantic world and the Andes.",
+        columns: ["Chattel Slavery", "Indentured Servitude", "Inca Mit'a System"],
+        rows: [
+          {
+            label: "Legal Status of Workers",
+            values: [
+              "Enslaved Africans and their descendants were legally defined as permanent, inheritable property.",
+              "European workers signed temporary contracts to labor for a set number of years in exchange for passage to the Americas.",
+              "Subjects of the Inca state fulfilling a civic/public duty rather than being owned as private property."
+            ]
+          },
+          {
+            label: "Duration & Inheritance",
+            values: [
+              "Lifelong and hereditary (children of enslaved people were born into slavery).",
+              "Temporary—workers gained freedom once their contract term ended.",
+              "Mandatory rotational public service required by the state in place of money taxes."
+            ]
+          },
+          {
+            label: "Primary Work & Context",
+            values: [
+              "Transported via the brutal Middle Passage (Triangle Trade) to work on American cash-crop plantations (sugar, tobacco, cotton).",
+              "Early colonial labor in the Americas before planters increasingly replaced them with chattel slavery.",
+              "Building and maintaining the Qhapaq Ñan road network and Andean agricultural terraces."
+            ]
+          }
+        ],
+        matchQuestions: [
+          {
+            prompt: "Defined laborers and their children as permanent, inheritable property on American cash-crop plantations.",
+            options: ["Chattel Slavery", "Indentured Servitude", "Inca Mit'a System"],
+            answer: 0,
+            explanation: "Chattel slavery treated enslaved Africans and their descendants as permanent, inheritable property."
+          },
+          {
+            prompt: "European migrants worked temporarily to pay off the cost of their ocean passage.",
+            options: ["Chattel Slavery", "Indentured Servitude", "Inca Mit'a System"],
+            answer: 1,
+            explanation: "Indentured servants worked for a temporary period to pay off passage, before being largely replaced by chattel slavery."
+          },
+          {
+            prompt: "Mandatory public labor service building mountain roads and terraces instead of paying monetary taxes.",
+            options: ["Chattel Slavery", "Indentured Servitude", "Inca Mit'a System"],
+            answer: 2,
+            explanation: "The Inca mit'a system was a state labor tax for public infrastructure."
+          }
+        ]
+      },
+      {
+        id: "t5-ideologies",
+        unit: 5,
+        title: "Modern Ideologies: Liberalism vs. Conservatism vs. Nationalism vs. Socialism & Marxism",
+        subtitle: "Enlightenment ideas and industrial factories reshaped politics, national identity, and class conflict (1750–1900).",
+        columns: ["Liberalism", "Conservatism", "Nationalism", "Socialism & Marxism"],
+        rows: [
+          {
+            label: "Core Goal",
+            values: [
+              "Individual rights, constitutional limits on government, representative republics, and expanded suffrage.",
+              "Preserve traditional monarchies, the aristocracy, and established churches.",
+              "Intense loyalty to a shared national identity (language, heritage, ancestry) to form modern nation-states.",
+              "Community/worker ownership of the means of production and equal wealth distribution."
+            ]
+          },
+          {
+            label: "Key Supporters",
+            values: [
+              "Backed by the rising middle class (bourgeoisie) seeking political voice.",
+              "Nobles, royalists, and traditional religious/political elites.",
+              "Peoples seeking unification or independence from old multi-ethnic empires.",
+              "Industrial working class (proletariat) facing long hours, unsafe factories, and urban poverty."
+            ]
+          },
+          {
+            label: "Historical Impact",
+            values: [
+              "Pushed for constitutions, voting rights, and Enlightenment-inspired reforms (including abolition).",
+              "Resisted rapid revolutionary change to maintain traditional social order.",
+              "Toppled old empires and unified modern nation-states like Germany and Italy.",
+              "Karl Marx predicted the proletariat would inevitably overthrow industrial capitalism in a workers' revolution; sparked labor solidarity."
+            ]
+          }
+        ],
+        matchQuestions: [
+          {
+            prompt: "Backed by the rising middle class (bourgeoisie) to champion constitutional limits, individual rights, and expanded suffrage.",
+            options: ["Liberalism", "Conservatism", "Nationalism", "Socialism & Marxism"],
+            answer: 0,
+            explanation: "Liberalism championed individual rights, representative republics, and expanded voting rights."
+          },
+          {
+            prompt: "Defended traditional monarchies, the aristocracy, and established churches against rapid revolutionary change.",
+            options: ["Liberalism", "Conservatism", "Nationalism", "Socialism & Marxism"],
+            answer: 1,
+            explanation: "Conservatism sought to preserve traditional institutions like monarchies and established churches."
+          },
+          {
+            prompt: "United people around a shared language, heritage, and ancestry, leading to unified Germany and Italy.",
+            options: ["Liberalism", "Conservatism", "Nationalism", "Socialism & Marxism"],
+            answer: 2,
+            explanation: "Ethnic nationalism toppled older empires and created unified nation-states like Germany and Italy."
+          },
+          {
+            prompt: "Argued workers should own the means of production; Karl Marx predicted the proletariat would overthrow capitalism.",
+            options: ["Liberalism", "Conservatism", "Nationalism", "Socialism & Marxism"],
+            answer: 3,
+            explanation: "Socialism and Marxism challenged industrial capitalism in favor of worker ownership and equality."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. MODULE 2 DATA: TOP 5 EXAM PREDICTIONS
+    // =========================================================================
+    const EXAM_PREDICTIONS = [
+      {
+        unit: 1,
+        title: "1. How Empires Legitimized & Maintained Power",
+        theme: "Units 1 & 3 • State-Building",
+        likelyPrompt: "Compare how two empires between 1200 and 1750 used religion, social hierarchy, or labor systems to maintain control.",
+        mustUseVocab: ["Caste System", "Catholic Church", "Tribute & Human Sacrifice", "Mit'a System", "Devshirme & Janissaries"],
+        tip: "Always pair a political tool (like Inca roads or Ottoman Janissaries) with a religious/social tool (like the Catholic Church or the Hindu Caste System)."
+      },
+      {
+        unit: 2,
+        title: "2. Tech, Trade Networks & Unintended Consequences",
+        theme: "Unit 2 • Networks of Exchange",
+        likelyPrompt: "Explain how transportation and commercial innovations expanded trade from 1200–1450 and describe one cultural or biological effect.",
+        mustUseVocab: ["Pax Mongolica", "Caravanserai", "Arabian Camels", "Monsoon Winds & Lateen Sail", "Black Death", "Diaspora Communities"],
+        tip: "Don't just list goods—connect trade safety/tech to results like Mansa Musa's Timbuktu, Swahili language blending, or the Black Death weakening feudalism."
+      },
+      {
+        unit: 3,
+        title: "3. Religious Tolerance vs. Conflict in Gunpowder Empires",
+        theme: "Unit 3 • Land-Based Empires",
+        likelyPrompt: "Evaluate the extent to which Gunpowder Empires used religious tolerance versus religious enforcement to rule diverse populations.",
+        mustUseVocab: ["Millet System", "Jizya Tax", "Twelver Shi'ism", "Akbar the Great", "Aurangzeb", "Zamindars"],
+        tip: "Contrast the Ottoman millet system and Akbar's abolition of the jizya tax against Safavid mandatory Shi'ism and Aurangzeb's reversal of tolerance."
+      },
+      {
+        unit: 4,
+        title: "4. Demographic & Labor Impacts of the Columbian Exchange",
+        theme: "Unit 4 • Transoceanic Interconnections",
+        likelyPrompt: "Analyze how the Columbian Exchange transformed populations and labor systems in BOTH the Americas and Afro-Eurasia.",
+        mustUseVocab: ["Smallpox (90% decline)", "Potatoes, Maize, Cassava", "Middle Passage", "Chattel Slavery", "Casta System", "VOC"],
+        tip: "Remember both directions! Diseases devastated Indigenous Americans while American calorie-dense crops sparked population booms in Europe, Africa, and China."
+      },
+      {
+        unit: 5,
+        title: "5. Industrialization: Global Shift & Class Responses",
+        theme: "Unit 5 • Revolutions & Industry",
+        likelyPrompt: "Explain why the Industrial Revolution began in Britain and how it reshaped global economies and working-class politics.",
+        mustUseVocab: ["Coal & Steam Locomotion", "Deindustrialization", "Protective Tariffs", "Proletariat", "Collective Bargaining", "Marxism"],
+        tip: "Connect factory growth in Britain to deindustrialization in India/Egypt, and contrast labor unions (reform) with Marxism (revolution)."
+      }
+    ];
+
+    // =========================================================================
+    // 4. MODULE 2 DATA: 18 STIMULUS-BASED PRACTICE QUESTIONS (3–4 PER UNIT)
+    // =========================================================================
+    const STIMULUS_QUESTIONS = [
+      // --- UNIT 1 (4 Questions) ---
+      {
+        id: "q1-1",
+        unit: 1,
+        skill: "Causation",
+        stimulusType: "Historical Scenario",
+        stimulusSource: "Royal Inspector's Report, Andean Highlands, c. 1420",
+        stimulusText: "“Each village along the mountain ridge has supplied forty able-bodied men for the dry season. Half are repairing the stone steps of the royal highway, while the rest are rebuilding irrigation terraces for the state storehouses. No gold or silver coins were collected.”",
+        question: "Which state system is being described in this report, and how did it strengthen the empire?",
+        hint: "Think about which American empire ruled the Andes mountains and required mandatory public labor instead of money taxes.",
+        options: [
+          "The Aztec tribute system, which collected captives for Tenochtitlan.",
+          "The Inca mit'a system, which mobilized mandatory public labor to maintain the Qhapaq Ñan road network and terraces.",
+          "European manorialism, which tied serfs to private feudal lords' estates.",
+          "The Ottoman devshirme system, which trained Christian boys as elite soldiers."
+        ],
+        correct: 1,
+        explanation: "The Inca Empire used the mit'a system—mandatory public labor service on roads (Qhapaq Ñan) and mountain terraces—instead of monetary taxes.",
+        distractorNote: "The Aztec tribute system collected physical goods and war captives in Mesoamerica rather than Andean road labor."
+      },
+      {
+        id: "q1-2",
+        unit: 1,
+        skill: "Comparison",
+        stimulusType: "Secondary Historian Excerpt",
+        stimulusSource: "Historian of Medieval Eurasia, 2021",
+        stimulusText: "“Unlike Western Europe, where fragmented kingdoms relied on a web of oaths between lords and knights alongside a centralized papal hierarchy, South Asia maintained remarkable social stability for centuries even when no single emperor ruled the subcontinent.”",
+        question: "Which social institution best explains how South Asia maintained social order without a single centralized empire?",
+        hint: "Look for a rigid Hindu social structure determined by birth.",
+        options: [
+          "The Hindu Caste System, which assigned lifelong status and occupation by birth.",
+          "The Byzantine legal code, which preserved Roman law across northern India.",
+          "The Strait of Malacca tax system run by Srivijaya merchants.",
+          "The Catholic Church, which crowned regional Indian kings."
+        ],
+        correct: 0,
+        explanation: "The Hindu Caste System maintained local social order by determining each person's status and occupation at birth, reducing dependence on one centralized empire.",
+        distractorNote: "While the Catholic Church unified fragmented Western Europe, it did not organize South Asian society."
+      },
+      {
+        id: "q1-3",
+        unit: 1,
+        skill: "Causation",
+        stimulusType: "Primary-Style Excerpt",
+        stimulusSource: "Devotional Poem, South Asia, c. 1380",
+        stimulusText: "“You need not be born into a high house nor master ancient temple rituals to know the Divine. Open your heart in love and song, for God dwells directly within the humble seeker.”",
+        question: "This excerpt reflects the teachings of which two movements, and what was their major historical effect?",
+        hint: "Both Hinduism and Islam had mystical devotional branches that appealed directly to everyday people.",
+        options: [
+          "Feudalism and Manorialism, which strengthened serfdom across Europe.",
+          "Bhakti and Sufism, which helped Hinduism and Islam spread peacefully across South and Southeast Asia.",
+          "Eastern Orthodoxy and Catholicism, which unified the Byzantine Empire.",
+          "Aztec and Inca state religions, which expanded tribute empires."
+        ],
+        correct: 1,
+        explanation: "Bhakti (Hindu) and Sufism (Islamic) emphasized a direct, personal relationship with God, helping both faiths spread peacefully across South and Southeast Asia.",
+        distractorNote: "Formal hierarchies like Feudalism or the Caste System emphasized rank, whereas Bhakti and Sufism emphasized personal devotion."
+      },
+      {
+        id: "q1-4",
+        unit: 1,
+        skill: "Comparison",
+        stimulusType: "Mini Data Table",
+        stimulusSource: "Major Sea-Based States of Southeast Asia (c. 1200–1450)",
+        stimulusTable: {
+          headers: ["State", "Primary Belief System", "Key Geographic Advantage"],
+          rows: [
+            ["Srivijaya", "Buddhist", "Strait of Malacca"],
+            ["Majapahit", "Hindu-Buddhist", "Strait of Malacca & Java Sea"]
+          ]
+        },
+        question: "Based on the table and your knowledge of Unit 1, how did Srivijaya and Majapahit primarily generate state wealth?",
+        hint: "Notice the geographic chokepoint both empires controlled.",
+        options: [
+          "By taxing merchant ships passing through the Strait of Malacca.",
+          "By exporting West African gold across the Sahara Desert.",
+          "By conquering European feudal manors along the Mediterranean.",
+          "By imposing the mit'a labor tax on mountain farmers."
+        ],
+        correct: 0,
+        explanation: "Srivijaya and Majapahit were sea-based states that grew rich by taxing maritime trade vessels passing through the strategic Strait of Malacca.",
+        distractorNote: "Unlike land-based tribute or agricultural states, their primary wealth came from controlling maritime chokepoints."
+      },
+
+      // --- UNIT 2 (4 Questions) ---
+      {
+        id: "q2-1",
+        unit: 2,
+        skill: "Causation",
+        stimulusType: "Primary-Style Traveler's Account",
+        stimulusSource: "Merchant's Diary, Central Asia, c. 1310",
+        stimulusText: "“A traveler may carry a plate of gold from China to the Black Sea without fear of bandits. Every day's journey ends at a fortified roadside inn where horses are traded, and merchants settle debts using paper notes instead of heavy bags of coin.”",
+        question: "What historical development made the safe overland trade described in the passage possible?",
+        hint: "Think about the period of 'Mongol Peace' and the financial/travel innovations along the Silk Roads.",
+        options: [
+          "The Pax Mongolica, during which Mongol rulers policed the Silk Roads alongside innovations like caravanserai and flying cash.",
+          "The Treaty of Tordesillas, which divided Asian overland routes between Spain and Portugal.",
+          "The construction of steam railroads across Central Asia.",
+          "The Portuguese Trading Post Empire seizing fortified desert oases."
+        ],
+        correct: 0,
+        explanation: "Under Pax Mongolica ('Mongol Peace'), the Mongol Empire policed the Silk Roads, while caravanserai (roadside inns), credit, and Chinese paper money (flying cash) sped up commerce.",
+        distractorNote: "The Treaty of Tordesillas and Portuguese Trading Post Empire happened later (Unit 4) and focused on maritime routes, not overland Silk Roads."
+      },
+      {
+        id: "q2-2",
+        unit: 2,
+        skill: "Continuity & Change",
+        stimulusType: "Mini Data Table",
+        stimulusSource: "Estimated Demographic & Economic Shift in Western Europe (1340–1400)",
+        stimulusTable: {
+          headers: ["Indicator", "c. 1340 (Before Plague)", "c. 1400 (After Plague)"],
+          rows: [
+            ["European Population", "High / Growing", "Declined by 30%–60%"],
+            ["Availability of Peasant Labor", "Abundant", "Severe Labor Shortages"],
+            ["Feudal Lords' Control over Serfs", "Strong", "Weakening"]
+          ]
+        },
+        question: "How did the spread of the Black Death along Mongol trade routes directly contribute to the change shown in the bottom row of the table?",
+        hint: "When workers become scarce, do they have more or less bargaining power?",
+        options: [
+          "Massive labor shortages gave surviving workers leverage to demand better conditions, weakening European feudalism.",
+          "The plague wiped out only noble lords, leaving kings to immediately create industrial factories.",
+          "European monarchs banned all trade with Asia and adopted the Hindu Caste System.",
+          "Popes ended manorialism by declaring serfdom illegal in 1345."
+        ],
+        correct: 0,
+        explanation: "Killing 30–60% of Europe's population created massive labor shortages, which increased the value of surviving laborers and weakened the traditional feudal system.",
+        distractorNote: "Industrial factories did not emerge until the late 1700s (Unit 5), centuries after the Black Death."
+      },
+      {
+        id: "q2-3",
+        unit: 2,
+        skill: "Causation",
+        stimulusType: "Primary-Style Chronicle",
+        stimulusSource: "Account of a Cairo Chronicler, 1324",
+        stimulusText: "“The Sultan of Mali arrived on his pilgrimage to Mecca accompanied by thousands of attendants and camels laden with gold. He spent and gifted so generously in our markets that the value of gold in Egypt dropped for years afterward.”",
+        question: "What was a major long-term cultural impact of Mansa Musa's 1324 hajj on West Africa?",
+        hint: "Remember which Malian city became famous across the Islamic world for scholarship.",
+        options: [
+          "Timbuktu developed into a renowned center of Islamic scholarship, and Mali became famous across Afro-Eurasia.",
+          "Mali abandoned the Trans-Saharan gold-salt trade in favor of Atlantic plantations.",
+          "Egypt conquered Mali and abolished Islam in West Africa.",
+          "Berber merchants stopped using Arabian camels to cross the Sahara."
+        ],
+        correct: 0,
+        explanation: "Mansa Musa's pilgrimage showcased Mali's wealth from taxing the gold-salt trade and helped turn Timbuktu into a renowned center of Islamic scholarship.",
+        distractorNote: "Mali did not abandon the gold-salt trade—taxing that trade was the exact source of Mansa Musa's immense wealth."
+      },
+      {
+        id: "q2-4",
+        unit: 2,
+        skill: "Comparison",
+        stimulusType: "Historical Scenario",
+        stimulusSource: "Port of Kilwa (East Africa) & Port of Malacca (Southeast Asia), c. 1400",
+        stimulusText: "“Because ocean winds reverse direction every six months, Arab, Persian, and Indian merchants often remain in our harbor for months at a time. Many have married local women, built mosques, and blended their vocabulary with our local Bantu tongue.”",
+        question: "What phenomenon in the Indian Ocean Maritime Network is described above?",
+        hint: "Think about what happens when foreign merchants settle permanently in port cities while waiting for seasonal winds.",
+        options: [
+          "Merchant diaspora communities spreading religions peacefully and creating blended cultures and languages like Swahili.",
+          "Forced European colonization using the Spanish Casta System.",
+          "The collapse of Indian Ocean trade due to the lack of compasses and astrolabes.",
+          "Military conquest of East Africa by the Mongol navy."
+        ],
+        correct: 0,
+        explanation: "Predictable monsoon winds encouraged merchants to form permanent diaspora communities in ports like Kilwa and Malacca, peacefully spreading Islam, Buddhism, and Hinduism and producing blended languages like Swahili.",
+        distractorNote: "The Spanish Casta System belonged to Unit 4 colonial Americas, not the c. 1200–1450 Indian Ocean network."
+      },
+
+      // --- UNIT 3 (3 Questions) ---
+      {
+        id: "q3-1",
+        unit: 3,
+        skill: "Causation",
+        stimulusType: "Primary-Style Military Report",
+        stimulusSource: "Ottoman Siege Chronicle, May 1453",
+        stimulusText: "“For weeks, our colossal bronze cannons hurled stone balls against the ancient triple walls that had protected the Christian capital for a thousand years. Once the breach opened, the Sultan's elite infantry surged inside.”",
+        question: "Which historical turning point is described in the passage, and what was its immediate political result?",
+        hint: "Check the date: 1453. Which empire fell, and what was the city renamed?",
+        options: [
+          "Sultan Mehmed II's conquest of Constantinople, which ended the Byzantine Empire and established Istanbul as the Ottoman capital.",
+          "Akbar the Great's conquest of northern India, which ended the Delhi Sultanate.",
+          "The Safavid defeat of Portugal, which ended the Trading Post Empire.",
+          "Chinggis Khan's invasion of Baghdad, which started the Pax Mongolica."
+        ],
+        correct: 0,
+        explanation: "In 1453, Ottoman Sultan Mehmed II used massive cannons to capture Constantinople, renaming it Istanbul and bringing the Byzantine Empire to an end.",
+        distractorNote: "Akbar ruled the Mughal Empire in India a century later, not the 1453 siege of Constantinople."
+      },
+      {
+        id: "q3-2",
+        unit: 3,
+        skill: "Comparison",
+        stimulusType: "Secondary Historian Excerpt",
+        stimulusSource: "Comparative Study of Gunpowder Empires",
+        stimulusText: "“To prevent hereditary nobles from challenging royal authority, the Ottoman sultans constructed an administrative and military elite whose members owed their status, education, and very livelihood solely to the ruler.”",
+        question: "Which Ottoman institution directly achieved the goal described by the historian?",
+        hint: "Think of the 'blood tax' recruiting Christian boys from the Balkans.",
+        options: [
+          "The devshirme system, which recruited Balkan Christian boys, converted them to Islam, and trained them as Janissaries and top officials.",
+          "The zamindar system, which relied on hereditary local tax collectors in India.",
+          "The millet system, which allowed Jewish and Christian leaders to run their own courts.",
+          "The Dutch VOC, which sold shares to private investors."
+        ],
+        correct: 0,
+        explanation: "Through the devshirme ('blood tax'), Christian boys from the Balkans were converted and trained into elite Janissary infantry or top bureaucrats loyal only to the Sultan.",
+        distractorNote: "The millet system managed religious minority communities, whereas devshirme created the Sultan's loyal military and administrative corps."
+      },
+      {
+        id: "q3-3",
+        unit: 3,
+        skill: "Continuity & Change",
+        stimulusType: "Mini Data Table",
+        stimulusSource: "Religious Policies of Gunpowder Empires (c. 1500–1700)",
+        stimulusTable: {
+          headers: ["Empire / Ruler", "Religious Policy", "Political Outcome"],
+          rows: [
+            ["Safavid Empire (Persia)", "Mandatory Twelver Shi'ism", "Bitter rivalry with Sunni Ottomans"],
+            ["Mughal Empire (Akbar)", "Abolished jizya tax; married Hindu princesses", "Greater stability in Hindu-majority India"],
+            ["Mughal Empire (Aurangzeb)", "Reversed tolerance policies", "Sparked internal revolts"]
+          ]
+        },
+        question: "What conclusion about ruling diverse populations in Gunpowder Empires is best supported by the table?",
+        hint: "Compare Akbar's stability with Aurangzeb's revolts and Safavid rivalry.",
+        options: [
+          "Policies of religious tolerance helped stabilize multi-religious empires, while reversing tolerance or enforcing strict uniformity increased conflict.",
+          "All three Gunpowder Empires practiced the exact same branch of Islam and avoided religious conflict.",
+          "Abolishing the jizya tax caused the immediate collapse of the Mughal Empire under Akbar.",
+          "The Safavid Empire ruled a Hindu majority using the millet system."
+        ],
+        correct: 0,
+        explanation: "Akbar's tolerance fostered stability in Hindu-majority India, whereas Aurangzeb's reversal sparked revolts and Safavid mandatory Twelver Shi'ism fueled bitter conflict with the Sunni Ottomans.",
+        distractorNote: "The empires were NOT unified religiously—Ottomans and Mughals were Sunni while Safavids were Shia."
+      },
+
+      // --- UNIT 4 (4 Questions) ---
+      {
+        id: "q4-1",
+        unit: 4,
+        skill: "Comparison",
+        stimulusType: "Primary-Style Charter Excerpt",
+        stimulusSource: "Charter of the Dutch East India Company (VOC), 1602",
+        stimulusText: "“Citizens may purchase shares in the Company to divide both the financial risk and the profits of Asian voyages. Beyond the Cape of Good Hope, the Company is hereby authorized to build forts, sign treaties with foreign princes, and wage war to secure the spice trade.”",
+        question: "How did the Dutch East India Company (VOC) differ from earlier state-run exploration models?",
+        hint: "Focus on how it raised money (shares) and what sovereign powers it held.",
+        options: [
+          "It operated as a joint-stock megacorporation that spread investor risk while wielding government-granted military and diplomatic power.",
+          "It relied entirely on papal decrees like the Treaty of Tordesillas to claim South American silver mines.",
+          "It banned private citizens from investing in overseas trade.",
+          "It focused exclusively on conquering inland agricultural estates in New Spain."
+        ],
+        correct: 0,
+        explanation: "The VOC was the first international megacorporation and joint-stock company, pooling investor capital to spread risk while holding state-granted authority to wage war, sign treaties, and monopolize the Indonesian spice trade.",
+        distractorNote: "The Treaty of Tordesillas (1494) applied to Spain and Portugal, not the Dutch joint-stock model."
+      },
+      {
+        id: "q4-2",
+        unit: 4,
+        skill: "Causation",
+        stimulusType: "Mini Data Table",
+        stimulusSource: "Biological Transfers of the Columbian Exchange (Post-1492)",
+        stimulusTable: {
+          headers: ["Direction of Transfer", "Key Biological Items", "Major Demographic Effect"],
+          rows: [
+            ["Afro-Eurasia → Americas", "Smallpox, measles", "Up to 90% decline in Indigenous populations"],
+            ["Americas → Afro-Eurasia", "Potatoes, maize (corn), cassava", "Massive population growth in Europe, Africa, and China"]
+          ]
+        },
+        question: "Which statement accurately explains the contrasting demographic impacts shown in the table?",
+        hint: "Think about why diseases devastated one hemisphere while calorie-dense crops boosted the other.",
+        options: [
+          "Indigenous Americans lacked immunity to Afro-Eurasian diseases, while nutrient-rich American crops improved diets and fueled population booms across the Old World.",
+          "American crops caused widespread famines in China and Europe, lowering global population.",
+          "Smallpox wiped out 90% of Europe's population during the 1500s.",
+          "The Columbian Exchange only transferred luxury manufactured goods and had no biological impact."
+        ],
+        correct: 0,
+        explanation: "European diseases like smallpox and measles devastated up to 90% of Indigenous Americans, while American calorie-dense crops (potatoes, maize, cassava) fueled rapid population growth in Europe, Africa, and China.",
+        distractorNote: "Be careful not to confuse the 1340s Black Death in Europe (Unit 2) with post-1492 smallpox in the Americas (Unit 4)."
+      },
+      {
+        id: "q4-3",
+        unit: 4,
+        skill: "Continuity & Change",
+        stimulusType: "Secondary Historian Excerpt",
+        stimulusSource: "Atlantic World Economic History",
+        stimulusText: "“As sugar, tobacco, and cotton plantations expanded rapidly in the Americas, European planters found that Indigenous populations had been devastated by disease and that European indentured servants eventually completed their contracts and left.”",
+        question: "How did colonial plantation owners respond to the labor shift described in the excerpt?",
+        hint: "Which permanent, inheritable labor system replaced Indigenous workers and temporary indentured servants?",
+        options: [
+          "They increasingly relied on African chattel slavery via the Triangle Trade and Middle Passage, legally defining enslaved people and their descendants as permanent property.",
+          "They adopted the Inca mit'a system to hire volunteer road builders from Spain.",
+          "They legalized labor unions and collective bargaining on sugar plantations.",
+          "They abandoned cash-crop agriculture in favor of industrial textile factories."
+        ],
+        correct: 0,
+        explanation: "Plantation economies turned to chattel slavery—where enslaved Africans and their descendants were legally permanent, inheritable property—replacing Indigenous laborers and temporary European indentured servants.",
+        distractorNote: "Indentured servants worked temporarily to pay off passage, whereas chattel slavery was permanent and hereditary."
+      },
+      {
+        id: "q4-4",
+        unit: 4,
+        skill: "Comparison",
+        stimulusType: "Historical Scenario",
+        stimulusSource: "Colonial Court Record, New Spain, c. 1650",
+        stimulusText: "“Although Don Mateo was born of pure Spanish parents and owns vast estates in Mexico City, the highest governorship was awarded instead to an official freshly arrived from Madrid. Meanwhile, mixed-ancestry artisans remain barred from top colonial offices.”",
+        question: "Which colonial hierarchy is illustrated by Don Mateo's frustration in New Spain?",
+        hint: "Remember who sat at the very top of Spain's racial hierarchy versus Spanish descendants born in the Americas.",
+        options: [
+          "New Spain's Casta System, which placed Peninsulares (born in Spain) above Criollos (born in the Americas) and Mestizos.",
+          "The Ottoman millet system, which granted self-rule to Spanish merchants.",
+          "The Hindu Caste System, which organized colonial Latin American viceroys.",
+          "Industrial class conflict between factory owners and the proletariat."
+        ],
+        correct: 0,
+        explanation: "Under New Spain's Casta System, Peninsulares/Españoles (born in Spain) held the top rank above Criollos (Spanish descent born in the Americas), followed by Mestizos, Indigenous peoples, and enslaved Africans.",
+        distractorNote: "Both the Caste System (India) and Casta System (New Spain) were strict hierarchies, but New Spain's Casta System was specifically based on colonial racial ancestry and birthplace."
+      },
+
+      // --- UNIT 5 (3 Questions) ---
+      {
+        id: "q5-1",
+        unit: 5,
+        skill: "Causation",
+        stimulusType: "Primary-Style Economic Petition",
+        stimulusSource: "Petition of Traditional Handloom Weavers, India, c. 1830",
+        stimulusText: "“For generations our fine cotton cloth was prized across the world. Now, British tariffs block our cloth from their ports, while steam-powered factories flood our own bazaars with cheap machine-made textiles that no hand-weaver can undersell.”",
+        question: "Which major 19th-century global economic shift is illustrated by this petition?",
+        hint: "What happens to traditional manufacturing in places like India and Egypt when Western factory goods flood global markets?",
+        options: [
+          "Deindustrialization, as Western protective tariffs and cheap machine-made textiles destroyed traditional manufacturing economies in places like India and Egypt.",
+          "The Pax Mongolica, which protected Indian textile caravans across Central Asia.",
+          "Abolition, which immediately ended all factory production in Great Britain.",
+          "Feudal manorialism, which tied British factory workers to Indian estates."
+        ],
+        correct: 0,
+        explanation: "Western industrial powers used protective tariffs and flooded global markets with cheap, machine-made commodities, causing the deindustrialization of traditional manufacturing hubs like India and Egypt.",
+        distractorNote: "The Industrial Revolution boosted Britain's output, but simultaneously undermined traditional hand-production economies overseas."
+      },
+      {
+        id: "q5-2",
+        unit: 5,
+        skill: "Comparison",
+        stimulusType: "Primary-Style Political Speech",
+        stimulusSource: "Middle-Class Delegate's Speech, European Parliament, 1848",
+        stimulusText: "“We reject the claim that kings and hereditary aristocrats hold unchecked power by tradition alone. Government must be bound by a written constitution, protect individual rights, and expand voting rights to citizens who contribute to the nation's prosperity.”",
+        question: "Which 19th-century political ideology is the speaker championing, and which ideology are they directly opposing?",
+        hint: "Look for individual rights, constitutions, and expanded suffrage backed by the bourgeoisie.",
+        options: [
+          "Championing Liberalism while opposing Conservatism.",
+          "Championing Conservatism while opposing Nationalism.",
+          "Championing Marxism while opposing Labor Unions.",
+          "Championing Mercantilism while opposing the Columbian Exchange."
+        ],
+        correct: 0,
+        explanation: "Liberalism (backed by the rising middle class/bourgeoisie) championed individual rights, constitutional limits, representative republics, and expanded suffrage, directly opposing Conservatism's defense of traditional monarchies and aristocracy.",
+        distractorNote: "Unlike Marxism—which called for workers to overthrow capitalism—Liberalism focused on constitutional limits and expanded political rights."
+      },
+      {
+        id: "q5-3",
+        unit: 5,
+        skill: "Comparison",
+        stimulusType: "Historical Scenario",
+        stimulusSource: "Two Working-Class Flyers Posted Outside a British Textile Mill, c. 1875",
+        stimulusText: "Flyer A: “Join together in solidarity! Through a workers' union and collective bargaining, we can negotiate with the mill owners for a 10-hour workday, safer machines, and fair wages.”\n\nFlyer B: “Negotiating with capitalists is not enough. History proves the proletariat must inevitably overthrow industrial capitalism so the workers themselves own the factories and share wealth equally.”",
+        question: "How do the two flyers represent different working-class responses to Industrial Capitalism?",
+        hint: "Compare reforming conditions within capitalism (unions) versus overthrowing capitalism (Marxism).",
+        options: [
+          "Flyer A advocates labor union reform through collective bargaining, whereas Flyer B reflects Marxism/Socialism calling for a workers' revolution to own the means of production.",
+          "Flyer A defends Conservatism, whereas Flyer B promotes the Casta System.",
+          "Flyer A supports deindustrialization, whereas Flyer B supports protective tariffs.",
+          "Both flyers argue that industrial capitalists should maximize profit without any worker input."
+        ],
+        correct: 0,
+        explanation: "Growing class-consciousness sparked two main paths: labor unions using collective bargaining to win reforms (Flyer A), and Socialism/Marxism arguing workers should own the means of production through revolution (Flyer B).",
+        distractorNote: "Both flyers represent working-class (proletariat) solidarity, but they differ sharply on reform versus revolution."
+      }
+    ];
+
+    // =========================================================================
+    // 5. APPLICATION STATE (WITH SAFE LOCALSTORAGE PERSISTENCE)
+    // =========================================================================
+    const STORAGE_KEY = "wh_units1_5_prep_v1";
+
+    let state = {
+      activeTab: "tables", // 'tables' | 'exam'
+      selectedUnit: "all", // 'all' | 1 | 2 | 3 | 4 | 5
+      recallMode: false,
+      score: 0,
+      streak: 0,
+      // Track mastered items per unit (question IDs & match table IDs)
+      answeredCorrectly: {}, // { [id]: unitNumber }
+      missedQuestionIds: [], // array of stimulus question IDs
+      // Quiz navigation state
+      quizIndex: 0,
+      reviewingMissed: false,
+      currentAnswered: false,
+      hintVisible: false,
+      // Active match modal state
+      activeMatch: null
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.score = parsed.score || 0;
+          state.streak = parsed.streak || 0;
+          state.answeredCorrectly = parsed.answeredCorrectly || {};
+          state.missedQuestionIds = parsed.missedQuestionIds || [];
+        }
+      } catch (err) {
+        // Fallback cleanly if storage is unavailable
+        console.warn("Could not load saved state:", err);
+      }
+    }
+
+    function saveState() {
+      try {
+        const toSave = {
+          score: state.score,
+          streak: state.streak,
+          answeredCorrectly: state.answeredCorrectly,
+          missedQuestionIds: state.missedQuestionIds
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (err) {
+        console.warn("Could not save state:", err);
+      }
+    }
+
+    // =========================================================================
+    // 6. TOAST NOTIFICATIONS (REPLACES alert())
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message, type = "info") {
+      const banner = document.getElementById("toast-banner");
+      const msgEl = document.getElementById("toast-message");
+      if (!banner || !msgEl) return;
+
+      const styles = {
+        info: "bg-indigo-50 border-indigo-200 text-indigo-900",
+        success: "bg-emerald-50 border-emerald-200 text-emerald-900",
+        warning: "bg-amber-50 border-amber-200 text-amber-900"
+      };
+      banner.className = `rounded-2xl px-4 py-3 text-sm font-medium shadow-sm border flex items-center justify-between animate-fade-in ${styles[type] || styles.info}`;
+      msgEl.textContent = message;
+      banner.classList.remove("hidden");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4000);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById("toast-banner");
+      if (banner) banner.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 7. DASHBOARD & UNIT MASTERY RENDERING
+    // =========================================================================
+    function getTotalItemsForUnit(unitNum) {
+      const qCount = STIMULUS_QUESTIONS.filter(q => q.unit === unitNum).length;
+      const tCount = COMPARISON_TABLES.filter(t => t.unit === unitNum).length;
+      return qCount + tCount;
+    }
+
+    function getCompletedItemsForUnit(unitNum) {
+      return Object.entries(state.answeredCorrectly).filter(([_, u]) => u === unitNum).length;
+    }
+
+    function updateDashboard() {
+      document.getElementById("stat-score").textContent = state.score;
+      document.getElementById("stat-streak").textContent = `${state.streak} 🔥`;
+
+      let totalPossible = 0;
+      let totalDone = 0;
+      const barsContainer = document.getElementById("unit-mastery-bars");
+      barsContainer.innerHTML = "";
+
+      for (let u = 1; u <= 5; u++) {
+        const unit = UNITS[u];
+        const possible = getTotalItemsForUnit(u);
+        const done = Math.min(possible, getCompletedItemsForUnit(u));
+        const pct = possible > 0 ? Math.round((done / possible) * 100) : 0;
+        totalPossible += possible;
+        totalDone += done;
+
+        const barHtml = `
+          <button type="button" onclick="selectUnit(${u})"
+            class="text-left group rounded-xl p-1.5 hover:bg-slate-50 transition cursor-pointer">
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1">
+              <span class="truncate">${unit.short}</span>
+              <span class="text-slate-500">${pct}%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="${unit.bar} h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </button>
+        `;
+        barsContainer.insertAdjacentHTML("beforeend", barHtml);
+      }
+
+      const overallPct = totalPossible > 0 ? Math.round((totalDone / totalPossible) * 100) : 0;
+      document.getElementById("stat-overall-mastery").textContent = `${overallPct}%`;
+    }
+
+    // =========================================================================
+    // 8. NAVIGATION & UNIT FILTERING
+    // =========================================================================
+    function renderUnitFilters() {
+      const container = document.getElementById("unit-filter-container");
+      container.innerHTML = "";
+
+      const allActive = state.selectedUnit === "all";
+      const allBtn = `
+        <button type="button" onclick="selectUnit('all')"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+            allActive
+              ? "bg-slate-900 text-white border-slate-900 shadow-xs"
+              : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+          }">
+          All Units
+        </button>
+      `;
+      container.insertAdjacentHTML("beforeend", allBtn);
+
+      for (let u = 1; u <= 5; u++) {
+        const unit = UNITS[u];
+        const isActive = state.selectedUnit === u;
+        const btn = `
+          <button type="button" onclick="selectUnit(${u})"
+            class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+              isActive
+                ? `${unit.pillActive} shadow-xs`
+                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+            }">
+            ${unit.short}: ${unit.title}
+          </button>
+        `;
+        container.insertAdjacentHTML("beforeend", btn);
+      }
+    }
+
+    function selectUnit(unitVal) {
+      state.selectedUnit = unitVal;
+      state.quizIndex = 0;
+      state.currentAnswered = false;
+      state.hintVisible = false;
+      state.reviewingMissed = false;
+      renderUnitFilters();
+      renderTables();
+      renderQuiz();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      const tablesSec = document.getElementById("module-tables");
+      const examSec = document.getElementById("module-exam");
+      const btnTables = document.getElementById("tab-btn-tables");
+      const btnExam = document.getElementById("tab-btn-exam");
+
+      if (tabName === "tables") {
+        tablesSec.classList.remove("hidden");
+        examSec.classList.add("hidden");
+        btnTables.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition cursor-pointer bg-white text-indigo-700 shadow-sm";
+        btnExam.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition cursor-pointer text-slate-600 hover:text-slate-900";
+      } else {
+        tablesSec.classList.add("hidden");
+        examSec.classList.remove("hidden");
+        btnExam.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition cursor-pointer bg-white text-indigo-700 shadow-sm";
+        btnTables.className = "flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition cursor-pointer text-slate-600 hover:text-slate-900";
+        renderQuiz();
+      }
+    }
+
+    // =========================================================================
+    // 9. MODULE 1: HEAD-TO-HEAD COMPARISON TABLES & ACTIVE RECALL
+    // =========================================================================
+    function setRecallMode(enabled) {
+      state.recallMode = enabled;
+      const btnStudy = document.getElementById("btn-mode-study");
+      const btnRecall = document.getElementById("btn-mode-recall");
+      const tip = document.getElementById("recall-tip");
+
+      if (enabled) {
+        btnRecall.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow-sm";
+        btnStudy.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:text-slate-900";
+        tip.classList.remove("hidden");
+      } else {
+        btnStudy.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-white text-indigo-700 shadow-sm";
+        btnRecall.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:text-slate-900";
+        tip.classList.add("hidden");
+      }
+      renderTables();
+    }
+
+    function toggleCellBlur(cellEl) {
+      if (!state.recallMode) return;
+      cellEl.classList.toggle("recall-blurred");
+    }
+
+    function revealTableCells(tableId) {
+      const card = document.getElementById(`card-${tableId}`);
+      if (!card) return;
+      card.querySelectorAll(".recall-cell").forEach(el => el.classList.remove("recall-blurred"));
+    }
+
+    function resetAllBlurs() {
+      if (!state.recallMode) return;
+      document.querySelectorAll(".recall-cell").forEach(el => el.classList.add("recall-blurred"));
+      showToast("All comparison cells re-blurred for active recall!", "info");
+    }
+
+    function renderTables() {
+      const container = document.getElementById("tables-container");
+      container.innerHTML = "";
+
+      const filtered = state.selectedUnit === "all"
+        ? COMPARISON_TABLES
+        : COMPARISON_TABLES.filter(t => t.unit === state.selectedUnit);
+
+      filtered.forEach(table => {
+        const unit = UNITS[table.unit];
+        const isMastered = Boolean(state.answeredCorrectly[`match-${table.id}`]);
+
+        const headerCols = table.columns.map(col => `
+          <th class="px-4 py-3 text-left text-xs sm:text-sm font-extrabold text-slate-900 border-b border-slate-200 min-w-[200px]">
+            ${col}
+          </th>
+        `).join("");
+
+        const bodyRows = table.rows.map((row, rIdx) => {
+          const cells = row.values.map(val => `
+            <td class="px-4 py-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed align-top border-b border-slate-100">
+              <div onclick="toggleCellBlur(this)"
+                class="recall-cell rounded-lg p-1 -m-1 ${state.recallMode ? "recall-blurred bg-slate-100/70" : ""}"
+                title="${state.recallMode ? "Click to reveal or hide" : ""}">
+                ${val}
+              </div>
+            </td>
+          `).join("");
+
+          return `
+            <tr class="${rIdx % 2 === 0 ? "bg-white" : "bg-slate-50/50"}">
+              <td class="px-4 py-3.5 text-xs sm:text-sm font-bold text-slate-900 align-top border-b border-slate-100 bg-slate-50/80 w-40 sm:w-48">
+                ${row.label}
+              </td>
+              ${cells}
+            </tr>
+          `;
+        }).join("");
+
+        const cardHtml = `
+          <article id="card-${table.id}" class="bg-white rounded-2xl border ${unit.border} shadow-sm overflow-hidden">
+            <!-- Card Header -->
+            <div class="px-5 py-4 ${unit.headerBg} border-b ${unit.border} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${unit.badgeBg} ${unit.badgeText}">
+                    ${unit.short} • ${unit.dates}
+                  </span>
+                  ${isMastered ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✓ Table Tested</span>` : ""}
+                </div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${table.title}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-0.5">${table.subtitle}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${state.recallMode ? `
+                  <button type="button" onclick="revealTableCells('${table.id}')"
+                    class="px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+                    Reveal Table
+                  </button>
+                ` : ""}
+                <button type="button" onclick="openMatchModal('${table.id}')"
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs transition cursor-pointer flex items-center gap-1.5">
+                  ⚡ Test This Table
+                </button>
+              </div>
+            </div>
+
+            <!-- Responsive Table -->
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full border-collapse">
+                <thead>
+                  <tr class="bg-slate-50">
+                    <th class="px-4 py-3 text-left text-xs font-extrabold uppercase tracking-wider text-slate-500 border-b border-slate-200 w-40 sm:w-48">
+                      Category
+                    </th>
+                    ${headerCols}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${bodyRows}
+                </tbody>
+              </table>
+            </div>
+          </article>
+        `;
+
+        container.insertAdjacentHTML("beforeend", cardHtml);
+      });
+    }
+
+    // =========================================================================
+    // 10. QUICK-CHECK MATCH GAME MODAL ("TEST THIS TABLE")
+    // =========================================================================
+    function openMatchModal(tableId) {
+      const table = COMPARISON_TABLES.find(t => t.id === tableId);
+      if (!table) return;
+
+      state.activeMatch = {
+        table: table,
+        index: 0,
+        correctCount: 0,
+        answered: false
+      };
+
+      const unit = UNITS[table.unit];
+      const badge = document.getElementById("match-unit-badge");
+      badge.className = `text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${unit.badgeBg} ${unit.badgeText}`;
+      badge.textContent = `${unit.short} Quick-Check`;
+      document.getElementById("match-modal-title").textContent = table.title;
+
+      document.getElementById("match-modal").classList.remove("hidden");
+      renderMatchQuestion();
+    }
+
+    function closeMatchModal() {
+      document.getElementById("match-modal").classList.add("hidden");
+      state.activeMatch = null;
+    }
+
+    function renderMatchQuestion() {
+      const body = document.getElementById("match-modal-body");
+      const m = state.activeMatch;
+      if (!m) return;
+
+      const total = m.table.matchQuestions.length;
+
+      // Summary screen if finished
+      if (m.index >= total) {
+        const passed = m.correctCount >= Math.ceil(total * 0.75);
+        if (passed) {
+          state.answeredCorrectly[`match-${m.table.id}`] = m.table.unit;
+          saveState();
+          updateDashboard();
+          renderTables();
+        }
+        body.innerHTML = `
+          <div class="text-center space-y-4 py-3">
+            <div class="text-4xl">${passed ? "🏆" : "📚"}</div>
+            <h4 class="text-xl font-extrabold text-slate-900">
+              You scored ${m.correctCount} out of ${total}!
+            </h4>
+            <p class="text-sm text-slate-600">
+              ${passed
+                ? "Awesome work! This comparison table is now marked as mastered on your dashboard."
+                : "Good practice! Review the table once more or try again to lock in 75%+ mastery."}
+            </p>
+            <div class="flex items-center justify-center gap-3 pt-2">
+              <button type="button" onclick="openMatchModal('${m.table.id}')"
+                class="px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition cursor-pointer">
+                Try Again
+              </button>
+              <button type="button" onclick="closeMatchModal()"
+                class="px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">
+                Done
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = m.table.matchQuestions[m.index];
+      const optionsHtml = q.options.map((opt, idx) => `
+        <button type="button" id="match-opt-${idx}" onclick="answerMatchQuestion(${idx})"
+          class="w-full text-left px-4 py-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-sm font-bold text-slate-800 transition cursor-pointer">
+          ${opt}
+        </button>
+      `).join("");
+
+      body.innerHTML = `
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+          <span>Which one is it?</span>
+          <span>Question ${m.index + 1} of ${total}</span>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
+          “${q.prompt}”
+        </div>
+        <div class="grid grid-cols-1 gap-2.5">
+          ${optionsHtml}
+        </div>
+        <div id="match-feedback" class="hidden rounded-xl p-3.5 text-sm"></div>
+        <div id="match-next-wrap" class="hidden flex justify-end">
+          <button type="button" onclick="nextMatchQuestion()"
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">
+            ${m.index + 1 < total ? "Next Question →" : "See Results →"}
+          </button>
+        </div>
+      `;
+    }
+
+    function answerMatchQuestion(selectedIdx) {
+      const m = state.activeMatch;
+      if (!m || m.answered) return;
+      m.answered = true;
+
+      const q = m.table.matchQuestions[m.index];
+      const isCorrect = selectedIdx === q.answer;
+
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`match-opt-${idx}`);
+        if (!btn) return;
+        btn.disabled = true;
+        btn.classList.remove("hover:border-indigo-400", "hover:bg-indigo-50/50", "cursor-pointer");
+        if (idx === q.answer) {
+          btn.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-sm font-bold text-emerald-900";
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-sm font-bold text-rose-900";
+        } else {
+          btn.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-slate-100 bg-slate-50 text-sm font-semibold text-slate-400";
+        }
+      });
+
+      const fb = document.getElementById("match-feedback");
+      if (isCorrect) {
+        m.correctCount++;
+        state.score += 10;
+        state.streak++;
+        fb.className = "rounded-xl p-3.5 text-sm bg-emerald-50 border border-emerald-200 text-emerald-900";
+        fb.innerHTML = `<strong>✓ Correct! (+10 pts)</strong> ${q.explanation}`;
+      } else {
+        state.streak = 0;
+        fb.className = "rounded-xl p-3.5 text-sm bg-rose-50 border border-rose-200 text-rose-900";
+        fb.innerHTML = `<strong>✕ Not quite.</strong> ${q.explanation}`;
+      }
+      fb.classList.remove("hidden");
+      document.getElementById("match-next-wrap").classList.remove("hidden");
+
+      saveState();
+      updateDashboard();
+    }
+
+    function nextMatchQuestion() {
+      if (!state.activeMatch) return;
+      state.activeMatch.index++;
+      state.activeMatch.answered = false;
+      renderMatchQuestion();
+    }
+
+    // =========================================================================
+    // 11. MODULE 2: EXAM PREDICTIONS PANEL
+    // =========================================================================
+    function togglePredictions() {
+      const content = document.getElementById("predictions-content");
+      const chev = document.getElementById("predictions-chevron");
+      const isHidden = content.classList.contains("hidden");
+      if (isHidden) {
+        content.classList.remove("hidden");
+        chev.textContent = "Hide Guide ▲";
+      } else {
+        content.classList.add("hidden");
+        chev.textContent = "Show Guide ▼";
+      }
+    }
+
+    function renderPredictions() {
+      const grid = document.getElementById("predictions-grid");
+      grid.innerHTML = "";
+      EXAM_PREDICTIONS.forEach(pred => {
+        const unit = UNITS[pred.unit];
+        const vocabPills = pred.mustUseVocab.map(v => `
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+            ${v}
+          </span>
+        `).join("");
+
+        const card = `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${unit.badgeBg} ${unit.badgeText}">
+                ${pred.theme}
+              </span>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${pred.title}</h3>
+              <p class="text-xs text-slate-600 italic bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                “${pred.likelyPrompt}”
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${vocabPills}
+              </div>
+            </div>
+            <div class="text-xs text-indigo-800 bg-indigo-50/70 border border-indigo-100 rounded-xl p-2.5">
+              <strong>Pro Tip:</strong> ${pred.tip}
+            </div>
+          </div>
+        `;
+        grid.insertAdjacentHTML("beforeend", card);
+      });
+    }
+
+    // =========================================================================
+    // 12. MODULE 2: STIMULUS-BASED PRACTICE ENGINE
+    // =========================================================================
+    function getActiveQuestionList() {
+      if (state.reviewingMissed) {
+        return STIMULUS_QUESTIONS.filter(q => state.missedQuestionIds.includes(q.id));
+      }
+      if (state.selectedUnit === "all") {
+        return STIMULUS_QUESTIONS;
+      }
+      return STIMULUS_QUESTIONS.filter(q => q.unit === state.selectedUnit);
+    }
+
+    function updateMissedControls() {
+      const btnTop = document.getElementById("btn-review-missed-top");
+      const btnExit = document.getElementById("btn-exit-review");
+      const badgeCount = document.getElementById("missed-count-badge");
+      const modeBadge = document.getElementById("quiz-mode-badge");
+
+      badgeCount.textContent = state.missedQuestionIds.length;
+
+      if (state.reviewingMissed) {
+        btnTop.classList.add("hidden");
+        btnExit.classList.remove("hidden");
+        modeBadge.classList.remove("hidden");
+      } else {
+        btnExit.classList.add("hidden");
+        modeBadge.classList.add("hidden");
+        if (state.missedQuestionIds.length > 0) {
+          btnTop.classList.remove("hidden");
+        } else {
+          btnTop.classList.add("hidden");
+        }
+      }
+    }
+
+    function startMissedReview() {
+      if (state.missedQuestionIds.length === 0) {
+        showToast("You have no missed questions to review right now!", "success");
+        return;
+      }
+      state.reviewingMissed = true;
+      state.quizIndex = 0;
+      state.currentAnswered = false;
+      state.hintVisible = false;
+      renderQuiz();
+    }
+
+    function exitMissedReview() {
+      state.reviewingMissed = false;
+      state.quizIndex = 0;
+      state.currentAnswered = false;
+      state.hintVisible = false;
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      updateMissedControls();
+      const list = getActiveQuestionList();
+      const body = document.getElementById("quiz-body");
+      const summary = document.getElementById("quiz-summary");
+      const progressText = document.getElementById("quiz-progress-text");
+      const progressBar = document.getElementById("quiz-progress-bar");
+
+      if (list.length === 0) {
+        body.classList.add("hidden");
+        summary.classList.remove("hidden");
+        progressText.textContent = "Complete";
+        progressBar.style.width = "100%";
+        summary.innerHTML = `
+          <div class="text-4xl">🎉</div>
+          <h3 class="text-xl font-extrabold text-slate-900">All Missed Questions Cleared!</h3>
+          <p class="text-sm text-slate-600 max-w-md mx-auto">
+            You've corrected every question you previously missed. Head back to all questions or test your memory in the Comparison Tables.
+          </p>
+          <button type="button" onclick="exitMissedReview()"
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">
+            Return to Practice Set
+          </button>
+        `;
+        return;
+      }
+
+      // Show end-of-set summary
+      if (state.quizIndex >= list.length) {
+        body.classList.add("hidden");
+        summary.classList.remove("hidden");
+        progressText.textContent = `Completed ${list.length} of ${list.length}`;
+        progressBar.style.width = "100%";
+
+        const masteredInSet = list.filter(q => Boolean(state.answeredCorrectly[q.id])).length;
+        const missedInSet = state.missedQuestionIds.length;
+
+        summary.innerHTML = `
+          <div class="text-5xl">${masteredInSet === list.length ? "🏆" : "🌟"}</div>
+          <h3 class="text-2xl font-extrabold text-slate-900">Practice Set Complete!</h3>
+          <p class="text-sm sm:text-base text-slate-600 max-w-lg mx-auto">
+            You have mastered <strong>${masteredInSet} out of ${list.length}</strong> stimulus questions in this set.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            ${missedInSet > 0 ? `
+              <button type="button" onclick="startMissedReview()"
+                class="px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition cursor-pointer">
+                Review ${missedInSet} Missed Question${missedInSet > 1 ? "s" : ""}
+              </button>
+            ` : ""}
+            <button type="button" onclick="restartCurrentQuiz()"
+              class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">
+              Practice This Set Again
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Render active stimulus question
+      body.classList.remove("hidden");
+      summary.classList.add("hidden");
+
+      const q = list[state.quizIndex];
+      const unit = UNITS[q.unit];
+      progressText.textContent = `Question ${state.quizIndex + 1} of ${list.length}`;
+      progressBar.style.width = `${Math.round(((state.quizIndex) / list.length) * 100)}%`;
+
+      // Build stimulus block (text or mini data table)
+      let stimulusContentHtml = "";
+      if (q.stimulusTable) {
+        const ths = q.stimulusTable.headers.map(h => `<th class="px-3 py-2 text-left text-xs font-bold text-slate-700 border-b border-amber-200/80">${h}</th>`).join("");
+        const trs = q.stimulusTable.rows.map(r => `
+          <tr class="border-b border-amber-100 last:border-b-0">
+            ${r.map((cell, i) => `<td class="px-3 py-2 text-xs sm:text-sm ${i === 0 ? "font-bold text-slate-900" : "text-slate-700"}">${cell}</td>`).join("")}
+          </tr>
+        `).join("");
+        stimulusContentHtml = `
+          <div class="overflow-x-auto mt-2 rounded-xl border border-amber-200/80 bg-white">
+            <table class="w-full border-collapse">
+              <thead class="bg-amber-50/80"><tr>${ths}</tr></thead>
+              <tbody>${trs}</tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        stimulusContentHtml = `
+          <blockquote class="text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-line font-serif italic mt-2">
+            ${q.stimulusText}
+          </blockquote>
+        `;
+      }
+
+      const letters = ["A", "B", "C", "D"];
+      const optionsHtml = q.options.map((opt, idx) => `
+        <button type="button" id="quiz-opt-${idx}" onclick="selectQuizAnswer(${idx})"
+          class="w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition cursor-pointer flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-base font-medium text-slate-800 leading-snug">${opt}</span>
+        </button>
+      `).join("");
+
+      body.innerHTML = `
+        <!-- Metadata Badges -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${unit.badgeBg} ${unit.badgeText}">
+              ${unit.short}: ${unit.title}
+            </span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+              Skill: ${q.skill}
+            </span>
+          </div>
+          ${state.answeredCorrectly[q.id] ? `<span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">✓ Previously Mastered</span>` : ""}
+        </div>
+
+        <!-- Historical Stimulus Card -->
+        <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-amber-900/80 uppercase tracking-wider">
+            <span>📜 ${q.stimulusType}</span>
+            <span class="normal-case font-semibold text-amber-800">${q.stimulusSource}</span>
+          </div>
+          ${stimulusContentHtml}
+        </div>
+
+        <!-- Question Prompt + Hint Toggle -->
+        <div class="space-y-3">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+            ${q.question}
+          </h3>
+          <div>
+            <button id="btn-show-hint" type="button" onclick="toggleHint()"
+              class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition cursor-pointer">
+              💡 Show Hint
+            </button>
+            <div id="quiz-hint-box" class="hidden mt-2 text-xs sm:text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl p-3 animate-fade-in">
+              <strong>Hint:</strong> ${q.hint}
+            </div>
+          </div>
+        </div>
+
+        <!-- Answer Options -->
+        <div class="space-y-2.5">
+          ${optionsHtml}
+        </div>
+
+        <!-- Instant Feedback Box -->
+        <div id="quiz-feedback" class="hidden rounded-2xl p-4 sm:p-5 space-y-2 animate-fade-in"></div>
+
+        <!-- Navigation Controls -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button type="button" onclick="prevQuizQuestion()"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer ${state.quizIndex === 0 ? "invisible" : ""}">
+            ← Previous
+          </button>
+          <button id="btn-next-question" type="button" onclick="nextQuizQuestion()"
+            class="hidden px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs transition cursor-pointer">
+            ${state.quizIndex + 1 < list.length ? "Next Question →" : "Finish Set →"}
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleHint() {
+      const box = document.getElementById("quiz-hint-box");
+      const btn = document.getElementById("btn-show-hint");
+      if (!box || !btn) return;
+      state.hintVisible = !state.hintVisible;
+      if (state.hintVisible) {
+        box.classList.remove("hidden");
+        btn.textContent = "💡 Hide Hint";
+      } else {
+        box.classList.add("hidden");
+        btn.textContent = "💡 Show Hint";
+      }
+    }
+
+    function selectQuizAnswer(selectedIdx) {
+      if (state.currentAnswered) return;
+      const list = getActiveQuestionList();
+      const q = list[state.quizIndex];
+      if (!q) return;
+
+      state.currentAnswered = true;
+      const isCorrect = selectedIdx === q.correct;
+
+      // Style all option buttons
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`quiz-opt-${idx}`);
+        if (!btn) return;
+        btn.disabled = true;
+        btn.classList.remove("hover:border-indigo-400", "hover:bg-indigo-50/40", "cursor-pointer");
+        if (idx === q.correct) {
+          btn.className = "w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-start gap-3";
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = "w-full text-left p-4 rounded-xl border-2 border-rose-400 bg-rose-50 flex items-start gap-3";
+        } else {
+          btn.className = "w-full text-left p-4 rounded-xl border-2 border-slate-100 bg-slate-50/60 opacity-60 flex items-start gap-3";
+        }
+      });
+
+      // Update score, streak, mastery, and missed list
+      const fb = document.getElementById("quiz-feedback");
+      if (isCorrect) {
+        state.score += 20;
+        state.streak++;
+        state.answeredCorrectly[q.id] = q.unit;
+        // Remove from missed list if it was there
+        state.missedQuestionIds = state.missedQuestionIds.filter(id => id !== q.id);
+
+        fb.className = "rounded-2xl p-4 sm:p-5 space-y-1.5 bg-emerald-50 border border-emerald-200 text-emerald-950 animate-fade-in";
+        fb.innerHTML = `
+          <div class="font-extrabold text-sm sm:text-base text-emerald-800">✓ Correct! (+20 pts)</div>
+          <p class="text-xs sm:text-sm leading-relaxed"><strong>Why it's right:</strong> ${q.explanation}</p>
+          <p class="text-xs sm:text-sm leading-relaxed text-emerald-800/90"><strong>Watch out for distractors:</strong> ${q.distractorNote}</p>
+        `;
+      } else {
+        state.streak = 0;
+        if (!state.missedQuestionIds.includes(q.id)) {
+          state.missedQuestionIds.push(q.id);
+        }
+
+        fb.className = "rounded-2xl p-4 sm:p-5 space-y-1.5 bg-rose-50 border border-rose-200 text-rose-950 animate-fade-in";
+        fb.innerHTML = `
+          <div class="font-extrabold text-sm sm:text-base text-rose-800">✕ Not quite — added to your Missed Questions review!</div>
+          <p class="text-xs sm:text-sm leading-relaxed"><strong>Why the correct answer is right:</strong> ${q.explanation}</p>
+          <p class="text-xs sm:text-sm leading-relaxed text-rose-800/90"><strong>Common trap:</strong> ${q.distractorNote}</p>
+        `;
+      }
+      fb.classList.remove("hidden");
+      document.getElementById("btn-next-question").classList.remove("hidden");
+
+      saveState();
+      updateDashboard();
+      updateMissedControls();
+    }
+
+    function nextQuizQuestion() {
+      // If reviewing missed and the current question was just cleared, index stays same unless we passed end
+      const list = getActiveQuestionList();
+      if (state.reviewingMissed) {
+        if (state.quizIndex >= list.length) {
+          state.quizIndex = list.length;
+        }
+      } else {
+        state.quizIndex++;
+      }
+      state.currentAnswered = false;
+      state.hintVisible = false;
+      renderQuiz();
+    }
+
+    function prevQuizQuestion() {
+      if (state.quizIndex > 0) {
+        state.quizIndex--;
+        state.currentAnswered = false;
+        state.hintVisible = false;
+        renderQuiz();
+      }
+    }
+
+    function restartCurrentQuiz() {
+      state.quizIndex = 0;
+      state.currentAnswered = false;
+      state.hintVisible = false;
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // 13. RESET MODAL HANDLERS
+    // =========================================================================
+    document.getElementById("btn-open-reset").addEventListener("click", () => {
+      document.getElementById("reset-modal").classList.remove("hidden");
+    });
+
+    function closeResetModal() {
+      document.getElementById("reset-modal").classList.add("hidden");
+    }
+
+    function confirmResetProgress() {
+      state.score = 0;
+      state.streak = 0;
+      state.answeredCorrectly = {};
+      state.missedQuestionIds = [];
+      state.quizIndex = 0;
+      state.reviewingMissed = false;
+      state.currentAnswered = false;
+      state.hintVisible = false;
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        console.warn("Storage clear failed:", err);
+      }
+      closeResetModal();
+      updateDashboard();
+      renderTables();
+      renderQuiz();
+      showToast("Progress reset! Ready for a fresh study session.", "info");
+    }
+
+    // =========================================================================
+    // 14. INITIALIZE APPLICATION ON LOAD
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      updateDashboard();
+      renderUnitFilters();
+      renderTables();
+      renderPredictions();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
