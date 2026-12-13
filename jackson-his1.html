@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World History Foundations — Units 1–5 Practice</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            parchment: '#FAF7F2',
+            cream: '#F3EDE2',
+            ink: '#1E293B',
+            terracotta: {
+              50: '#FEF3F2',
+              100: '#FEE4E2',
+              500: '#D95D39',
+              600: '#C24B29',
+              700: '#9E3A1E',
+            },
+            sage: {
+              50: '#F2F9F5',
+              100: '#DFF2E7',
+              600: '#2E7D5B',
+              700: '#236347',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Gentle shake animation for wrong matching pairs */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.38s ease-in-out;
+    }
+
+    /* Smooth fade-in for cards and explanations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+
+    /* Hide scrollbar on horizontal unit pill bar while keeping scrollability */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- Globe / Book SVG Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+              World History Foundations
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">
+              Units 1–5 (c. 1200–1900) &bull; 47 Core Definitions &amp; Clarifier Questions
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Score & Progress Pill -->
+        <div id="liveStatsBar" class="flex items-center gap-3 bg-stone-100/90 border border-stone-200/80 rounded-xl px-3.5 py-2 self-start sm:self-auto">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Score</div>
+          <div id="liveScoreText" class="text-sm font-bold text-slate-900">0 / 0</div>
+          <span class="text-stone-300">|</span>
+          <div id="liveProgressText" class="text-xs sm:text-sm font-semibold text-amber-700">Ready</div>
+        </div>
+      </div>
+
+      <!-- Unit Filter Bar -->
+      <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="unitFilterBar" role="tablist" aria-label="Filter by History Unit">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Thin Animated Progress Line -->
+    <div class="w-full h-1 bg-stone-200/70">
+      <div id="topProgressBar" class="h-full bg-amber-600 transition-all duration-300 ease-out" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Practice Missed Banner (shown only when actively reviewing missed items) -->
+    <div id="missedModeBanner" class="hidden mb-4 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-sm font-medium animate-fade-up">
+      <div class="flex items-center gap-2">
+        <span>🎯</span>
+        <span id="missedBannerText">Reviewing Missed Items</span>
+      </div>
+      <button onclick="exitMissedReview()" class="text-xs font-bold uppercase tracking-wide text-amber-800 hover:text-amber-950 underline px-2 py-1">
+        Return to Full Set
+      </button>
+    </div>
+
+    <!-- Dynamic Content Container -->
+    <section id="appStage" class="bg-white rounded-3xl shadow-sm border border-stone-200/90 p-5 sm:p-8 min-h-[420px]">
+      <!-- Rendered dynamically by JS -->
+    </section>
+
+    <!-- Helpful Footer Tip -->
+    <footer class="mt-6 text-center text-xs text-slate-400">
+      Tip: Use keys <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">1</kbd>–<kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">4</kbd> to answer and <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">Enter</kbd> for the next question in quiz modes.
+    </footer>
+  </main>
+
+  <!-- ==================== JAVASCRIPT DATA & LOGIC ==================== -->
+  <script>
+    /* =========================================================================
+       1. UNIT METADATA
+       ========================================================================= */
+    const UNITS = [
+      { id: 'all', label: 'All Units', short: 'All Units', badgeBg: 'bg-slate-100 text-slate-700' },
+      { id: 1, label: 'Unit 1: Global Tapestry', short: 'Unit 1', dates: '1200–1450', badgeBg: 'bg-amber-100 text-amber-800' },
+      { id: 2, label: 'Unit 2: Networks of Exchange', short: 'Unit 2', dates: '1200–1450', badgeBg: 'bg-teal-100 text-teal-800' },
+      { id: 3, label: 'Unit 3: Gunpowder Empires', short: 'Unit 3', dates: '1450–1750', badgeBg: 'bg-rose-100 text-rose-800' },
+      { id: 4, label: 'Unit 4: Transoceanic', short: 'Unit 4', dates: '1450–1750', badgeBg: 'bg-sky-100 text-sky-800' },
+      { id: 5, label: 'Unit 5: Revolutions & Industry', short: 'Unit 5', dates: '1750–1900', badgeBg: 'bg-indigo-100 text-indigo-800' }
+    ];
+
+    /* =========================================================================
+       2. MODE 1 DATA: QUICK-FIRE MULTIPLE CHOICE (35 QUESTIONS — 7 PER UNIT)
+       ========================================================================= */
+    const MC_QUESTIONS = [
+      // --- UNIT 1 (7 Questions) ---
+      {
+        id: 'mc-1-1', unit: 1,
+        question: 'Which rigid Hindu social hierarchy determined a person\'s status and occupation by birth, helping maintain social order in South Asia?',
+        options: ['The Caste System', 'The Millet System', 'The Casta System', 'The Mit\'a System'],
+        answer: 'The Caste System',
+        explanation: 'The Hindu Caste System organized South Asian society by birth-determined rank and job without requiring a single centralized empire.'
+      },
+      {
+        id: 'mc-1-2', unit: 1,
+        question: 'What was the Delhi Sultanate in northern India?',
+        options: [
+          'An Islamic empire where a Muslim minority ruled a Hindu majority',
+          'A Buddhist sea-based empire controlling the Strait of Malacca',
+          'A Hindu kingdom that expelled all Muslim merchants from South Asia',
+          'A Mongol khanate that outlawed Indo-Islamic architecture'
+        ],
+        answer: 'An Islamic empire where a Muslim minority ruled a Hindu majority',
+        explanation: 'The Delhi Sultanate brought Islamic rule to northern India and blended Hindu and Islamic architecture and culture.'
+      },
+      {
+        id: 'mc-1-3', unit: 1,
+        question: 'How did the Southeast Asian kingdoms of Srivijaya and Majapahit grow wealthy?',
+        options: [
+          'By taxing merchant ships passing through the Strait of Malacca',
+          'By monopolizing the Trans-Saharan gold and salt trade',
+          'By conquering overland Silk Road cities across Central Asia',
+          'By exporting silver mined in the Andes Mountains'
+        ],
+        answer: 'By taxing merchant ships passing through the Strait of Malacca',
+        explanation: 'Srivijaya (Buddhist) and Majapahit (Hindu-Buddhist) were sea-based empires that profited from strategic maritime choke points.'
+      },
+      {
+        id: 'mc-1-4', unit: 1,
+        question: 'Which institution served as the main unifying political and cultural force across fragmented Western Europe during the Middle Ages?',
+        options: ['The Catholic Church', 'The Byzantine Senate', 'The Delhi Sultanate', 'The Dutch East India Company'],
+        answer: 'The Catholic Church',
+        explanation: 'While Western Europe was divided into small feudal kingdoms, the Catholic Church held vast wealth, crowned monarchs, and unified Christendom.'
+      },
+      {
+        id: 'mc-1-5', unit: 1,
+        question: 'Which empire preserved Roman law and Eastern Orthodox Christianity in Eastern Europe until its fall in 1453?',
+        options: ['The Byzantine Empire', 'The Ottoman Empire', 'The Safavid Empire', 'The Aztec Empire'],
+        answer: 'The Byzantine Empire',
+        explanation: 'Centered at Constantinople, the Byzantine Empire carried on Roman legal traditions and Eastern Orthodox Christianity until 1453.'
+      },
+      {
+        id: 'mc-1-6', unit: 1,
+        question: 'How did the Aztec Empire primarily govern and extract resources from the neighboring peoples it conquered?',
+        options: [
+          'Through a tribute system requiring taxes in goods and captives for human sacrifice',
+          'Through mandatory public road-building labor called the mit\'a',
+          'Through a decentralized feudal system of knights and serfs',
+          'Through joint-stock companies funded by Mesoamerican merchants'
+        ],
+        answer: 'Through a tribute system requiring taxes in goods and captives for human sacrifice',
+        explanation: 'Centered at Tenochtitlan, the Aztecs forced conquered regions to send regular tribute in luxury goods, food, and war captives.'
+      },
+      {
+        id: 'mc-1-7', unit: 1,
+        question: 'What was the Qhapaq Ñan in the Inca Empire?',
+        options: [
+          'An extensive mountain road system connecting the centralized Andean empire',
+          'A triangular sail used for navigating Pacific Ocean currents',
+          'A written law code modeled on Roman legal traditions',
+          'A sacred temple complex built in the middle of Lake Texcoco'
+        ],
+        answer: 'An extensive mountain road system connecting the centralized Andean empire',
+        explanation: 'The Qhapaq Ñan road network allowed Inca messengers, armies, and goods to move efficiently across the rugged Andes Mountains.'
+      },
+
+      // --- UNIT 2 (7 Questions) ---
+      {
+        id: 'mc-2-1', unit: 2,
+        question: 'What does the term "Pax Mongolica" refer to?',
+        options: [
+          'A period of stability and safety along the Silk Roads under Mongol rule',
+          'A peace treaty signed between Spain and Portugal in 1494',
+          'The truce between the Sunni Ottoman and Shia Safavid empires',
+          'A religious reform movement inside Buddhist monasteries'
+        ],
+        answer: 'A period of stability and safety along the Silk Roads under Mongol rule',
+        explanation: 'Pax Mongolica ("Mongol Peace") made overland trade from China to the Mediterranean safer, boosting commerce and cultural exchange.'
+      },
+      {
+        id: 'mc-2-2', unit: 2,
+        question: 'Which Silk Road innovations made long-distance overland commerce faster and more convenient?',
+        options: [
+          'Chinese paper money (flying cash), credit, and roadside inns (caravanserai)',
+          'Steam engines, railroads, and protective tariffs',
+          'Caravels, quadrants, and joint-stock charters',
+          'Plantation estates, chattel slavery, and triangular trade'
+        ],
+        answer: 'Chinese paper money (flying cash), credit, and roadside inns (caravanserai)',
+        explanation: 'Flying cash reduced the need to carry heavy coins, while caravanserai offered merchants safe lodging and water along trade routes.'
+      },
+      {
+        id: 'mc-2-3', unit: 2,
+        question: 'How did the Black Death (bubonic plague) of the 1340s affect Western European society?',
+        options: [
+          'Massive population loss created labor shortages that weakened feudalism',
+          'It strengthened serfdom by forcing peasants to work for lower wages',
+          'It ended all maritime trade across the Indian Ocean permanently',
+          'It convinced European monarchs to adopt the Hindu Caste System'
+        ],
+        answer: 'Massive population loss created labor shortages that weakened feudalism',
+        explanation: 'Killing 30–60% of Europe\'s population made surviving laborers scarce, giving peasants leverage to demand wages and freedom.'
+      },
+      {
+        id: 'mc-2-4', unit: 2,
+        question: 'Which two commodities formed the backbone of the Trans-Saharan trade network?',
+        options: ['West African gold and Saharan salt', 'Chinese silk and Indian black pepper', 'Andean silver and Caribbean sugar', 'British coal and Egyptian cotton'],
+        answer: 'West African gold and Saharan salt',
+        explanation: 'Berber merchants used Arabian camels and saddles to carry West African gold north and vital Saharan salt south.'
+      },
+      {
+        id: 'mc-2-5', unit: 2,
+        question: 'What was a major result of Mali Emperor Mansa Musa\'s 1324 hajj (pilgrimage) to Mecca?',
+        options: [
+          'His lavish spending flooded Egypt with gold and elevated Timbuktu as a center of Islamic learning',
+          'He signed a military alliance with the Byzantine Empire against the Mongols',
+          'He outlawed Islam across West Africa in favor of traditional religions',
+          'He established Portuguese trading posts along the Swahili Coast'
+        ],
+        answer: 'His lavish spending flooded Egypt with gold and elevated Timbuktu as a center of Islamic learning',
+        explanation: 'Mansa Musa\'s legendary wealth put Mali on world maps and drew Islamic scholars and architects to Timbuktu.'
+      },
+      {
+        id: 'mc-2-6', unit: 2,
+        question: 'How did Indian Ocean sailors rely on monsoon winds for maritime trade?',
+        options: [
+          'They timed voyages to match predictable seasonal wind shifts across the ocean',
+          'They built steamships to ignore wind directions completely',
+          'They sailed exclusively north-to-south along the Atlantic coast',
+          'They used camels to haul ships overland during winter months'
+        ],
+        answer: 'They timed voyages to match predictable seasonal wind shifts across the ocean',
+        explanation: 'Predictable seasonal monsoon winds allowed merchants to plan reliable round-trip voyages between East Africa, India, and Southeast Asia.'
+      },
+      {
+        id: 'mc-2-7', unit: 2,
+        question: 'What were diasporic merchant communities in the Indian Ocean network?',
+        options: [
+          'Foreign merchants who settled permanently in port cities, spreading faiths and blending cultures',
+          'Nomadic warriors who raided Silk Road caravans for tribute',
+          'Enslaved laborers forced onto sugar plantations in the Americas',
+          'Royal judges appointed by the Catholic Pope to govern Europe'
+        ],
+        answer: 'Foreign merchants who settled permanently in port cities, spreading faiths and blending cultures',
+        explanation: 'Settled merchant communities in ports like Malacca and Kilwa spread Islam, Hinduism, and Buddhism peacefully and helped create blended languages like Swahili.'
+      },
+
+      // --- UNIT 3 (7 Questions) ---
+      {
+        id: 'mc-3-1', unit: 3,
+        question: 'What major historical event occurred in 1453 under Ottoman Sultan Mehmed II?',
+        options: [
+          'The Ottomans used massive cannons to capture Constantinople, ending the Byzantine Empire',
+          'The Safavid Empire conquered Delhi and established Shia Islam in India',
+          'The Treaty of Tordesillas divided the Americas between Spain and Portugal',
+          'Akbar the Great abolished the jizya tax across the Mughal Empire'
+        ],
+        answer: 'The Ottomans used massive cannons to capture Constantinople, ending the Byzantine Empire',
+        explanation: 'Mehmed II\'s gunpowder artillery breached Constantinople\'s walls in 1453, transforming the city into the Ottoman capital of Istanbul.'
+      },
+      {
+        id: 'mc-3-2', unit: 3,
+        question: 'What was the Ottoman "devshirme" system?',
+        options: [
+          'A "blood tax" recruiting Christian boys from the Balkans to serve as elite soldiers or officials',
+          'A network of roadside inns built to protect Silk Road merchants',
+          'A mandatory agricultural labor tax used in the Inca Andes',
+          'A joint-stock charter granting monopoly rights over the spice trade'
+        ],
+        answer: 'A "blood tax" recruiting Christian boys from the Balkans to serve as elite soldiers or officials',
+        explanation: 'Through devshirme, the Ottoman state converted recruited Christian boys to Islam and trained them to be loyal solely to the Sultan.'
+      },
+      {
+        id: 'mc-3-3', unit: 3,
+        question: 'Who were the Janissaries in the Ottoman Empire?',
+        options: [
+          'Elite infantry soldiers trained through the devshirme system and armed with muskets',
+          'Local Hindu tax collectors who funded the Mughal treasury',
+          'European merchants living in fortified Portuguese ports',
+          'Peasant laborers bound to medieval European manors'
+        ],
+        answer: 'Elite infantry soldiers trained through the devshirme system and armed with muskets',
+        explanation: 'The Janissaries formed the disciplined, gunpowder-armed core of the Ottoman army and answered directly to the Sultan.'
+      },
+      {
+        id: 'mc-3-4', unit: 3,
+        question: 'How did the Ottoman Millet System manage religious minorities such as Christians and Jews?',
+        options: [
+          'It allowed them to govern their own communities under their own laws in exchange for loyalty and the jizya tax',
+          'It forced all non-Muslims to convert immediately or leave the empire',
+          'It banned minorities from owning property or practicing trade',
+          'It placed them at the top of the imperial government above the Sultan'
+        ],
+        answer: 'It allowed them to govern their own communities under their own laws in exchange for loyalty and the jizya tax',
+        explanation: 'The Millet System reduced rebellion by granting religious communities local autonomy while collecting the jizya tax.'
+      },
+      {
+        id: 'mc-3-5', unit: 3,
+        question: 'What religious policy defined the Safavid Empire in Persia (modern Iran)?',
+        options: [
+          'Establishing Twelver Shi\'ism as the mandatory state religion',
+          'Abolishing all taxes on Hindu and Christian subjects',
+          'Adopting Eastern Orthodox Christianity to ally with Europe',
+          'Promoting Sunni Islam to unite peacefully with the Ottomans'
+        ],
+        answer: 'Establishing Twelver Shi\'ism as the mandatory state religion',
+        explanation: 'Making Twelver Shi\'ism mandatory forged a distinct Persian identity and fueled a fierce rivalry with the neighboring Sunni Ottomans.'
+      },
+      {
+        id: 'mc-3-6', unit: 3,
+        question: 'Who were the "zamindars" in the Mughal Empire?',
+        options: [
+          'Local tax officials who collected revenue from peasants to fund the state',
+          'Portuguese naval captains who taxed Indian Ocean spice ships',
+          'Shia religious scholars who advised the Safavid Shah',
+          'Mystical Sufi poets who spread Islam across Southeast Asia'
+        ],
+        answer: 'Local tax officials who collected revenue from peasants to fund the state',
+        explanation: 'Mughal rulers relied on zamindars to gather agricultural taxes across India\'s vast, diverse territories.'
+      },
+      {
+        id: 'mc-3-7', unit: 3,
+        question: 'Why did the Mughal Empire face major internal revolts under the later ruler Aurangzeb?',
+        options: [
+          'He reversed Akbar\'s religious tolerance and reinstated harsh policies against the Hindu majority',
+          'He gave away the empire\'s gunpowder weapons to the Portuguese',
+          'He abolished all taxes, leaving the Mughal army unpaid',
+          'He forced Mughal subjects to relocate to Persia'
+        ],
+        answer: 'He reversed Akbar\'s religious tolerance and reinstated harsh policies against the Hindu majority',
+        explanation: 'Unlike Akbar, Aurangzeb reinstated the jizya tax and cracked down on Hindu practices, sparking widespread resistance.'
+      },
+
+      // --- UNIT 4 (7 Questions) ---
+      {
+        id: 'mc-4-1', unit: 4,
+        question: 'Which maritime innovations enabled European sailors to make open-ocean voyages after 1450?',
+        options: [
+          'Caravel and fluyt ships, the astrolabe, the quadrant, and improved star charts',
+          'Camel saddles, caravanserai, and flying cash',
+          'Steam locomotives, ironclad warships, and telegraph lines',
+          'Heavy bronze cannons and Janissary infantry formations'
+        ],
+        answer: 'Caravel and fluyt ships, the astrolabe, the quadrant, and improved star charts',
+        explanation: 'Agile caravels, cargo-heavy Dutch fluyts, and latitude-measuring quadrants made transoceanic exploration practical.'
+      },
+      {
+        id: 'mc-4-2', unit: 4,
+        question: 'What did the Treaty of Tordesillas (1494) accomplish?',
+        options: [
+          'It was a papal agreement dividing newly explored non-European lands between Spain and Portugal',
+          'It ended the rivalry between the Ottoman and Safavid empires',
+          'It officially abolished the transatlantic slave trade in Europe',
+          'It granted the Dutch East India Company exclusive rights to trade in Japan'
+        ],
+        answer: 'It was a papal agreement dividing newly explored non-European lands between Spain and Portugal',
+        explanation: 'The treaty drew a vertical line giving Spain claim to lands west of it (most of the Americas) and Portugal lands to the east (Brazil and African/Asian routes).'
+      },
+      {
+        id: 'mc-4-3', unit: 4,
+        question: 'How did Portugal\'s "Trading Post Empire" operate in the Indian Ocean?',
+        options: [
+          'Portugal seized strategic fortified ports to tax spice merchants rather than conquering huge inland territories',
+          'Portugal conquered all of China and India using massive land armies',
+          'Portugal peacefully shared all spice profits equally with Arab and Indian sailors',
+          'Portugal built railroads across Africa to bypass ocean travel'
+        ],
+        answer: 'Portugal seized strategic fortified ports to tax spice merchants rather than conquering huge inland territories',
+        explanation: 'By controlling fortified coastal choke points, Portugal forced passing merchant ships to pay duties and buy passes.'
+      },
+      {
+        id: 'mc-4-4', unit: 4,
+        question: 'Why was the Dutch East India Company (VOC) historically significant?',
+        options: [
+          'It was the first joint-stock megacorporation with government power to wage war and monopolize the spice trade',
+          'It was a labor union created by Dutch factory workers to win shorter hours',
+          'It was a religious order sent by the Pope to convert Southeast Asia',
+          'It was an overland caravan guild operating along the Silk Roads'
+        ],
+        answer: 'It was the first joint-stock megacorporation with government power to wage war and monopolize the spice trade',
+        explanation: 'Investors bought VOC shares to spread financial risk, while the company used military and treaty powers to dominate Indonesian spices.'
+      },
+      {
+        id: 'mc-4-5', unit: 4,
+        question: 'What were the two major demographic impacts of the Columbian Exchange?',
+        options: [
+          'European diseases killed up to 90% of Indigenous Americans, while American crops fueled population booms in Afro-Eurasia',
+          'American diseases wiped out Europe, while European wheat caused famine in China',
+          'Both hemispheres experienced identical population declines from malaria',
+          'Population stayed flat worldwide because few crops survived ocean travel'
+        ],
+        answer: 'European diseases killed up to 90% of Indigenous Americans, while American crops fueled population booms in Afro-Eurasia',
+        explanation: 'Smallpox and measles devastated Indigenous populations, while calorie-dense potatoes, maize, and cassava expanded populations in Europe, Africa, and China.'
+      },
+      {
+        id: 'mc-4-6', unit: 4,
+        question: 'What was the "Middle Passage" within the Atlantic Triangular Trade?',
+        options: [
+          'The brutal ocean voyage transporting enslaved Africans across the Atlantic to American plantations',
+          'The overland trade route connecting Timbuktu to Cairo across the Sahara',
+          'The narrow sea lane between Sumatra and the Malay Peninsula',
+          'The final leg carrying European manufactured goods from London to West Africa'
+        ],
+        answer: 'The brutal ocean voyage transporting enslaved Africans across the Atlantic to American plantations',
+        explanation: 'The Middle Passage subjected millions of enslaved Africans to horrific, deadly conditions en route to cash-crop plantations.'
+      },
+      {
+        id: 'mc-4-7', unit: 4,
+        question: 'In New Spain\'s Casta System, who were the "Mestizos"?',
+        options: [
+          'People of mixed European and Indigenous American ancestry',
+          'Spaniards born in Spain who held the highest colonial offices',
+          'People of pure Spanish descent born in the Americas',
+          'European indentured servants who completed their labor contracts'
+        ],
+        answer: 'People of mixed European and Indigenous American ancestry',
+        explanation: 'New Spain\'s racial hierarchy placed Peninsulares and Criollos at the top, followed by Mestizos, Indigenous peoples, and enslaved Africans.'
+      },
+
+      // --- UNIT 5 (7 Questions) ---
+      {
+        id: 'mc-5-1', unit: 5,
+        question: 'Which social class strongly backed 19th-century Liberalism, constitutional limits, and expanded voting rights?',
+        options: ['The bourgeoisie (rising middle class)', 'The traditional landed aristocracy', 'Medieval feudal serfs', 'Spanish Peninsulares'],
+        answer: 'The bourgeoisie (rising middle class)',
+        explanation: 'The growing middle class (bourgeoisie) favored Liberal ideals like individual rights, representative republics, and limits on monarchs.'
+      },
+      {
+        id: 'mc-5-2', unit: 5,
+        question: 'How did ethnic nationalism reshape Europe\'s political map in the 1800s?',
+        options: [
+          'It united people sharing a common language and heritage into modern nation-states like Germany and Italy',
+          'It restored the medieval Catholic Church as the ruler of all European kingdoms',
+          'It eliminated national borders to form a single global empire',
+          'It forced industrial countries to return to small agricultural manors'
+        ],
+        answer: 'It united people sharing a common language and heritage into modern nation-states like Germany and Italy',
+        explanation: 'Ethnic nationalism inspired movements that toppled older dynastic empires and unified fragmented regions into nation-states.'
+      },
+      {
+        id: 'mc-5-3', unit: 5,
+        question: 'What was the goal of the Abolition movement in the 18th and 19th centuries?',
+        options: [
+          'To outlaw the transatlantic slave trade and end chattel slavery',
+          'To eliminate protective tariffs on British machine-made textiles',
+          'To ban steam engines and railroads from industrial cities',
+          'To end the Ottoman Millet System in the Balkans'
+        ],
+        answer: 'To outlaw the transatlantic slave trade and end chattel slavery',
+        explanation: 'Driven by Enlightenment ideals, enslaved resistance, and economic shifts, abolitionists campaigned to legally end slavery.'
+      },
+      {
+        id: 'mc-5-4', unit: 5,
+        question: 'Why did the Industrial Revolution begin in late-1700s Britain?',
+        options: [
+          'Britain had abundant coal and iron, navigable rivers, investment capital, and access to colonial raw materials',
+          'Britain was the only European country with a tropical plantation climate',
+          'Britain had no urban population and relied entirely on peasant serfdom',
+          'Britain conquered the Silk Roads and imported Chinese factories'
+        ],
+        answer: 'Britain had abundant coal and iron, navigable rivers, investment capital, and access to colonial raw materials',
+        explanation: 'Britain\'s geographic resources, financial institutions, and overseas empire created ideal conditions for coal-powered mechanization.'
+      },
+      {
+        id: 'mc-5-5', unit: 5,
+        question: 'What caused the "deindustrialization" of traditional manufacturing economies like India and Egypt?',
+        options: [
+          'Western nations used protective tariffs and flooded global markets with cheap, machine-made textiles',
+          'Indian and Egyptian artisans voluntarily abandoned textile making for gold mining',
+          'The Black Death wiped out all factory workers in South Asia',
+          'Railroads were banned across Asia and North Africa'
+        ],
+        answer: 'Western nations used protective tariffs and flooded global markets with cheap, machine-made textiles',
+        explanation: 'Cheap British factory cloth and unequal trade tariffs undercut local handloom producers, shrinking domestic manufacturing.'
+      },
+      {
+        id: 'mc-5-6', unit: 5,
+        question: 'In industrial society, who made up the "proletariat"?',
+        options: [
+          'The urban working class who earned wages in factories, often enduring long hours and unsafe conditions',
+          'Wealthy factory owners who controlled joint-stock companies',
+          'Conservative monarchs who defended traditional aristocratic privileges',
+          'Independent merchants sailing along the Swahili Coast'
+        ],
+        answer: 'The urban working class who earned wages in factories, often enduring long hours and unsafe conditions',
+        explanation: 'Millions migrated to cities to become proletariat wage laborers, facing poverty, child labor, and dangerous factory floors.'
+      },
+      {
+        id: 'mc-5-7', unit: 5,
+        question: 'How did industrial workers use "labor unions" and "collective bargaining"?',
+        options: [
+          'They organized together to negotiate with employers for higher wages, shorter hours, and safer workplaces',
+          'They pooled money to purchase colonial spice monopolies in Indonesia',
+          'They petitioned kings to restore medieval manorialism',
+          'They created protective tariffs to tax imported food'
+        ],
+        answer: 'They organized together to negotiate with employers for higher wages, shorter hours, and safer workplaces',
+        explanation: 'Growing worker solidarity (class-consciousness) led laborers to form unions and bargain as a group rather than alone.'
+      }
+    ];
+
+    /* =========================================================================
+       3. "DON'T MIX THESE UP!" CLARIFIER QUESTIONS (12 QUESTIONS)
+       ========================================================================= */
+    const CLARIFIER_QUESTIONS = [
+      {
+        id: 'cl-1', unit: 1,
+        pair: 'Feudalism vs. Manorialism',
+        question: 'Which statement accurately distinguishes European Feudalism from Manorialism?',
+        options: [
+          'Feudalism was the political/military exchange of land for loyalty; Manorialism was the economic system tying serfs to agricultural estates.',
+          'Feudalism was the economic system on peasant farms; Manorialism was the military alliance between knights and kings.',
+          'Feudalism existed only in the Byzantine Empire; Manorialism existed only in the Inca Empire.',
+          'Feudalism banned the Catholic Church from owning land; Manorialism required serfs to pay taxes in gold coins.'
+        ],
+        answer: 'Feudalism was the political/military exchange of land for loyalty; Manorialism was the economic system tying serfs to agricultural estates.',
+        explanation: 'Easy memory trick: Feudalism = Fighting/Politics (lords & knights), while Manorialism = Money/Economy on the Manor (serfs farming land).'
+      },
+      {
+        id: 'cl-2', unit: 1,
+        pair: 'Bhakti Movement vs. Sufism',
+        question: 'Both Bhakti and Sufism emphasized a personal, mystical bond with God—so what is the key difference between them?',
+        options: [
+          'Bhakti was a devotional movement within Hinduism, while Sufism was a mystical movement within Islam.',
+          'Bhakti was an Islamic military movement, while Sufism was a Buddhist monastic order.',
+          'Bhakti rejected all personal devotion, while Sufism enforced the rigid Hindu Caste System.',
+          'Bhakti spread only in Western Europe, while Sufism spread only in the Americas.'
+        ],
+        answer: 'Bhakti was a devotional movement within Hinduism, while Sufism was a mystical movement within Islam.',
+        explanation: 'Both movements made religion more personal and accessible across South and Southeast Asia, but Bhakti belongs to Hinduism and Sufism belongs to Islam.'
+      },
+      {
+        id: 'cl-3', unit: 1,
+        pair: 'Aztec Tribute vs. Inca Mit\'a',
+        question: 'How did the Aztec method of taxing subjects differ from the Inca Empire\'s method?',
+        options: [
+          'The Aztecs demanded tribute in goods and war captives, whereas the Incas required mandatory public labor service (mit\'a) on roads and terraces.',
+          'The Aztecs required road-building labor, whereas the Incas demanded human captives for Tenochtitlan.',
+          'The Aztecs collected taxes only in paper money, whereas the Incas used gold coins.',
+          'Neither empire taxed its subjects because both relied entirely on ocean trade.'
+        ],
+        answer: 'The Aztecs demanded tribute in goods and war captives, whereas the Incas required mandatory public labor service (mit\'a) on roads and terraces.',
+        explanation: 'Remember: Aztecs = Tribute (goods + captives for sacrifice); Incas = Mit\'a (public work crews building roads and terraces).'
+      },
+      {
+        id: 'cl-4', unit: 2,
+        pair: 'Silk Roads vs. Trans-Saharan Trade',
+        question: 'Which pairing correctly separates the Silk Roads from the Trans-Saharan trade network?',
+        options: [
+          'Silk Roads linked China to the Mediterranean via caravanserai under Pax Mongolica; Trans-Saharan linked West Africa to North Africa trading gold and salt via camels.',
+          'Silk Roads relied on monsoon winds and lateen sails; Trans-Saharan relied on Chinese paper money and gunpowder.',
+          'Silk Roads traded West African gold for Saharan salt; Trans-Saharan traded Chinese silk for porcelain.',
+          'Silk Roads were controlled by Mansa Musa; Trans-Saharan routes were policed by Chinggis Khan.'
+        ],
+        answer: 'Silk Roads linked China to the Mediterranean via caravanserai under Pax Mongolica; Trans-Saharan linked West Africa to North Africa trading gold and salt via camels.',
+        explanation: 'Both were overland trade networks, but the Silk Roads crossed Eurasia (silk, paper, Mongols) while Trans-Saharan crossed Africa\'s desert (gold, salt, camels, Mali).'
+      },
+      {
+        id: 'cl-5', unit: 2,
+        pair: 'Lateen Sail vs. Astrolabe',
+        question: 'Students often mix up Indian Ocean navigation tools. What is the difference between a lateen sail and an astrolabe?',
+        options: [
+          'A lateen sail is a triangular sail for tacking against wind; an astrolabe is an instrument that measures star positions to find latitude.',
+          'A lateen sail measures north-south magnetic direction; an astrolabe is a wooden rudder for steering.',
+          'A lateen sail is a star chart; an astrolabe is a square sail designed for calm lakes.',
+          'A lateen sail was used on camels in the Sahara; an astrolabe was used to weigh gold dust.'
+        ],
+        answer: 'A lateen sail is a triangular sail for tacking against wind; an astrolabe is an instrument that measures star positions to find latitude.',
+        explanation: 'Lateen = wind/sailing maneuverability; Astro-labe ("astro" = stars) = measuring star angles for latitude.'
+      },
+      {
+        id: 'cl-6', unit: 3,
+        pair: 'Sunni Ottomans vs. Shia Safavids',
+        question: 'What was the core religious difference fueling the bitter rivalry between the Ottoman and Safavid empires?',
+        options: [
+          'The Ottomans were Sunni Muslims, while the Safavids established Twelver Shi\'ism as Persia\'s mandatory state religion.',
+          'The Ottomans were Shia Muslims, while the Safavids were Eastern Orthodox Christians.',
+          'The Ottomans were Hindu rulers in India, while the Safavids were Sunni rulers in Anatolia.',
+          'The Ottomans banned Islam completely, while the Safavids promoted Buddhism.'
+        ],
+        answer: 'The Ottomans were Sunni Muslims, while the Safavids established Twelver Shi\'ism as Persia\'s mandatory state religion.',
+        explanation: 'Quick memory cue: S-S = Safavids were Shia (in Persia/Iran), while the neighboring Ottomans (and Mughals) were Sunni.'
+      },
+      {
+        id: 'cl-7', unit: 3,
+        pair: 'Devshirme / Janissaries vs. Millet System',
+        question: 'How did the Ottoman Devshirme system differ from the Millet System?',
+        options: [
+          'Devshirme forcibly recruited Christian boys to convert and serve the Sultan (like Janissaries); the Millet System let minority communities self-govern under their own laws.',
+          'Devshirme gave religious freedom to Jews; the Millet System drafted Muslim boys into the army.',
+          'Devshirme was a tax on spices; the Millet System was a network of gunpowder factories.',
+          'Both systems outlawed non-Muslims from living anywhere inside the Ottoman Empire.'
+        ],
+        answer: 'Devshirme forcibly recruited Christian boys to convert and serve the Sultan (like Janissaries); the Millet System let minority communities self-govern under their own laws.',
+        explanation: 'Devshirme = direct recruitment/conversion for imperial elite service; Millet = community autonomy in exchange for loyalty and the jizya tax.'
+      },
+      {
+        id: 'cl-8', unit: 3,
+        pair: 'Akbar the Great vs. Aurangzeb',
+        question: 'How did Mughal Emperor Akbar\'s religious approach contrast with that of later emperor Aurangzeb?',
+        options: [
+          'Akbar promoted tolerance by abolishing the jizya tax and marrying Hindu princesses; Aurangzeb reversed tolerance, sparking internal revolts.',
+          'Akbar persecuted the Hindu majority; Aurangzeb abolished the jizya tax to win Hindu loyalty.',
+          'Akbar converted the Mughal Empire to Shia Islam; Aurangzeb allied with the Portuguese.',
+          'Akbar abolished the zamindar tax collectors; Aurangzeb gave power to the British East India Company.'
+        ],
+        answer: 'Akbar promoted tolerance by abolishing the jizya tax and marrying Hindu princesses; Aurangzeb reversed tolerance, sparking internal revolts.',
+        explanation: 'Akbar = Acceptance & alliance with the Hindu majority; Aurangzeb = Abrupt reversal of tolerance, leading to rebellion.'
+      },
+      {
+        id: 'cl-9', unit: 4,
+        pair: 'Chattel Slavery vs. Indentured Servitude',
+        question: 'What is the fundamental legal difference between chattel slavery and indentured servitude in the Americas?',
+        options: [
+          'Chattel slavery defined enslaved Africans and their children as permanent property; indentured servants worked temporarily under a contract to pay off passage.',
+          'Chattel slavery lasted only seven years; indentured servitude was permanent and inherited by children.',
+          'Chattel slavery applied only to European migrants; indentured servitude applied only to Indigenous Americans.',
+          'There was no difference; both terms describe paid wage labor in British factories.'
+        ],
+        answer: 'Chattel slavery defined enslaved Africans and their children as permanent property; indentured servants worked temporarily under a contract to pay off passage.',
+        explanation: 'Indentured servitude was temporary contractual labor (mostly Europeans), whereas chattel slavery was lifelong, racialized, and inheritable.'
+      },
+      {
+        id: 'cl-10', unit: 4,
+        pair: 'Peninsulares vs. Criollos',
+        question: 'In New Spain\'s Casta System, how did Peninsulares differ from Criollos?',
+        options: [
+          'Peninsulares were Spaniards born in Spain (top rank); Criollos were people of Spanish descent born in the Americas (second rank).',
+          'Peninsulares were born in the Americas; Criollos were of mixed European and Indigenous ancestry.',
+          'Peninsulares were enslaved Africans; Criollos were Indigenous village leaders.',
+          'Peninsulares were Portuguese merchants; Criollos were Dutch VOC investors.'
+        ],
+        answer: 'Peninsulares were Spaniards born in Spain (top rank); Criollos were people of Spanish descent born in the Americas (second rank).',
+        explanation: 'Peninsulares came from the Iberian Peninsula (Spain) and held top colonial posts; Criollos had Spanish parents but were born in the Americas.'
+      },
+      {
+        id: 'cl-11', unit: 5,
+        pair: 'Liberalism vs. Conservatism',
+        question: 'In 19th-century Europe, how did Liberalism clash with Conservatism?',
+        options: [
+          'Liberalism pushed for individual rights, constitutions, and expanded voting; Conservatism defended traditional monarchies, aristocracies, and established churches.',
+          'Liberalism defended absolute kings and feudal serfdom; Conservatism demanded workers\' revolutions.',
+          'Liberalism opposed all elections; Conservatism championed the bourgeoisie middle class.',
+          'Liberalism sought to abolish factories; Conservatism sought to abolish all national borders.'
+        ],
+        answer: 'Liberalism pushed for individual rights, constitutions, and expanded voting; Conservatism defended traditional monarchies, aristocracies, and established churches.',
+        explanation: 'In the 1800s, Liberals wanted Enlightenment constitutional reforms and suffrage, while Conservatives wanted to preserve traditional royal/church order.'
+      },
+      {
+        id: 'cl-12', unit: 5,
+        pair: 'Industrial Capitalism vs. Socialism / Marxism',
+        question: 'What is the core economic disagreement between Industrial Capitalism and Socialism/Marxism?',
+        options: [
+          'Capitalism favors private ownership of factories for profit; Socialism argues workers/the community should own production and distribute wealth equally.',
+          'Capitalism requires government ownership of all farms; Socialism promotes unregulated private monopolies.',
+          'Capitalism was invented by Karl Marx; Socialism was invented by British factory owners.',
+          'Capitalism relies on the mit\'a labor tax; Socialism relies on the Triangle Trade.'
+        ],
+        answer: 'Capitalism favors private ownership of factories for profit; Socialism argues workers/the community should own production and distribute wealth equally.',
+        explanation: 'Capitalism = private owners & profit motive; Socialism = community/worker ownership (and Marx predicted a proletariat revolution against capitalism).'
+      }
+    ];
+
+    // Combine all 35 definition questions + 12 clarifier questions, ordered by Unit
+    const ALL_QUESTIONS = [...MC_QUESTIONS, ...CLARIFIER_QUESTIONS].sort((a, b) => a.unit - b.unit);
+
+    /* =========================================================================
+       4. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      activeUnit: 'all', // 'all' or 1..5
+      quiz: {
+        queue: [],
+        index: 0,
+        score: 0,
+        answered: 0,
+        locked: false,
+        missedIds: new Set(),
+        reviewingMissed: false,
+        finished: false
+      }
+    };
+
+    /* =========================================================================
+       5. UTILITY FUNCTIONS
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getUnitMeta(unitId) {
+      return UNITS.find(u => u.id === unitId) || UNITS[0];
+    }
+
+    function filterByUnit(items) {
+      if (state.activeUnit === 'all') return items;
+      return items.filter(item => item.unit === state.activeUnit);
+    }
+
+    /* =========================================================================
+       6. INITIALIZATION & NAVIGATION
+       ========================================================================= */
+    function init() {
+      renderUnitBar();
+      resetQuiz(false);
+      renderApp();
+      setupKeyboardShortcuts();
+    }
+
+    function renderUnitBar() {
+      const bar = document.getElementById('unitFilterBar');
+      bar.innerHTML = UNITS.map(u => {
+        const isActive = state.activeUnit === u.id;
+        const count = u.id === 'all'
+          ? ALL_QUESTIONS.length
+          : ALL_QUESTIONS.filter(q => q.unit === u.id).length;
+
+        return `
+          <button
+            onclick="selectUnit(${typeof u.id === 'string' ? `'${u.id}'` : u.id})"
+            role="tab"
+            aria-selected="${isActive}"
+            class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 shrink-0 border ${
+              isActive
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-slate-600 border-stone-200 hover:border-stone-300 hover:bg-stone-50'
+            }"
+          >
+            ${u.label} <span class="opacity-70 ml-0.5">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectUnit(unitId) {
+      if (state.activeUnit === unitId) return;
+      state.activeUnit = unitId;
+      renderUnitBar();
+      resetQuiz(false);
+      renderApp();
+    }
+
+    function renderApp() {
+      updateMissedBanner();
+      renderQuiz();
+      updateLiveHeaderStats();
+    }
+
+    function updateMissedBanner() {
+      const banner = document.getElementById('missedModeBanner');
+      const text = document.getElementById('missedBannerText');
+      if (state.quiz.reviewingMissed) {
+        banner.classList.remove('hidden');
+        text.textContent = `Practicing Missed Questions (${state.quiz.queue.length} item${state.quiz.queue.length === 1 ? '' : 's'})`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function exitMissedReview() {
+      resetQuiz(false);
+      renderApp();
+    }
+
+    function updateLiveHeaderStats() {
+      const scoreEl = document.getElementById('liveScoreText');
+      const progEl = document.getElementById('liveProgressText');
+      const barEl = document.getElementById('topProgressBar');
+
+      const qState = state.quiz;
+      const total = qState.queue.length;
+      scoreEl.textContent = `${qState.score} / ${qState.answered}`;
+
+      if (qState.finished) {
+        progEl.textContent = 'Completed';
+        barEl.style.width = '100%';
+      } else {
+        progEl.textContent = `Q ${Math.min(qState.index + 1, total)} of ${total}`;
+        const pct = total > 0 ? Math.round((qState.answered / total) * 100) : 0;
+        barEl.style.width = `${pct}%`;
+      }
+    }
+
+    /* =========================================================================
+       7. UNIFIED QUIZ ENGINE (DEFINITIONS + "DON'T MIX THESE UP!" CLARIFIERS)
+       ========================================================================= */
+    function buildQuestionQueue(shuffleQuestions = false) {
+      const filtered = filterByUnit(ALL_QUESTIONS);
+      const list = shuffleQuestions ? shuffleArray(filtered) : [...filtered];
+      return list.map(q => ({
+        ...q,
+        shuffledOptions: shuffleArray(q.options)
+      }));
+    }
+
+    function resetQuiz(shuffle = false) {
+      state.quiz = {
+        queue: buildQuestionQueue(shuffle),
+        index: 0,
+        score: 0,
+        answered: 0,
+        locked: false,
+        missedIds: new Set(),
+        reviewingMissed: false,
+        finished: false
+      };
+    }
+
+    function startQuizMissedReview() {
+      const missedSet = state.quiz.missedIds;
+      const missedItems = ALL_QUESTIONS.filter(q => missedSet.has(q.id));
+      if (missedItems.length === 0) return;
+
+      state.quiz = {
+        queue: missedItems.map(q => ({ ...q, shuffledOptions: shuffleArray(q.options) })),
+        index: 0,
+        score: 0,
+        answered: 0,
+        locked: false,
+        missedIds: new Set(),
+        reviewingMissed: true,
+        finished: false
+      };
+      renderApp();
+    }
+
+    function renderQuiz() {
+      const stage = document.getElementById('appStage');
+      const qState = state.quiz;
+
+      if (qState.finished) {
+        renderQuizSummary();
+        return;
+      }
+
+      const q = qState.queue[qState.index];
+      const unitMeta = getUnitMeta(q.unit);
+      const letters = ['A', 'B', 'C', 'D'];
+
+      stage.innerHTML = `
+        <div class="animate-fade-up">
+          <!-- Top Meta Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${unitMeta.badgeBg}">
+                ${unitMeta.label}
+              </span>
+              ${q.pair ? `
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                  ⚖️ Don't Mix Up: ${q.pair}
+                </span>
+              ` : ''}
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-semibold text-slate-400">
+                Question ${qState.index + 1} of ${qState.queue.length}
+              </span>
+              <button
+                onclick="resetQuiz(true); renderApp();"
+                title="Shuffle and restart this set"
+                class="text-xs font-semibold text-slate-500 hover:text-amber-700 bg-stone-100 hover:bg-amber-50 px-2.5 py-1 rounded-lg transition-colors"
+              >
+                🔀 Shuffle
+              </button>
+            </div>
+          </div>
+
+          <!-- Question Text -->
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-6">
+            ${q.question}
+          </h2>
+
+          <!-- Options Grid -->
+          <div class="space-y-3" id="quizOptionsContainer">
+            ${q.shuffledOptions.map((opt, idx) => `
+              <button
+                id="opt-btn-${idx}"
+                onclick="handleQuizAnswer(${idx})"
+                class="w-full text-left p-4 rounded-2xl border-2 border-stone-200 bg-white hover:border-amber-400 hover:bg-amber-50/40 transition-all duration-150 flex items-start gap-3.5 group focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+              >
+                <span class="w-7 h-7 rounded-lg bg-stone-100 group-hover:bg-amber-100 text-slate-700 group-hover:text-amber-800 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                  ${letters[idx]}
+                </span>
+                <span class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed flex-1">
+                  ${opt}
+                </span>
+                <span class="status-icon shrink-0 text-base font-bold hidden"></span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Instant Feedback & Explanation Box -->
+          <div id="quizFeedbackBox" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border animate-fade-up">
+            <div class="flex items-start gap-3">
+              <div id="feedbackIcon" class="text-xl shrink-0 mt-0.5"></div>
+              <div class="flex-1">
+                <div id="feedbackHeading" class="font-bold text-sm sm:text-base mb-1"></div>
+                <p id="feedbackExplanation" class="text-sm text-slate-700 leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next Button Row -->
+          <div id="quizNextRow" class="hidden mt-6 flex justify-end">
+            <button
+              id="quizNextBtn"
+              onclick="nextQuizQuestion()"
+              class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-sm transition-all flex items-center gap-2"
+            >
+              <span>${qState.index + 1 === qState.queue.length ? 'View Results' : 'Next Question'}</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleQuizAnswer(selectedIdx) {
+      const qState = state.quiz;
+      if (qState.locked) return;
+
+      qState.locked = true;
+      qState.answered += 1;
+
+      const q = qState.queue[qState.index];
+      const chosenText = q.shuffledOptions[selectedIdx];
+      const isCorrect = chosenText === q.answer;
+
+      if (isCorrect) {
+        qState.score += 1;
+      } else {
+        qState.missedIds.add(q.id);
+      }
+
+      // Style all option buttons
+      q.shuffledOptions.forEach((optText, idx) => {
+        const btn = document.getElementById(`opt-btn-${idx}`);
+        const badge = btn.querySelector('span:first-child');
+        const icon = btn.querySelector('.status-icon');
+        btn.disabled = true;
+        btn.classList.remove('hover:border-amber-400', 'hover:bg-amber-50/40');
+
+        if (optText === q.answer) {
+          btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/80 transition-all flex items-start gap-3.5';
+          badge.className = 'w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
+          icon.textContent = '✓';
+          icon.className = 'status-icon shrink-0 text-emerald-700 font-extrabold text-lg';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-rose-400 bg-rose-50/80 transition-all flex items-start gap-3.5 animate-shake';
+          badge.className = 'w-7 h-7 rounded-lg bg-rose-500 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
+          icon.textContent = '✕';
+          icon.className = 'status-icon shrink-0 text-rose-600 font-extrabold text-lg';
+        } else {
+          btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-stone-100 bg-stone-50/50 opacity-60 transition-all flex items-start gap-3.5';
+        }
+      });
+
+      // Populate Feedback Box
+      const fbBox = document.getElementById('quizFeedbackBox');
+      const fbIcon = document.getElementById('feedbackIcon');
+      const fbHeading = document.getElementById('feedbackHeading');
+      const fbExp = document.getElementById('feedbackExplanation');
+
+      fbBox.classList.remove('hidden');
+      if (isCorrect) {
+        fbBox.className = 'mt-6 p-4 sm:p-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 animate-fade-up';
+        fbIcon.textContent = '✅';
+        fbHeading.textContent = 'Spot on!';
+        fbHeading.className = 'font-bold text-sm sm:text-base mb-1 text-emerald-900';
+      } else {
+        fbBox.className = 'mt-6 p-4 sm:p-5 rounded-2xl border border-rose-200 bg-rose-50/60 animate-fade-up';
+        fbIcon.textContent = '💡';
+        fbHeading.textContent = 'Not quite — here\'s the key idea:';
+        fbHeading.className = 'font-bold text-sm sm:text-base mb-1 text-rose-900';
+      }
+      fbExp.textContent = q.explanation;
+
+      document.getElementById('quizNextRow').classList.remove('hidden');
+      updateLiveHeaderStats();
+    }
+
+    function nextQuizQuestion() {
+      const qState = state.quiz;
+      if (qState.index + 1 < qState.queue.length) {
+        qState.index += 1;
+        qState.locked = false;
+        renderQuiz();
+        updateLiveHeaderStats();
+      } else {
+        qState.finished = true;
+        renderQuizSummary();
+        updateLiveHeaderStats();
+      }
+    }
+
+    function renderQuizSummary() {
+      const stage = document.getElementById('appStage');
+      const qState = state.quiz;
+      const total = qState.queue.length;
+      const pct = total > 0 ? Math.round((qState.score / total) * 100) : 0;
+      const missedCount = qState.missedIds.size;
+
+      let emoji = '🌟';
+      let headline = 'Awesome Mastery!';
+      if (pct < 60) { emoji = '📚'; headline = 'Good Warm-Up — Keep Practicing!'; }
+      else if (pct < 85) { emoji = '👏'; headline = 'Solid Progress!'; }
+
+      stage.innerHTML = `
+        <div class="text-center py-6 sm:py-10 animate-fade-up max-w-lg mx-auto">
+          <div class="text-5xl mb-3">${emoji}</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">${headline}</h2>
+          <p class="text-slate-600 text-sm sm:text-base mb-6">
+            You answered <strong class="text-slate-900">${qState.score} out of ${total}</strong> questions correctly.
+          </p>
+
+          <!-- Big Score Card -->
+          <div class="grid grid-cols-2 gap-3 mb-8">
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Accuracy</div>
+              <div class="text-3xl font-extrabold ${pct >= 80 ? 'text-emerald-600' : pct >= 60 ? 'text-amber-600' : 'text-rose-600'}">${pct}%</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Missed</div>
+              <div class="text-3xl font-extrabold text-slate-800">${missedCount}</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            ${missedCount > 0 ? `
+              <button
+                onclick="startQuizMissedReview()"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+              >
+                🎯 Practice Missed Items (${missedCount})
+              </button>
+            ` : ''}
+            <button
+              onclick="resetQuiz(true); renderApp();"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+            >
+              🔄 Start Fresh Round
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       8. KEYBOARD SHORTCUTS (DESKTOP POLISH)
+       ========================================================================= */
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        const qState = state.quiz;
+        if (qState.finished) return;
+
+        if (!qState.locked) {
+          const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+          const idx = keyMap[e.key.toLowerCase()];
+          if (idx !== undefined && idx < qState.queue[qState.index].shuffledOptions.length) {
+            handleQuizAnswer(idx);
+          }
+        } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          nextQuizQuestion();
+        }
+      });
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
