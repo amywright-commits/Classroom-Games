@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World History: Odd One Out — Units 1–5</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Gentle shake animation for wrong tile selection */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.36s ease-in-out;
+    }
+
+    /* Smooth pop-in for puzzle cards and feedback */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.24s ease-out forwards;
+    }
+
+    /* Hide scrollbar on horizontal unit pill bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- Puzzle / Spark Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+              Odd One Out — Fast Puzzle Drill
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">
+              Units 1–5 (c. 1200–1900) &bull; Spot the 1 Term That Doesn't Belong
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Score & Streak Pill -->
+        <div class="flex items-center gap-3 bg-stone-100/90 border border-stone-200/80 rounded-xl px-3.5 py-2 self-start sm:self-auto">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Score</div>
+          <div id="liveScoreText" class="text-sm font-bold text-slate-900">0 / 0</div>
+          <span class="text-stone-300">|</span>
+          <div id="liveStreakText" class="text-xs sm:text-sm font-bold text-indigo-700">🔥 0 Streak</div>
+        </div>
+      </div>
+
+      <!-- Unit Filter Bar -->
+      <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="unitFilterBar" role="tablist" aria-label="Filter by History Unit">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Thin Animated Progress Bar -->
+    <div class="w-full h-1 bg-stone-200/70">
+      <div id="topProgressBar" class="h-full bg-indigo-600 transition-all duration-300 ease-out" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Reviewing Missed Banner -->
+    <div id="missedModeBanner" class="hidden mb-4 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-sm font-medium animate-fade-up">
+      <div class="flex items-center gap-2">
+        <span>🎯</span>
+        <span id="missedBannerText">Practicing Missed Puzzles</span>
+      </div>
+      <button onclick="resetGame(false)" class="text-xs font-bold uppercase tracking-wide text-amber-800 hover:text-amber-950 underline px-2 py-1">
+        Return to Full Set
+      </button>
+    </div>
+
+    <!-- Dynamic Puzzle Card -->
+    <section id="appStage" class="bg-white rounded-3xl shadow-sm border border-stone-200/90 p-5 sm:p-8 min-h-[420px]">
+      <!-- Rendered dynamically by JS -->
+    </section>
+
+    <!-- Helpful Footer Tip -->
+    <footer class="mt-6 text-center text-xs text-slate-400">
+      Tip: Press <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">1</kbd>–<kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">4</kbd> to pick a tile and <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">Enter</kbd> for the next puzzle.
+    </footer>
+  </main>
+
+  <!-- ==================== JAVASCRIPT DATA & LOGIC ==================== -->
+  <script>
+    /* =========================================================================
+       1. UNIT METADATA
+       ========================================================================= */
+    const UNITS = [
+      { id: 'all', label: 'All Units', badgeBg: 'bg-slate-100 text-slate-700' },
+      { id: 1, label: 'Unit 1: Global Tapestry', badgeBg: 'bg-amber-100 text-amber-800' },
+      { id: 2, label: 'Unit 2: Networks of Exchange', badgeBg: 'bg-teal-100 text-teal-800' },
+      { id: 3, label: 'Unit 3: Gunpowder Empires', badgeBg: 'bg-rose-100 text-rose-800' },
+      { id: 4, label: 'Unit 4: Transoceanic', badgeBg: 'bg-sky-100 text-sky-800' },
+      { id: 5, label: 'Unit 5: Revolutions & Industry', badgeBg: 'bg-indigo-100 text-indigo-800' }
+    ];
+
+    /* =========================================================================
+       2. PUZZLE BANK (25 ODD-ONE-OUT PUZZLES — 5 PER UNIT)
+       ========================================================================= */
+    const PUZZLES = [
+      // --- UNIT 1: THE GLOBAL TAPESTRY (5 Puzzles) ---
+      {
+        id: 'ooo-1-1', unit: 1,
+        items: ['Hindu Caste System', 'Bhakti Movement', 'Delhi Sultanate', 'Feudalism'],
+        odd: 'Feudalism',
+        groupLabel: 'South Asian Society & Rule',
+        whyOdd: 'Feudalism was the political/military system of Medieval Europe; the other three shaped religion and power in South Asia.'
+      },
+      {
+        id: 'ooo-1-2', unit: 1,
+        items: ['Feudalism', 'Manorialism', 'Catholic Church', 'Inca Mit\'a System'],
+        odd: 'Inca Mit\'a System',
+        groupLabel: 'Medieval Western Europe',
+        whyOdd: 'The mit\'a was a mandatory public labor system in the Inca Andes; the other three were pillars of Medieval Western Europe.'
+      },
+      {
+        id: 'ooo-1-3', unit: 1,
+        items: ['Srivijaya', 'Majapahit', 'Strait of Malacca', 'Tenochtitlan'],
+        odd: 'Tenochtitlan',
+        groupLabel: 'Southeast Asian Sea-Based Trade',
+        whyOdd: 'Tenochtitlan was the Aztec capital in Mesoamerica; Srivijaya and Majapahit were Southeast Asian empires that taxed ships in the Strait of Malacca.'
+      },
+      {
+        id: 'ooo-1-4', unit: 1,
+        items: ['Qhapaq Ñan Roads', 'Mit\'a Labor System', 'Andean Mountain Terraces', 'Human Sacrifice Tribute'],
+        odd: 'Human Sacrifice Tribute',
+        groupLabel: 'Inca Empire (Andes)',
+        whyOdd: 'Demanding war captives for state-sponsored human sacrifice was an Aztec practice in Mesoamerica; the other three belong to the Inca Empire.'
+      },
+      {
+        id: 'ooo-1-5', unit: 1,
+        items: ['Bhakti Movement', 'Sufism', 'Delhi Sultanate', 'Byzantine Empire'],
+        odd: 'Byzantine Empire',
+        groupLabel: 'South & Southeast Asian Faiths',
+        whyOdd: 'The Byzantine Empire preserved Roman law and Eastern Orthodox Christianity in Eastern Europe; the other three shaped Hindu and Islamic life in South Asia.'
+      },
+
+      // --- UNIT 2: NETWORKS OF EXCHANGE (5 Puzzles) ---
+      {
+        id: 'ooo-2-1', unit: 2,
+        items: ['Pax Mongolica', 'Caravanserai', 'Flying Cash', 'Monsoon Winds'],
+        odd: 'Monsoon Winds',
+        groupLabel: 'Overland Silk Road Trade',
+        whyOdd: 'Monsoon winds powered sea voyages across the Indian Ocean; the other three made overland Silk Road trade faster and safer.'
+      },
+      {
+        id: 'ooo-2-2', unit: 2,
+        items: ['Arabian Camels & Saddles', 'Gold-Salt Trade', 'Mansa Musa', 'Lateen Sail'],
+        odd: 'Lateen Sail',
+        groupLabel: 'Trans-Saharan Trade Network',
+        whyOdd: 'The lateen sail was a triangular ship sail used in the Indian Ocean; the other three belonged to the overland Trans-Saharan trade.'
+      },
+      {
+        id: 'ooo-2-3', unit: 2,
+        items: ['Lateen Sail', 'Astrolabe', 'Magnetic Compass', 'The Black Death'],
+        odd: 'The Black Death',
+        groupLabel: 'Maritime Navigation Tech',
+        whyOdd: 'The Black Death was the bubonic plague that spread along trade routes in the 1340s; the other three were tools that helped sailors navigate open seas.'
+      },
+      {
+        id: 'ooo-2-4', unit: 2,
+        items: ['Mali Empire', 'Mansa Musa\'s Hajj', 'Timbuktu Scholarship', 'Swahili Coast City-States'],
+        odd: 'Swahili Coast City-States',
+        groupLabel: 'West African Gold-Salt States',
+        whyOdd: 'Swahili Coast city-states (like Kilwa) were East African Indian Ocean ports; the other three centered on Mali in West Africa.'
+      },
+      {
+        id: 'ooo-2-5', unit: 2,
+        items: ['Kingdom of Kongo', 'Great Zimbabwe', 'Swahili City-States', 'Chinggis Khan'],
+        odd: 'Chinggis Khan',
+        groupLabel: 'Diverse African Political States',
+        whyOdd: 'Chinggis Khan founded the Mongol Empire in Eurasia; the other three represent diverse African kingdoms and merchant city-states.'
+      },
+
+      // --- UNIT 3: LAND-BASED 'GUNPOWDER' EMPIRES (5 Puzzles) ---
+      {
+        id: 'ooo-3-1', unit: 3,
+        items: ['Devshirme', 'Janissaries', 'Millet System', 'Zamindars'],
+        odd: 'Zamindars',
+        groupLabel: 'Ottoman Empire Institutions',
+        whyOdd: 'Zamindars were local tax officials in Mughal India; Devshirme, Janissaries, and the Millet System were all Ottoman Empire institutions.'
+      },
+      {
+        id: 'ooo-3-2', unit: 3,
+        items: ['Sultan Mehmed II', '1453 Fall of Constantinople', 'Istanbul', 'Twelver Shi\'ism'],
+        odd: 'Twelver Shi\'ism',
+        groupLabel: 'Ottoman 1453 Conquest',
+        whyOdd: 'Twelver Shi\'ism was the mandatory state religion of Safavid Persia; the other three belong to the Sunni Ottoman capture of Constantinople.'
+      },
+      {
+        id: 'ooo-3-3', unit: 3,
+        items: ['Akbar the Great', 'Zamindars', 'Hindu Majority Rule', 'Safavid Empire'],
+        odd: 'Safavid Empire',
+        groupLabel: 'Mughal Empire (India)',
+        whyOdd: 'The Safavid Empire ruled Persia (modern Iran) under Shia Islam; the other three describe the Mughal Empire in India.'
+      },
+      {
+        id: 'ooo-3-4', unit: 3,
+        items: ['Ottoman Empire', 'Mughal Empire', 'Delhi Sultanate', 'Safavid Empire'],
+        odd: 'Safavid Empire',
+        groupLabel: 'Sunni-Ruled Islamic Empires',
+        whyOdd: 'The Safavid Empire enforced Twelver Shi\'ism (Shia Islam); the Ottoman, Mughal, and Delhi Sultanate rulers were all Sunni Muslims.'
+      },
+      {
+        id: 'ooo-3-5', unit: 3,
+        items: ['Abolishing Jizya Tax', 'Marrying Hindu Princesses', 'Religious Tolerance', 'Aurangzeb'],
+        odd: 'Aurangzeb',
+        groupLabel: 'Akbar the Great\'s Policies',
+        whyOdd: 'Aurangzeb was the later Mughal ruler who reversed religious tolerance and sparked revolts; the other three were Akbar the Great\'s unifying policies.'
+      },
+
+      // --- UNIT 4: TRANSOCEANIC INTERCONNECTIONS (5 Puzzles) ---
+      {
+        id: 'ooo-4-1', unit: 4,
+        items: ['Caravel Ship', 'Dutch Fluyt', 'Quadrant', 'Caravanserai'],
+        odd: 'Caravanserai',
+        groupLabel: 'European Ocean Navigation Tech',
+        whyOdd: 'Caravanserai were roadside inns along overland Asian trade routes; the caravel, fluyt, and quadrant enabled European open-ocean voyages.'
+      },
+      {
+        id: 'ooo-4-2', unit: 4,
+        items: ['Potatoes', 'Maize (Corn)', 'Cassava', 'Smallpox'],
+        odd: 'Smallpox',
+        groupLabel: 'American Crops Boosting Afro-Eurasia',
+        whyOdd: 'Smallpox was a European disease that devastated Indigenous Americans; potatoes, maize, and cassava were calorie-dense American crops that fueled global population booms.'
+      },
+      {
+        id: 'ooo-4-3', unit: 4,
+        items: ['Peninsulares', 'Criollos', 'Mestizos', 'Janissaries'],
+        odd: 'Janissaries',
+        groupLabel: 'New Spain\'s Casta System',
+        whyOdd: 'Janissaries were elite Ottoman soldiers; Peninsulares, Criollos, and Mestizos were birth-based racial ranks in New Spain\'s Casta System.'
+      },
+      {
+        id: 'ooo-4-4', unit: 4,
+        items: ['Dutch East India Company (VOC)', 'Joint-Stock Shares', 'Indonesian Spice Monopoly', 'Treaty of Tordesillas'],
+        odd: 'Treaty of Tordesillas',
+        groupLabel: 'Dutch Commercial Megacorporation',
+        whyOdd: 'The Treaty of Tordesillas (1494) was a papal agreement dividing new lands between Spain and Portugal; the other three describe the Dutch VOC.'
+      },
+      {
+        id: 'ooo-4-5', unit: 4,
+        items: ['Middle Passage', 'Cash-Crop Plantations', 'Chattel Slavery', 'Indentured Servitude'],
+        odd: 'Indentured Servitude',
+        groupLabel: 'Transatlantic African Enslavement',
+        whyOdd: 'Indentured servitude was a temporary contract mostly used by Europeans to pay off passage; the other three defined permanent, inheritable African chattel slavery.'
+      },
+
+      // --- UNIT 5: POLITICAL REVOLUTIONS & INDUSTRIALIZATION (5 Puzzles) ---
+      {
+        id: 'ooo-5-1', unit: 5,
+        items: ['Individual Rights', 'Constitutional Limits', 'Expanded Suffrage', 'Defending Traditional Monarchy'],
+        odd: 'Defending Traditional Monarchy',
+        groupLabel: '19th-Century Liberalism',
+        whyOdd: 'Defending traditional monarchies, aristocracies, and established churches was Conservatism; the other three were core goals of Liberalism.'
+      },
+      {
+        id: 'ooo-5-2', unit: 5,
+        items: ['Abundant Coal & Iron', 'Steam Railroads', 'Mechanized Factories', 'Deindustrialization'],
+        odd: 'Deindustrialization',
+        groupLabel: 'Drivers of British Industrialization',
+        whyOdd: 'Deindustrialization was the decline of traditional manufacturing in places like India and Egypt; the other three powered Britain\'s Industrial Revolution.'
+      },
+      {
+        id: 'ooo-5-3', unit: 5,
+        items: ['Proletariat', 'Labor Unions', 'Collective Bargaining', 'Bourgeoisie'],
+        odd: 'Bourgeoisie',
+        groupLabel: 'Industrial Working Class',
+        whyOdd: 'The bourgeoisie was the rising middle class of business and factory owners; the other three belong to the working-class proletariat fighting for better conditions.'
+      },
+      {
+        id: 'ooo-5-4', unit: 5,
+        items: ['Private Factory Ownership', 'Profit Motive', 'Division of Labor', 'Karl Marx'],
+        odd: 'Karl Marx',
+        groupLabel: 'Industrial Capitalism',
+        whyOdd: 'Karl Marx founded Marxism, predicting workers would overthrow capitalism; the other three are defining features of Industrial Capitalism.'
+      },
+      {
+        id: 'ooo-5-5', unit: 5,
+        items: ['Shared Language & Heritage', 'Unifying Germany', 'Unifying Italy', 'Protective Tariffs'],
+        odd: 'Protective Tariffs',
+        groupLabel: 'Ethnic Nationalism',
+        whyOdd: 'Protective tariffs were taxes on imported goods used to shield domestic factories; the other three are key elements of Ethnic Nationalism.'
+      }
+    ];
+
+    /* =========================================================================
+       3. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      activeUnit: 'all', // 'all' or 1..5
+      queue: [],
+      index: 0,
+      score: 0,
+      answered: 0,
+      streak: 0,
+      bestStreak: 0,
+      locked: false,
+      missedIds: new Set(),
+      reviewingMissed: false,
+      finished: false
+    };
+
+    /* =========================================================================
+       4. UTILITIES
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getUnitMeta(unitId) {
+      return UNITS.find(u => u.id === unitId) || UNITS[0];
+    }
+
+    function getFilteredPuzzles() {
+      if (state.activeUnit === 'all') return PUZZLES;
+      return PUZZLES.filter(p => p.unit === state.activeUnit);
+    }
+
+    /* =========================================================================
+       5. INITIALIZATION & UNIT NAVIGATION
+       ========================================================================= */
+    function init() {
+      renderUnitBar();
+      resetGame(true);
+      setupKeyboardShortcuts();
+    }
+
+    function renderUnitBar() {
+      const bar = document.getElementById('unitFilterBar');
+      bar.innerHTML = UNITS.map(u => {
+        const isActive = state.activeUnit === u.id;
+        const count = u.id === 'all'
+          ? PUZZLES.length
+          : PUZZLES.filter(p => p.unit === u.id).length;
+
+        return `
+          <button
+            onclick="selectUnit(${typeof u.id === 'string' ? `'${u.id}'` : u.id})"
+            role="tab"
+            aria-selected="${isActive}"
+            class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 shrink-0 border ${
+              isActive
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-slate-600 border-stone-200 hover:border-stone-300 hover:bg-stone-50'
+            }"
+          >
+            ${u.label} <span class="opacity-70 ml-0.5">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectUnit(unitId) {
+      if (state.activeUnit === unitId) return;
+      state.activeUnit = unitId;
+      renderUnitBar();
+      resetGame(true);
+    }
+
+    function resetGame(shouldShuffle = true) {
+      const filtered = getFilteredPuzzles();
+      const ordered = shouldShuffle ? shuffleArray(filtered) : [...filtered];
+
+      state.queue = ordered.map(p => ({
+        ...p,
+        shuffledItems: shuffleArray(p.items)
+      }));
+      state.index = 0;
+      state.score = 0;
+      state.answered = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.locked = false;
+      state.missedIds = new Set();
+      state.reviewingMissed = false;
+      state.finished = false;
+
+      renderAll();
+    }
+
+    function startMissedReview() {
+      const missedList = PUZZLES.filter(p => state.missedIds.has(p.id));
+      if (missedList.length === 0) return;
+
+      state.queue = shuffleArray(missedList).map(p => ({
+        ...p,
+        shuffledItems: shuffleArray(p.items)
+      }));
+      state.index = 0;
+      state.score = 0;
+      state.answered = 0;
+      state.streak = 0;
+      state.locked = false;
+      state.missedIds = new Set();
+      state.reviewingMissed = true;
+      state.finished = false;
+
+      renderAll();
+    }
+
+    /* =========================================================================
+       6. RENDERING & INTERACTION
+       ========================================================================= */
+    function renderAll() {
+      updateBanner();
+      updateHeaderStats();
+      renderStage();
+    }
+
+    function updateBanner() {
+      const banner = document.getElementById('missedModeBanner');
+      const text = document.getElementById('missedBannerText');
+      if (state.reviewingMissed) {
+        banner.classList.remove('hidden');
+        text.textContent = `Practicing Missed Puzzles (${state.queue.length} puzzle${state.queue.length === 1 ? '' : 's'})`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function updateHeaderStats() {
+      const total = state.queue.length;
+      const pct = state.finished ? 100 : (total > 0 ? Math.round((state.answered / total) * 100) : 0);
+
+      document.getElementById('liveScoreText').textContent = `${state.score} / ${state.answered}`;
+      document.getElementById('liveStreakText').textContent = `🔥 ${state.streak} Streak`;
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderStage() {
+      const stage = document.getElementById('appStage');
+
+      if (state.finished) {
+        renderSummary();
+        return;
+      }
+
+      const p = state.queue[state.index];
+      const unitMeta = getUnitMeta(p.unit);
+
+      stage.innerHTML = `
+        <div class="animate-fade-up">
+          <!-- Meta Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <span class="px-3 py-1 rounded-full text-xs font-bold ${unitMeta.badgeBg}">
+              ${unitMeta.label}
+            </span>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-semibold text-slate-400">
+                Puzzle ${state.index + 1} of ${state.queue.length}
+              </span>
+              <button
+                onclick="resetGame(true)"
+                title="Shuffle and restart"
+                class="text-xs font-semibold text-slate-500 hover:text-indigo-700 bg-stone-100 hover:bg-indigo-50 px-2.5 py-1 rounded-lg transition-colors"
+              >
+                🔀 Shuffle
+              </button>
+            </div>
+          </div>
+
+          <!-- Prompt Heading -->
+          <div class="mb-6">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+              Which ONE doesn't belong?
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Three of these belong together — tap the odd one out.
+            </p>
+          </div>
+
+          <!-- 2x2 Puzzle Tiles Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4" id="puzzleGrid">
+            ${p.shuffledItems.map((term, idx) => `
+              <button
+                id="tile-${idx}"
+                onclick="handlePick(${idx})"
+                class="relative text-left p-5 sm:p-6 rounded-2xl border-2 border-stone-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 hover:shadow-sm transition-all duration-150 flex flex-col justify-between min-h-[104px] group focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              >
+                <div class="flex items-start justify-between gap-2">
+                  <span class="w-6 h-6 rounded-md bg-stone-100 group-hover:bg-indigo-100 text-slate-500 group-hover:text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+                    ${idx + 1}
+                  </span>
+                  <span class="tile-tag hidden text-[11px] font-bold px-2 py-0.5 rounded-full"></span>
+                </div>
+                <div class="mt-3 text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                  ${term}
+                </div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Instant "Why?" Explanation Card -->
+          <div id="whyCard" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border animate-fade-up">
+            <div class="flex items-start gap-3">
+              <div id="whyIcon" class="text-2xl shrink-0 mt-0.5"></div>
+              <div class="flex-1 space-y-2">
+                <div id="whyTitle" class="font-extrabold text-sm sm:text-base"></div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="font-bold uppercase tracking-wider text-slate-500">The other 3 share:</span>
+                  <span id="whyGroupBadge" class="px-2.5 py-0.5 rounded-full font-bold bg-indigo-100 text-indigo-800"></span>
+                </div>
+                <p id="whyExplanation" class="text-sm text-slate-700 leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next Button Row -->
+          <div id="nextRow" class="hidden mt-6 flex justify-end">
+            <button
+              onclick="nextPuzzle()"
+              class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-sm transition-all flex items-center gap-2"
+            >
+              <span>${state.index + 1 === state.queue.length ? 'See Results' : 'Next Puzzle'}</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function handlePick(selectedIdx) {
+      if (state.locked) return;
+      state.locked = true;
+      state.answered += 1;
+
+      const p = state.queue[state.index];
+      const chosenTerm = p.shuffledItems[selectedIdx];
+      const isCorrect = chosenTerm === p.odd;
+
+      if (isCorrect) {
+        state.score += 1;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      } else {
+        state.streak = 0;
+        state.missedIds.add(p.id);
+      }
+
+      // Style all 4 tiles to visually separate the Odd One Out from the shared group of 3
+      p.shuffledItems.forEach((term, idx) => {
+        const tile = document.getElementById(`tile-${idx}`);
+        const numBadge = tile.querySelector('span:first-child');
+        const tag = tile.querySelector('.tile-tag');
+        tile.disabled = true;
+
+        if (term === p.odd) {
+          tile.className = 'relative text-left p-5 sm:p-6 rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 transition-all flex flex-col justify-between min-h-[104px] shadow-sm';
+          numBadge.className = 'w-6 h-6 rounded-md bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0';
+          tag.textContent = '✓ Odd One Out';
+          tag.className = 'tile-tag inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+        } else if (idx === selectedIdx && !isCorrect) {
+          tile.className = 'relative text-left p-5 sm:p-6 rounded-2xl border-2 border-rose-400 bg-rose-50/90 transition-all flex flex-col justify-between min-h-[104px] animate-shake';
+          numBadge.className = 'w-6 h-6 rounded-md bg-rose-500 text-white font-bold text-xs flex items-center justify-center shrink-0';
+          tag.textContent = `✕ Belongs: ${p.groupLabel}`;
+          tag.className = 'tile-tag inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        } else {
+          tile.className = 'relative text-left p-5 sm:p-6 rounded-2xl border-2 border-indigo-200/70 bg-indigo-50/30 opacity-80 transition-all flex flex-col justify-between min-h-[104px]';
+          numBadge.className = 'w-6 h-6 rounded-md bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0';
+          tag.textContent = 'Belongs Together';
+          tag.className = 'tile-tag inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100/80 text-indigo-700';
+        }
+      });
+
+      // Populate "Why?" Card
+      const whyCard = document.getElementById('whyCard');
+      const whyIcon = document.getElementById('whyIcon');
+      const whyTitle = document.getElementById('whyTitle');
+      const whyGroupBadge = document.getElementById('whyGroupBadge');
+      const whyExplanation = document.getElementById('whyExplanation');
+
+      whyCard.classList.remove('hidden');
+      if (isCorrect) {
+        whyCard.className = 'mt-6 p-4 sm:p-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 animate-fade-up';
+        whyIcon.textContent = '🎯';
+        whyTitle.textContent = `Nailed it! "${p.odd}" is the odd one out.`;
+        whyTitle.className = 'font-extrabold text-sm sm:text-base text-emerald-900';
+      } else {
+        whyCard.className = 'mt-6 p-4 sm:p-5 rounded-2xl border border-rose-200 bg-rose-50/60 animate-fade-up';
+        whyIcon.textContent = '💡';
+        whyTitle.textContent = `Not quite — "${p.odd}" is the odd one out.`;
+        whyTitle.className = 'font-extrabold text-sm sm:text-base text-rose-900';
+      }
+
+      whyGroupBadge.textContent = p.groupLabel;
+      whyExplanation.textContent = p.whyOdd;
+
+      document.getElementById('nextRow').classList.remove('hidden');
+      updateHeaderStats();
+    }
+
+    function nextPuzzle() {
+      if (state.index + 1 < state.queue.length) {
+        state.index += 1;
+        state.locked = false;
+        renderStage();
+        updateHeaderStats();
+      } else {
+        state.finished = true;
+        renderSummary();
+        updateHeaderStats();
+      }
+    }
+
+    function renderSummary() {
+      const stage = document.getElementById('appStage');
+      const total = state.queue.length;
+      const pct = total > 0 ? Math.round((state.score / total) * 100) : 0;
+      const missedCount = state.missedIds.size;
+
+      let emoji = '🏆';
+      let headline = 'Sharp Historical Eye!';
+      if (pct < 60) { emoji = '🧩'; headline = 'Good Warm-Up — Try the Missed Ones!'; }
+      else if (pct < 85) { emoji = '👏'; headline = 'Strong Pattern Spotting!'; }
+
+      stage.innerHTML = `
+        <div class="text-center py-6 sm:py-10 animate-fade-up max-w-lg mx-auto">
+          <div class="text-5xl mb-3">${emoji}</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">${headline}</h2>
+          <p class="text-slate-600 text-sm sm:text-base mb-6">
+            You spotted <strong class="text-slate-900">${state.score} out of ${total}</strong> odd ones out.
+          </p>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-3 gap-3 mb-8">
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Accuracy</div>
+              <div class="text-2xl sm:text-3xl font-extrabold ${pct >= 80 ? 'text-emerald-600' : pct >= 60 ? 'text-amber-600' : 'text-rose-600'}">${pct}%</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Best Streak</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-indigo-600">🔥 ${state.bestStreak}</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Missed</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-800">${missedCount}</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            ${missedCount > 0 ? `
+              <button
+                onclick="startMissedReview()"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+              >
+                🎯 Practice Missed (${missedCount})
+              </button>
+            ` : ''}
+            <button
+              onclick="resetGame(true)"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+            >
+              🔄 Play Again (Shuffled)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       7. KEYBOARD SHORTCUTS
+       ========================================================================= */
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if (state.finished) return;
+
+        if (!state.locked) {
+          const map = { '1': 0, '2': 1, '3': 2, '4': 3 };
+          const idx = map[e.key];
+          if (idx !== undefined) {
+            handlePick(idx);
+          }
+        } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          nextPuzzle();
+        }
+      });
+    }
+
+    // Boot app on DOM load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
