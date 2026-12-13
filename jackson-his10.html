@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World History: Where in the World? — Units 1–5</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Gentle shake animation for wrong region picks */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.36s ease-in-out;
+    }
+
+    /* Smooth pop-in for cards and feedback */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.24s ease-out forwards;
+    }
+
+    /* Subtle pulse for the correct map pin upon reveal */
+    @keyframes pinPulse {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .pin-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pinPulse 1.3s ease-out infinite;
+    }
+
+    /* Interactive SVG region transitions */
+    .map-region {
+      cursor: pointer;
+      transition: filter 0.15s ease, opacity 0.15s ease;
+    }
+    .map-region .region-land {
+      transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+    }
+    .map-region:not(.is-locked):hover .region-land,
+    .map-region.is-hovered .region-land {
+      fill: #0D9488;
+      stroke: #115E59;
+      stroke-width: 2;
+    }
+    .map-region:not(.is-locked):hover .region-pin-bg,
+    .map-region.is-hovered .region-pin-bg {
+      fill: #0F766E;
+    }
+
+    /* Hide scrollbar on horizontal unit pill bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- Globe / Map Pin Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+              Where in the World? — Map &amp; Region Drill
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">
+              Units 1–5 (c. 1200–1900) &bull; Click the Region on the Map or Tap a Button Below
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Score & Streak Pill -->
+        <div class="flex items-center gap-3 bg-stone-100/90 border border-stone-200/80 rounded-xl px-3.5 py-2 self-start sm:self-auto">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Score</div>
+          <div id="liveScoreText" class="text-sm font-bold text-slate-900">0 / 0</div>
+          <span class="text-stone-300">|</span>
+          <div id="liveStreakText" class="text-xs sm:text-sm font-bold text-emerald-700">🔥 0 Streak</div>
+        </div>
+      </div>
+
+      <!-- Unit Filter Bar -->
+      <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="unitFilterBar" role="tablist" aria-label="Filter by History Unit">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Thin Animated Progress Bar -->
+    <div class="w-full h-1 bg-stone-200/70">
+      <div id="topProgressBar" class="h-full bg-emerald-600 transition-all duration-300 ease-out" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Reviewing Missed Banner -->
+    <div id="missedModeBanner" class="hidden mb-4 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-sm font-medium animate-fade-up">
+      <div class="flex items-center gap-2">
+        <span>🎯</span>
+        <span id="missedBannerText">Practicing Missed Regions</span>
+      </div>
+      <button onclick="resetGame(true)" class="text-xs font-bold uppercase tracking-wide text-amber-800 hover:text-amber-950 underline px-2 py-1">
+        Return to Full Set
+      </button>
+    </div>
+
+    <!-- Dynamic Map Drill Stage -->
+    <section id="appStage" class="bg-white rounded-3xl shadow-sm border border-stone-200/90 p-4 sm:p-7 min-h-[500px]">
+      <!-- Rendered dynamically by JS -->
+    </section>
+
+    <!-- Helpful Footer Tip -->
+    <footer class="mt-6 text-center text-xs text-slate-400">
+      Tip: Click directly on any numbered map region, tap a region pill, or press keys <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">1</kbd>–<kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">9</kbd> (and <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">Enter</kbd> to advance).
+    </footer>
+  </main>
+
+  <!-- ==================== JAVASCRIPT DATA & LOGIC ==================== -->
+  <script>
+    /* =========================================================================
+       1. UNIT METADATA
+       ========================================================================= */
+    const UNITS = [
+      { id: 'all', label: 'All Units', badgeBg: 'bg-slate-100 text-slate-700' },
+      { id: 1, label: 'Unit 1: Global Tapestry', badgeBg: 'bg-amber-100 text-amber-800' },
+      { id: 2, label: 'Unit 2: Networks of Exchange', badgeBg: 'bg-teal-100 text-teal-800' },
+      { id: 3, label: 'Unit 3: Gunpowder Empires', badgeBg: 'bg-rose-100 text-rose-800' },
+      { id: 4, label: 'Unit 4: Transoceanic', badgeBg: 'bg-sky-100 text-sky-800' },
+      { id: 5, label: 'Unit 5: Revolutions & Industry', badgeBg: 'bg-indigo-100 text-indigo-800' }
+    ];
+
+    /* =========================================================================
+       2. THE 9 CLICKABLE HISTORICAL WORLD REGIONS (SVG PATHS + PIN COORDS)
+       ViewBox: 0 0 960 440
+       Each region has stylized, recognizable silhouettes + a centered numbered pin.
+       ========================================================================= */
+    const REGIONS = [
+      {
+        id: 'americas',
+        key: '1',
+        name: 'The Americas',
+        sub: 'Mesoamerica, Andes & New Spain',
+        pinX: 235, pinY: 248,
+        paths: [
+          // North & Central America
+          'M 72,72 L 152,58 L 222,68 L 258,98 L 240,145 L 204,175 L 185,198 L 210,218 L 200,228 L 172,212 L 154,185 L 138,162 L 116,136 L 94,104 Z',
+          // Caribbean Islands
+          'M 216,195 L 246,198 L 242,208 L 214,205 Z',
+          // South America
+          'M 218,230 L 265,238 L 306,272 L 292,326 L 260,378 L 238,408 L 224,394 L 220,332 L 206,282 L 204,246 Z'
+        ]
+      },
+      {
+        id: 'west_europe',
+        key: '2',
+        name: 'Western Europe',
+        sub: 'Britain, Spain, France, Germany & Italy',
+        pinX: 462, pinY: 120,
+        paths: [
+          // British Isles
+          'M 426,95 L 440,92 L 444,114 L 428,116 Z',
+          // Mainland Western Europe + Iberia + Italy + Scandinavia
+          'M 448,108 L 478,94 L 494,66 L 512,72 L 502,102 L 494,132 L 486,154 L 476,144 L 468,158 L 456,144 L 434,154 L 424,138 L 444,126 Z'
+        ]
+      },
+      {
+        id: 'anatolia_east_europe',
+        key: '3',
+        name: 'Anatolia & E. Europe',
+        sub: 'Constantinople, Balkans & Ottoman Core',
+        pinX: 536, pinY: 132,
+        paths: [
+          // Eastern Europe & Balkans
+          'M 498,98 L 560,86 L 580,118 L 548,136 L 520,148 L 498,136 Z',
+          // Anatolia (Turkey)
+          'M 526,150 L 578,148 L 582,166 L 528,168 Z'
+        ]
+      },
+      {
+        id: 'persia_middle_east',
+        key: '4',
+        name: 'Persia & Middle East',
+        sub: 'Iran, Arabian Peninsula & Egypt',
+        pinX: 584, pinY: 196,
+        paths: [
+          // Egypt & Levant
+          'M 518,176 L 552,174 L 556,210 L 520,210 Z',
+          // Arabian Peninsula & Persia (Iran)
+          'M 556,170 L 630,164 L 642,196 L 614,208 L 606,232 L 568,238 L 554,206 Z'
+        ]
+      },
+      {
+        id: 'west_africa',
+        key: '5',
+        name: 'West Africa',
+        sub: 'Sahara, Mali, Timbuktu & Atlantic Coast',
+        pinX: 462, pinY: 234,
+        paths: [
+          // West & Central-West Africa
+          'M 424,180 L 498,178 L 514,212 L 514,274 L 478,274 L 444,254 L 414,234 L 414,200 Z'
+        ]
+      },
+      {
+        id: 'east_south_africa',
+        key: '6',
+        name: 'East & Southern Africa',
+        sub: 'Swahili Coast, Kilwa & Great Zimbabwe',
+        pinX: 544, pinY: 300,
+        paths: [
+          // East & Southern Africa
+          'M 518,214 L 556,214 L 588,244 L 568,288 L 554,344 L 524,368 L 498,354 L 496,294 L 514,274 Z',
+          // Madagascar
+          'M 578,314 L 590,310 L 588,342 L 574,342 Z'
+        ]
+      },
+      {
+        id: 'south_asia',
+        key: '7',
+        name: 'South Asia (India)',
+        sub: 'Delhi, Mughal Empire & Indian Ocean Hub',
+        pinX: 676, pinY: 214,
+        paths: [
+          // Indian Subcontinent
+          'M 644,174 L 704,174 L 714,204 L 682,262 L 664,258 L 644,204 Z',
+          // Sri Lanka
+          'M 686,266 L 694,266 L 692,276 L 685,274 Z'
+        ]
+      },
+      {
+        id: 'east_central_asia',
+        key: '8',
+        name: 'East & Central Asia',
+        sub: 'Mongol Steppe, Silk Roads & China',
+        pinX: 760, pinY: 146,
+        paths: [
+          // Central Asia & China / Mongolia
+          'M 584,102 L 730,90 L 824,106 L 832,162 L 796,198 L 732,196 L 706,172 L 640,164 L 584,146 Z',
+          // Japan
+          'M 846,134 L 860,126 L 866,154 L 850,168 L 842,154 Z'
+        ]
+      },
+      {
+        id: 'southeast_asia',
+        key: '9',
+        name: 'Southeast Asia',
+        sub: 'Strait of Malacca, Sumatra & Spice Islands',
+        pinX: 774, pinY: 256,
+        paths: [
+          // Mainland SE Asia & Malay Peninsula
+          'M 718,200 L 764,200 L 774,238 L 752,250 L 742,272 L 730,264 L 732,236 L 714,224 Z',
+          // Sumatra, Java & Indonesian Spice Islands
+          'M 726,274 L 756,294 L 748,302 L 718,282 Z',
+          'M 762,296 L 810,302 L 806,312 L 758,306 Z',
+          'M 772,260 L 798,258 L 804,282 L 774,284 Z',
+          'M 812,268 L 838,266 L 842,286 L 816,288 Z'
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       3. QUESTION BANK (25 GEO-HISTORY PROMPTS — 5 PER UNIT)
+       ========================================================================= */
+    const PROMPTS = [
+      // ==================== UNIT 1: THE GLOBAL TAPESTRY (5) ====================
+      {
+        id: 'geo-1-1', unit: 1,
+        prompt: 'Hindu Caste System & the Delhi Sultanate',
+        detail: 'Where did a Muslim minority govern a Hindu majority while a birth-based Caste System maintained social order?',
+        hint: 'Think of the subcontinent projecting into the northern Indian Ocean.',
+        regionId: 'south_asia',
+        takeaway: 'In South Asia (India), the Hindu Caste System maintained social order while the Islamic Delhi Sultanate ruled northern India.'
+      },
+      {
+        id: 'geo-1-2', unit: 1,
+        prompt: 'Srivijaya, Majapahit & the Strait of Malacca',
+        detail: 'Where did sea-based Buddhist and Hindu-Buddhist kingdoms grow rich by taxing ships passing through a narrow maritime choke point?',
+        hint: 'Look for the island archipelago and peninsula between the Indian Ocean and China.',
+        regionId: 'southeast_asia',
+        takeaway: 'Srivijaya and Majapahit controlled the Strait of Malacca in Southeast Asia, taxing vital Indian Ocean–China shipping.'
+      },
+      {
+        id: 'geo-1-3', unit: 1,
+        prompt: 'Feudalism, Manorialism & the Catholic Church',
+        detail: 'Where did fragmented kingdoms rely on knights, serfs on agricultural manors, and the unifying authority of the Pope?',
+        hint: 'This region was politically divided during the Middle Ages after Western Rome fell.',
+        regionId: 'west_europe',
+        takeaway: 'Medieval Western Europe relied on feudalism (politics), manorialism (economy), and the Catholic Church for order.'
+      },
+      {
+        id: 'geo-1-4', unit: 1,
+        prompt: 'The Byzantine Empire & Eastern Orthodoxy',
+        detail: 'Where did a centralized empire centered at Constantinople preserve Roman law and Eastern Orthodox Christianity until 1453?',
+        hint: 'It bridged Europe and Asia across the Balkans and Anatolia.',
+        regionId: 'anatolia_east_europe',
+        takeaway: 'The Byzantine Empire flourished across Eastern Europe and Anatolia from its strategic capital at Constantinople.'
+      },
+      {
+        id: 'geo-1-5', unit: 1,
+        prompt: 'Aztec Tenochtitlan & Inca Qhapaq Ñan Roads',
+        detail: 'Where did isolated pre-1492 empires collect tribute in Mesoamerica and use mandatory mit\'a labor across the Andes Mountains?',
+        hint: 'Both civilizations thrived in the Western Hemisphere before Columbus.',
+        regionId: 'americas',
+        takeaway: 'Before 1492, the Aztecs (Mesoamerica) and Incas (Andes) built powerful, independent empires in the Americas.'
+      },
+
+      // ==================== UNIT 2: NETWORKS OF EXCHANGE (5) ====================
+      {
+        id: 'geo-2-1', unit: 2,
+        prompt: 'Pax Mongolica, Flying Cash & Caravanserai',
+        detail: 'From which region did Chinggis Khan\'s empire, Chinese paper money, printing, and gunpowder originate along the Silk Roads?',
+        hint: 'Think of the vast Eurasian steppe and China.',
+        regionId: 'east_central_asia',
+        takeaway: 'Under Pax Mongolica, overland Silk Road trade from East & Central Asia carried Chinese innovations like flying cash and gunpowder west.'
+      },
+      {
+        id: 'geo-2-2', unit: 2,
+        prompt: 'Mansa Musa\'s Mali Empire & Timbuktu',
+        detail: 'Where did taxing the Trans-Saharan gold-salt trade fund a legendary 1324 hajj and build Timbuktu into a center of Islamic learning?',
+        hint: 'Look just south of the Sahara Desert along the Atlantic side of Africa.',
+        regionId: 'west_africa',
+        takeaway: 'Mali sat in West Africa, taxing Berber camel caravans carrying gold north and Saharan salt south.'
+      },
+      {
+        id: 'geo-2-3', unit: 2,
+        prompt: 'Swahili Coast City-States (Kilwa)',
+        detail: 'Where did merchant-run Indian Ocean ports blend Bantu and Arabic languages and trade gold and ivory with monsoon sailors?',
+        hint: 'Look along Africa\'s Indian Ocean coastline.',
+        regionId: 'east_south_africa',
+        takeaway: 'Swahili Coast ports like Kilwa thrived along East Africa, linking African inland goods directly to Indian Ocean monsoon trade.'
+      },
+      {
+        id: 'geo-2-4', unit: 2,
+        prompt: 'Great Zimbabwe',
+        detail: 'Where did a centralized African stone kingdom prosper inland by supplying gold to coastal Indian Ocean merchants?',
+        hint: 'Located in the southern half of the African continent.',
+        regionId: 'east_south_africa',
+        takeaway: 'Great Zimbabwe was a powerful centralized kingdom in Southern Africa connected to the Indian Ocean gold trade.'
+      },
+      {
+        id: 'geo-2-5', unit: 2,
+        prompt: 'The Black Death Weakens Feudalism (1340s)',
+        detail: 'Where did bubonic plague kill 30–60% of the population, creating labor shortages that let surviving peasants demand wages?',
+        hint: 'This is the region where feudalism and serfdom had dominated the Middle Ages.',
+        regionId: 'west_europe',
+        takeaway: 'In Western Europe, severe labor shortages after the Black Death gave peasants leverage and steadily undermined feudalism.'
+      },
+
+      // ==================== UNIT 3: GUNPOWDER EMPIRES (5) ====================
+      {
+        id: 'geo-3-1', unit: 3,
+        prompt: '1453 Conquest of Constantinople (Istanbul)',
+        detail: 'Where did Ottoman Sultan Mehmed II deploy massive bronze cannons to topple the Byzantine capital and launch a Sunni Gunpowder Empire?',
+        hint: 'Look at the bridge between the Balkans and Anatolia.',
+        regionId: 'anatolia_east_europe',
+        takeaway: 'Capturing Constantinople (renamed Istanbul) anchored the Ottoman Gunpowder Empire across Anatolia and Eastern Europe.'
+      },
+      {
+        id: 'geo-3-2', unit: 3,
+        prompt: 'Devshirme, Janissaries & the Millet System',
+        detail: 'Which empire\'s core region recruited Balkan Christian boys as elite musket infantry while letting religious minorities self-govern?',
+        hint: 'Think of the Balkans and Ottoman Anatolia.',
+        regionId: 'anatolia_east_europe',
+        takeaway: 'The Ottomans recruited Christian boys from the Balkans via devshirme and governed diverse communities through the Millet System.'
+      },
+      {
+        id: 'geo-3-3', unit: 3,
+        prompt: 'Safavid Empire & Twelver Shi\'ism',
+        detail: 'Where did a Gunpowder Empire establish Twelver Shi\'ism as its mandatory state religion, sparking a bitter rivalry with the Sunni Ottomans?',
+        hint: 'Think of historic Persia (modern-day Iran).',
+        regionId: 'persia_middle_east',
+        takeaway: 'Centered in Persia (Middle East), the Safavid Empire made Twelver Shi\'ism mandatory, fueling border wars with the Sunni Ottomans.'
+      },
+      {
+        id: 'geo-3-4', unit: 3,
+        prompt: 'Akbar the Great & Zamindar Tax Collectors',
+        detail: 'Where did a Mughal emperor abolish the jizya tax, marry Hindu princesses, and rely on local zamindars to fund a diverse empire?',
+        hint: 'One of the three Islamic Gunpowder Empires, ruling a Hindu majority.',
+        regionId: 'south_asia',
+        takeaway: 'Mughal Emperor Akbar promoted religious tolerance and relied on local zamindars to govern Hindu-majority South Asia (India).'
+      },
+      {
+        id: 'geo-3-5', unit: 3,
+        prompt: 'Aurangzeb\'s Reversal of Religious Tolerance',
+        detail: 'Where did a later Mughal emperor reverse Akbar\'s tolerant policies, sparking widespread internal revolts across the empire?',
+        hint: 'Same Gunpowder Empire that Akbar had previously unified.',
+        regionId: 'south_asia',
+        takeaway: 'In South Asia, Aurangzeb\'s harsh policies against the Hindu majority triggered revolts that weakened the Mughal Empire.'
+      },
+
+      // ==================== UNIT 4: TRANSOCEANIC INTERCONNECTIONS (5) ====================
+      {
+        id: 'geo-4-1', unit: 4,
+        prompt: 'Treaty of Tordesillas (Spain & Portugal, 1494)',
+        detail: 'Which region was home to the rival Catholic kingdoms that launched caravel voyages and divided newly explored lands by papal decree?',
+        hint: 'Look for the Iberian Peninsula on the Atlantic edge of Europe.',
+        regionId: 'west_europe',
+        takeaway: 'Spain and Portugal in Western Europe pioneered open-ocean voyages and signed the 1494 Treaty of Tordesillas.'
+      },
+      {
+        id: 'geo-4-2', unit: 4,
+        prompt: 'Dutch East India Company (VOC) Spice Monopoly',
+        detail: 'In which region did the world\'s first joint-stock megacorporation use state war and treaty powers to monopolize the Indonesian spice trade?',
+        hint: 'Look for the spice-rich islands of Indonesia.',
+        regionId: 'southeast_asia',
+        takeaway: 'The Dutch VOC used joint-stock capital and military force to monopolize cloves, nutmeg, and spices across Southeast Asia.'
+      },
+      {
+        id: 'geo-4-3', unit: 4,
+        prompt: 'New Spain\'s Casta System',
+        detail: 'Where did Spanish viceroys govern using a strict birth-based racial hierarchy placing Peninsulares above Criollos and Mestizos?',
+        hint: 'Think of colonial Mexico and Spanish territories across the Atlantic.',
+        regionId: 'americas',
+        takeaway: 'Spain organized its colonial empire in the Americas using viceroys and the rigid racial Casta System.'
+      },
+      {
+        id: 'geo-4-4', unit: 4,
+        prompt: 'Origins of Potatoes, Maize & Cassava',
+        detail: 'From which hemisphere did these calorie-dense crops originate before the Columbian Exchange carried them to fuel population booms in Afro-Eurasia?',
+        hint: 'These were New World crops cultivated by Indigenous farmers before 1492.',
+        regionId: 'americas',
+        takeaway: 'Potatoes, maize (corn), and cassava originated in the Americas and dramatically boosted populations across Europe, Africa, and China.'
+      },
+      {
+        id: 'geo-4-5', unit: 4,
+        prompt: 'Atlantic Departure Point of the Middle Passage',
+        detail: 'From which coastal region were millions of enslaved Africans forcibly transported across the Atlantic to American cash-crop plantations?',
+        hint: 'Look at the Atlantic coastline of Africa facing the Americas.',
+        regionId: 'west_africa',
+        takeaway: 'European traders exchanged manufactured goods along West Africa\'s coast for enslaved captives forced onto the brutal Middle Passage.'
+      },
+
+      // ==================== UNIT 5: REVOLUTIONS & INDUSTRY (5) ====================
+      {
+        id: 'geo-5-1', unit: 5,
+        prompt: 'Birthplace of the Industrial Revolution (Late 1700s)',
+        detail: 'Where did abundant coal, iron, navigable rivers, investment capital, and colonial raw materials spark the first mechanized factories?',
+        hint: 'Think of Great Britain and the Atlantic industrial core.',
+        regionId: 'west_europe',
+        takeaway: 'Britain in Western Europe combined coal, rivers, capital, and empire to launch the Industrial Revolution.'
+      },
+      {
+        id: 'geo-5-2', unit: 5,
+        prompt: 'Ethnic Nationalism Unifies Germany & Italy',
+        detail: 'In which region did shared language and heritage topple older dynastic borders to unify modern nation-states like Germany and Italy in the 1800s?',
+        hint: 'Look at the central-western part of Europe.',
+        regionId: 'west_europe',
+        takeaway: 'During the 1800s, ethnic nationalism reshaped Western and Central Europe by unifying Germany and Italy into modern nation-states.'
+      },
+      {
+        id: 'geo-5-3', unit: 5,
+        prompt: 'Deindustrialization of Handloom Textiles (India)',
+        detail: 'Which historic textile powerhouse saw its traditional hand-manufacturing undercut by cheap British machine cloth and protective tariffs?',
+        hint: 'For centuries this region\'s artisans had clothed Indian Ocean merchants.',
+        regionId: 'south_asia',
+        takeaway: 'Cheap British factory textiles and unequal protective tariffs triggered severe deindustrialization in South Asia (India).'
+      },
+      {
+        id: 'geo-5-4', unit: 5,
+        prompt: 'Deindustrialization of Traditional Manufacturing (Egypt)',
+        detail: 'Alongside India, which region (home to Egypt) experienced deindustrialization when Western factory goods flooded global markets?',
+        hint: 'Egypt sits at the northeastern corner of Africa, linked to the Middle East.',
+        regionId: 'persia_middle_east',
+        takeaway: 'Egypt (in the Middle East / North Africa region) saw its traditional manufacturing decline under Western industrial competition and tariffs.'
+      },
+      {
+        id: 'geo-5-5', unit: 5,
+        prompt: 'Industrial Proletariat, Labor Unions & Karl Marx',
+        detail: 'Where did rapid factory urbanization create class-conscious wage laborers who formed unions and inspired Karl Marx\'s critique of capitalism?',
+        hint: 'The first region to industrialize heavily with coal factories and railroads.',
+        regionId: 'west_europe',
+        takeaway: 'Harsh factory life in industrializing Western Europe sparked labor unions, collective bargaining, and Marxist Socialism.'
+      }
+    ];
+
+    /* =========================================================================
+       4. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      activeUnit: 'all', // 'all' or 1..5
+      queue: [],
+      index: 0,
+      score: 0,
+      answered: 0,
+      streak: 0,
+      bestStreak: 0,
+      locked: false,
+      chosenRegionId: null,
+      showHint: false,
+      missedIds: new Set(),
+      reviewingMissed: false,
+      finished: false
+    };
+
+    /* =========================================================================
+       5. UTILITIES
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getUnitMeta(unitId) {
+      return UNITS.find(u => u.id === unitId) || UNITS[0];
+    }
+
+    function getRegionMeta(regionId) {
+      return REGIONS.find(r => r.id === regionId);
+    }
+
+    function getFilteredPrompts() {
+      if (state.activeUnit === 'all') return PROMPTS;
+      return PROMPTS.filter(p => p.unit === state.activeUnit);
+    }
+
+    /* =========================================================================
+       6. INITIALIZATION & NAVIGATION
+       ========================================================================= */
+    function init() {
+      renderUnitBar();
+      resetGame(true);
+      setupKeyboardShortcuts();
+    }
+
+    function renderUnitBar() {
+      const bar = document.getElementById('unitFilterBar');
+      bar.innerHTML = UNITS.map(u => {
+        const isActive = state.activeUnit === u.id;
+        const count = u.id === 'all'
+          ? PROMPTS.length
+          : PROMPTS.filter(p => p.unit === u.id).length;
+
+        return `
+          <button
+            onclick="selectUnit(${typeof u.id === 'string' ? `'${u.id}'` : u.id})"
+            role="tab"
+            aria-selected="${isActive}"
+            class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 shrink-0 border ${
+              isActive
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-slate-600 border-stone-200 hover:border-stone-300 hover:bg-stone-50'
+            }"
+          >
+            ${u.label} <span class="opacity-70 ml-0.5">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectUnit(unitId) {
+      if (state.activeUnit === unitId) return;
+      state.activeUnit = unitId;
+      renderUnitBar();
+      resetGame(true);
+    }
+
+    function resetGame(shouldShuffle = true) {
+      const filtered = getFilteredPrompts();
+      state.queue = shouldShuffle ? shuffleArray(filtered) : [...filtered];
+      state.index = 0;
+      state.score = 0;
+      state.answered = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.locked = false;
+      state.chosenRegionId = null;
+      state.showHint = false;
+      state.missedIds = new Set();
+      state.reviewingMissed = false;
+      state.finished = false;
+
+      renderAll();
+    }
+
+    function startMissedReview() {
+      const missedList = PROMPTS.filter(p => state.missedIds.has(p.id));
+      if (missedList.length === 0) return;
+
+      state.queue = shuffleArray(missedList);
+      state.index = 0;
+      state.score = 0;
+      state.answered = 0;
+      state.streak = 0;
+      state.locked = false;
+      state.chosenRegionId = null;
+      state.showHint = false;
+      state.missedIds = new Set();
+      state.reviewingMissed = true;
+      state.finished = false;
+
+      renderAll();
+    }
+
+    /* =========================================================================
+       7. INTERACTION HANDLERS
+       ========================================================================= */
+    function toggleHint() {
+      if (state.locked) return;
+      state.showHint = !state.showHint;
+      const hintEl = document.getElementById('hintBox');
+      const btnEl = document.getElementById('hintToggleBtn');
+      if (hintEl && btnEl) {
+        hintEl.classList.toggle('hidden', !state.showHint);
+        btnEl.textContent = state.showHint ? 'Hide Hint' : '💡 Need a hint?';
+      }
+    }
+
+    /* Sync hover highlight between region buttons and SVG map */
+    function setMapHover(regionId, isHovering) {
+      if (state.locked) return;
+      const group = document.getElementById(`svg-region-${regionId}`);
+      if (group) {
+        group.classList.toggle('is-hovered', isHovering);
+      }
+    }
+
+    function handleSelectRegion(regionId) {
+      if (state.locked) return;
+      state.locked = true;
+      state.chosenRegionId = regionId;
+      state.answered += 1;
+
+      const current = state.queue[state.index];
+      const isCorrect = regionId === current.regionId;
+
+      if (isCorrect) {
+        state.score += 1;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      } else {
+        state.streak = 0;
+        state.missedIds.add(current.id);
+      }
+
+      renderAll();
+    }
+
+    function nextPrompt() {
+      if (state.index + 1 < state.queue.length) {
+        state.index += 1;
+        state.locked = false;
+        state.chosenRegionId = null;
+        state.showHint = false;
+        renderAll();
+      } else {
+        state.finished = true;
+        renderAll();
+      }
+    }
+
+    /* =========================================================================
+       8. RENDERING
+       ========================================================================= */
+    function renderAll() {
+      updateBanner();
+      updateHeaderStats();
+      renderStage();
+    }
+
+    function updateBanner() {
+      const banner = document.getElementById('missedModeBanner');
+      const text = document.getElementById('missedBannerText');
+      if (state.reviewingMissed) {
+        banner.classList.remove('hidden');
+        text.textContent = `Practicing Missed Locations (${state.queue.length} item${state.queue.length === 1 ? '' : 's'})`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function updateHeaderStats() {
+      const total = state.queue.length;
+      const pct = state.finished ? 100 : (total > 0 ? Math.round((state.answered / total) * 100) : 0);
+
+      document.getElementById('liveScoreText').textContent = `${state.score} / ${state.answered}`;
+      document.getElementById('liveStreakText').textContent = `🔥 ${state.streak} Streak`;
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+    }
+
+    /* Build the interactive SVG world map */
+    function buildWorldMapSvg(currentPrompt) {
+      const regionsMarkup = REGIONS.map(reg => {
+        const isCorrectRegion = state.locked && reg.id === currentPrompt.regionId;
+        const isWrongPick = state.locked && reg.id === state.chosenRegionId && reg.id !== currentPrompt.regionId;
+
+        let landFill = '#D6CFC2';
+        let landStroke = '#B8AF9F';
+        let pinFill = '#1E293B';
+        let pinText = reg.key;
+
+        if (isCorrectRegion) {
+          landFill = '#10B981';
+          landStroke = '#047857';
+          pinFill = '#047857';
+          pinText = '✓';
+        } else if (isWrongPick) {
+          landFill = '#F43F5E';
+          landStroke = '#BE123C';
+          pinFill = '#BE123C';
+          pinText = '✕';
+        } else if (state.locked) {
+          landFill = '#E5E0D5';
+          landStroke = '#D3CCC0';
+          pinFill = '#94A3B8';
+        }
+
+        return `
+          <g
+            id="svg-region-${reg.id}"
+            class="map-region ${state.locked ? 'is-locked' : ''}"
+            onclick="handleSelectRegion('${reg.id}')"
+            role="button"
+            tabindex="0"
+            aria-label="${reg.name}"
+          >
+            <title>${reg.key}. ${reg.name}</title>
+            ${reg.paths.map(d => `
+              <path
+                class="region-land"
+                d="${d}"
+                fill="${landFill}"
+                stroke="${landStroke}"
+                stroke-width="${isCorrectRegion || isWrongPick ? '2.2' : '1.2'}"
+                stroke-linejoin="round"
+              />
+            `).join('')}
+
+            <!-- Pulsing Ring on Correct Region After Reveal -->
+            ${isCorrectRegion ? `
+              <circle cx="${reg.pinX}" cy="${reg.pinY}" r="13" fill="#10B981" class="pin-pulse" />
+            ` : ''}
+
+            <!-- Numbered Region Pin -->
+            <circle
+              class="region-pin-bg"
+              cx="${reg.pinX}"
+              cy="${reg.pinY}"
+              r="12"
+              fill="${pinFill}"
+              stroke="#FFFFFF"
+              stroke-width="2"
+            />
+            <text
+              x="${reg.pinX}"
+              y="${reg.pinY + 4}"
+              text-anchor="middle"
+              fill="#FFFFFF"
+              font-size="11"
+              font-weight="800"
+              font-family="Inter, sans-serif"
+              style="pointer-events: none; user-select: none;"
+            >${pinText}</text>
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <div class="relative rounded-2xl overflow-hidden border-2 border-stone-200 bg-[#EBF4F8] shadow-inner">
+          <svg viewBox="0 0 960 440" class="w-full h-auto block select-none" aria-label="Interactive World History Map">
+            <!-- Subtle Ocean Grid Lines (Latitude / Longitude) -->
+            <g stroke="#CBDCE6" stroke-width="1" stroke-dasharray="4 4" opacity="0.75">
+              <line x1="0" y1="110" x2="960" y2="110" />
+              <line x1="0" y1="220" x2="960" y2="220" />
+              <line x1="0" y1="330" x2="960" y2="330" />
+              <line x1="240" y1="0" x2="240" y2="440" />
+              <line x1="480" y1="0" x2="480" y2="440" />
+              <line x1="720" y1="0" x2="720" y2="440" />
+            </g>
+
+            <!-- Ocean Labels -->
+            <g fill="#8FB0C2" font-size="10" font-weight="700" letter-spacing="2.5" font-family="Inter, sans-serif" opacity="0.75" style="pointer-events: none;">
+              <text x="342" y="210" text-anchor="middle">ATLANTIC</text>
+              <text x="642" y="318" text-anchor="middle">INDIAN OCEAN</text>
+              <text x="86" y="290" text-anchor="middle">PACIFIC</text>
+            </g>
+
+            <!-- Decorative Non-Tested Landmasses (Greenland, Northern Russia, Australia) -->
+            <g fill="#E6E1D7" stroke="#D5CFC3" stroke-width="1" style="pointer-events: none;">
+              <!-- Greenland -->
+              <path d="M 310,36 L 378,28 L 392,62 L 344,82 L 314,66 Z" />
+              <!-- Northern Siberia -->
+              <path d="M 556,48 L 760,38 L 866,60 L 844,96 L 732,86 L 582,98 L 552,78 Z" />
+              <!-- Australia & New Zealand -->
+              <path d="M 780,334 L 846,326 L 876,356 L 864,394 L 806,396 L 776,368 Z" />
+              <path d="M 902,382 L 914,376 L 916,400 L 902,404 Z" />
+            </g>
+
+            <!-- Interactive Historical Regions (1-9) -->
+            ${regionsMarkup}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderStage() {
+      const stage = document.getElementById('appStage');
+
+      if (state.finished) {
+        renderSummary();
+        return;
+      }
+
+      const item = state.queue[state.index];
+      const unitMeta = getUnitMeta(item.unit);
+      const correctRegion = getRegionMeta(item.regionId);
+      const isCorrect = state.locked && state.chosenRegionId === item.regionId;
+
+      stage.innerHTML = `
+        <div class="animate-fade-up">
+          <!-- Meta Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full text-xs font-bold ${unitMeta.badgeBg}">
+              ${unitMeta.label}
+            </span>
+            <div class="flex items-center gap-2.5">
+              ${!state.locked ? `
+                <button
+                  id="hintToggleBtn"
+                  onclick="toggleHint()"
+                  class="text-xs font-semibold text-emerald-800 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-full transition-colors border border-emerald-200/80"
+                >
+                  ${state.showHint ? 'Hide Hint' : '💡 Need a hint?'}
+                </button>
+              ` : ''}
+              <span class="text-xs font-semibold text-slate-400">
+                Location ${state.index + 1} of ${state.queue.length}
+              </span>
+              <button
+                onclick="resetGame(true)"
+                title="Shuffle and restart"
+                class="text-xs font-semibold text-slate-500 hover:text-emerald-700 bg-stone-100 hover:bg-emerald-50 px-2.5 py-1 rounded-lg transition-colors"
+              >
+                🔀 Shuffle
+              </button>
+            </div>
+          </div>
+
+          <!-- Prompt Card -->
+          <div class="mb-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-stone-50 to-white border border-stone-200">
+            <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-700 mb-1">
+              Locate This on the Map:
+            </div>
+            <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug">
+              ${item.prompt}
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+              ${item.detail}
+            </p>
+            <div id="hintBox" class="${state.showHint && !state.locked ? '' : 'hidden'} mt-2.5 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900 animate-fade-up">
+              <strong>Hint:</strong> ${item.hint}
+            </div>
+          </div>
+
+          <!-- Interactive SVG World Map -->
+          <div class="mb-4">
+            ${buildWorldMapSvg(item)}
+          </div>
+
+          <!-- Synchronized 3x3 Region Selector Buttons (Easy Mobile Tap + Hover Sync) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-5">
+            ${REGIONS.map(reg => {
+              const isRightBtn = state.locked && reg.id === item.regionId;
+              const isWrongBtn = state.locked && reg.id === state.chosenRegionId && reg.id !== item.regionId;
+
+              let btnClass = 'border-stone-200 bg-white hover:border-teal-500 hover:bg-teal-50/50 text-slate-800 cursor-pointer';
+              let badgeClass = 'bg-slate-800 text-white';
+
+              if (isRightBtn) {
+                btnClass = 'border-emerald-500 bg-emerald-50 text-emerald-950 shadow-sm';
+                badgeClass = 'bg-emerald-600 text-white';
+              } else if (isWrongBtn) {
+                btnClass = 'border-rose-400 bg-rose-50 text-rose-950 animate-shake';
+                badgeClass = 'bg-rose-500 text-white';
+              } else if (state.locked) {
+                btnClass = 'border-stone-100 bg-stone-50/60 text-slate-400 opacity-60 cursor-default';
+                badgeClass = 'bg-stone-300 text-white';
+              }
+
+              return `
+                <button
+                  type="button"
+                  onclick="handleSelectRegion('${reg.id}')"
+                  onmouseenter="setMapHover('${reg.id}', true)"
+                  onmouseleave="setMapHover('${reg.id}', false)"
+                  ${state.locked ? 'disabled' : ''}
+                  class="text-left px-3 py-2.5 rounded-xl border-2 transition-all duration-150 flex items-center gap-2.5 ${btnClass}"
+                >
+                  <span class="w-6 h-6 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 ${badgeClass}">
+                    ${isRightBtn ? '✓' : isWrongBtn ? '✕' : reg.key}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-bold truncate leading-tight">${reg.name}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${reg.sub}</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${state.locked ? `
+            <!-- Instant Geo-History Explanation -->
+            <div class="p-4 sm:p-5 rounded-2xl border-2 animate-fade-up ${
+              isCorrect
+                ? 'border-emerald-300 bg-emerald-50/70'
+                : 'border-rose-200 bg-rose-50/60'
+            }">
+              <div class="flex items-start gap-3">
+                <div class="text-2xl shrink-0 mt-0.5">${isCorrect ? '📍' : '🧭'}</div>
+                <div class="flex-1">
+                  <div class="font-extrabold text-sm sm:text-base mb-1 ${
+                    isCorrect ? 'text-emerald-900' : 'text-rose-900'
+                  }">
+                    ${isCorrect
+                      ? `Bullseye! ${correctRegion.key}. ${correctRegion.name}`
+                      : `Not quite — this belongs in ${correctRegion.key}. ${correctRegion.name}`
+                    }
+                  </div>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    ${item.takeaway}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Next Location CTA -->
+            <div class="mt-5 flex justify-end">
+              <button
+                onclick="nextPrompt()"
+                class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-sm transition-all flex items-center gap-2"
+              >
+                <span>${state.index + 1 === state.queue.length ? 'View Geography Report' : 'Next Location'}</span>
+                <span>→</span>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderSummary() {
+      const stage = document.getElementById('appStage');
+      const total = state.queue.length;
+      const pct = total > 0 ? Math.round((state.score / total) * 100) : 0;
+      const missedCount = state.missedIds.size;
+
+      let emoji = '🌍';
+      let headline = 'Master World Navigator!';
+      if (pct < 60) { emoji = '🧭'; headline = 'Good Atlas Warm-Up — Try the Missed Ones!'; }
+      else if (pct < 85) { emoji = '👏'; headline = 'Strong Geographic Instincts!'; }
+
+      stage.innerHTML = `
+        <div class="text-center py-6 sm:py-10 animate-fade-up max-w-lg mx-auto">
+          <div class="text-5xl mb-3">${emoji}</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">${headline}</h2>
+          <p class="text-slate-600 text-sm sm:text-base mb-6">
+            You accurately pinned <strong class="text-slate-900">${state.score} out of ${total}</strong> historical locations on the world map.
+          </p>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-3 gap-3 mb-8">
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Accuracy</div>
+              <div class="text-2xl sm:text-3xl font-extrabold ${pct >= 80 ? 'text-emerald-600' : pct >= 60 ? 'text-amber-600' : 'text-rose-600'}">${pct}%</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Best Streak</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600">🔥 ${state.bestStreak}</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Missed</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-800">${missedCount}</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            ${missedCount > 0 ? `
+              <button
+                onclick="startMissedReview()"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+              >
+                🎯 Practice Missed (${missedCount})
+              </button>
+            ` : ''}
+            <button
+              onclick="resetGame(true)"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+            >
+              🔄 Play Again (Shuffled)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. KEYBOARD SHORTCUTS
+       ========================================================================= */
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if (state.finished) return;
+
+        if (!state.locked) {
+          const num = parseInt(e.key, 10);
+          if (num >= 1 && num <= REGIONS.length) {
+            handleSelectRegion(REGIONS[num - 1].id);
+          }
+        } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          nextPrompt();
+        }
+      });
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
