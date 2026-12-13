@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World History: Who / What Am I? — Units 1–5</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Gentle shake animation for incorrect guesses */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.36s ease-in-out;
+    }
+
+    /* Smooth pop-in for newly revealed clues and cards */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.24s ease-out forwards;
+    }
+
+    /* Hide scrollbar on horizontal unit pill bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- Detective / Magnifying Glass Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+              Who / What Am I? — Progressive Clues
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">
+              Units 1–5 (c. 1200–1900) &bull; Guess Early for More Points!
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Score & Points Pill -->
+        <div class="flex items-center gap-3 bg-stone-100/90 border border-stone-200/80 rounded-xl px-3.5 py-2 self-start sm:self-auto">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Solved</div>
+          <div id="liveSolvedText" class="text-sm font-bold text-slate-900">0 / 0</div>
+          <span class="text-stone-300">|</span>
+          <div id="livePointsText" class="text-xs sm:text-sm font-bold text-sky-700">⭐ 0 pts</div>
+        </div>
+      </div>
+
+      <!-- Unit Filter Bar -->
+      <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="unitFilterBar" role="tablist" aria-label="Filter by History Unit">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Thin Animated Progress Bar -->
+    <div class="w-full h-1 bg-stone-200/70">
+      <div id="topProgressBar" class="h-full bg-sky-600 transition-all duration-300 ease-out" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Reviewing Missed Banner -->
+    <div id="missedModeBanner" class="hidden mb-4 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-sm font-medium animate-fade-up">
+      <div class="flex items-center gap-2">
+        <span>🎯</span>
+        <span id="missedBannerText">Practicing Missed Riddles</span>
+      </div>
+      <button onclick="resetGame(true)" class="text-xs font-bold uppercase tracking-wide text-amber-800 hover:text-amber-950 underline px-2 py-1">
+        Return to Full Set
+      </button>
+    </div>
+
+    <!-- Dynamic Riddle Card -->
+    <section id="appStage" class="bg-white rounded-3xl shadow-sm border border-stone-200/90 p-5 sm:p-8 min-h-[450px]">
+      <!-- Rendered dynamically by JS -->
+    </section>
+
+    <!-- Helpful Footer Tip -->
+    <footer class="mt-6 text-center text-xs text-slate-400">
+      Tip: Spelling is forgiving (small typos &amp; missing apostrophes still count!). Press <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">Enter</kbd> to submit your guess.
+    </footer>
+  </main>
+
+  <!-- ==================== JAVASCRIPT DATA & LOGIC ==================== -->
+  <script>
+    /* =========================================================================
+       1. UNIT METADATA
+       ========================================================================= */
+    const UNITS = [
+      { id: 'all', label: 'All Units', badgeBg: 'bg-slate-100 text-slate-700' },
+      { id: 1, label: 'Unit 1: Global Tapestry', badgeBg: 'bg-amber-100 text-amber-800' },
+      { id: 2, label: 'Unit 2: Networks of Exchange', badgeBg: 'bg-teal-100 text-teal-800' },
+      { id: 3, label: 'Unit 3: Gunpowder Empires', badgeBg: 'bg-rose-100 text-rose-800' },
+      { id: 4, label: 'Unit 4: Transoceanic', badgeBg: 'bg-sky-100 text-sky-800' },
+      { id: 5, label: 'Unit 5: Revolutions & Industry', badgeBg: 'bg-indigo-100 text-indigo-800' }
+    ];
+
+    /* =========================================================================
+       2. PROGRESSIVE CLUE BANK (25 RIDDLES — 5 PER UNIT)
+       Each riddle has:
+       - category: 'Concept', 'Empire', 'Person', 'System', 'Event', 'Tech'
+       - clues: [Hardest (3 pts), Medium (2 pts), Easiest (1 pt)]
+       - answer: Display name
+       - accepted: Array of valid answers/aliases (normalized at runtime)
+       - summary: 1-sentence exam takeaway shown upon reveal
+       ========================================================================= */
+    const RIDDLES = [
+      // --- UNIT 1: THE GLOBAL TAPESTRY (5 Riddles) ---
+      {
+        id: 'pc-1-1', unit: 1, category: 'Social System',
+        clues: [
+          'I kept social order across South Asia without needing a single centralized empire.',
+          'Under my rules, your birth strictly determined your social rank and occupation.',
+          'I am the rigid social hierarchy closely tied to Hinduism in India.'
+        ],
+        answer: 'Hindu Caste System',
+        accepted: ['caste', 'caste system', 'hindu caste', 'hindu caste system'],
+        summary: 'The Hindu Caste System organized South Asian society by birth-determined rank and job.'
+      },
+      {
+        id: 'pc-1-2', unit: 1, category: 'Empire',
+        clues: [
+          'I survived in Eastern Europe for centuries after Western Rome collapsed, finally falling in 1453.',
+          'I preserved Roman legal traditions and served as the center of Eastern Orthodox Christianity.',
+          'My famous capital was Constantinople before Ottoman cannons captured it.'
+        ],
+        answer: 'Byzantine Empire',
+        accepted: ['byzantine', 'byzantine empire', 'byzantines', 'eastern roman empire'],
+        summary: 'Centered at Constantinople, the Byzantine Empire preserved Roman law and Eastern Orthodox Christianity until 1453.'
+      },
+      {
+        id: 'pc-1-3', unit: 1, category: 'Political System',
+        clues: [
+          'I helped bring order to fragmented Western Europe when strong central governments were absent.',
+          'Unlike manorialism (which was economic), I was a political and military system.',
+          'I worked by exchanging land for loyalty among kings, lords, and knights.'
+        ],
+        answer: 'Feudalism',
+        accepted: ['feudalism', 'feudal', 'feudal system'],
+        summary: 'Feudalism was Medieval Europe\'s political and military exchange of land for loyalty.'
+      },
+      {
+        id: 'pc-1-4', unit: 1, category: 'Empire',
+        clues: [
+          'I operated in total isolation from Afro-Eurasia before 1492 and ruled through a tribute system.',
+          'Conquered neighbors paid me taxes in luxury goods and war captives for state-sponsored human sacrifice.',
+          'I was a powerful Mesoamerican empire centered at the island capital of Tenochtitlan.'
+        ],
+        answer: 'Aztec Empire',
+        accepted: ['aztec', 'aztecs', 'aztec empire', 'mexica'],
+        summary: 'The Aztec Empire ruled Mesoamerica from Tenochtitlan using tribute in goods and captives.'
+      },
+      {
+        id: 'pc-1-5', unit: 1, category: 'Labor System',
+        clues: [
+          'I was a tax collected by a centralized South American mountain empire.',
+          'Instead of paying with money or coins, subjects paid me through mandatory public labor service.',
+          'The Inca Empire used me to build agricultural terraces and the Qhapaq Ñan road system.'
+        ],
+        answer: 'Inca Mit\'a System',
+        accepted: ['mita', 'mita system', 'inca mita', 'inca mita system', 'mita labor'],
+        summary: 'The Inca mit\'a system required mandatory public labor on roads and terraces instead of money taxes.'
+      },
+
+      // --- UNIT 2: NETWORKS OF EXCHANGE (5 Riddles) ---
+      {
+        id: 'pc-2-1', unit: 2, category: 'Historical Period',
+        clues: [
+          'My Latin name translates to "Mongol Peace."',
+          'I began after Chinggis Khan and his successors built the largest contiguous land empire in history.',
+          'Because Mongol troops policed the Silk Roads during my era, overland trade became safe from China to the Mediterranean.'
+        ],
+        answer: 'Pax Mongolica',
+        accepted: ['pax mongolica', 'mongol peace'],
+        summary: 'Pax Mongolica made overland Silk Road trade safer, accelerating commerce and tech diffusion across Eurasia.'
+      },
+      {
+        id: 'pc-2-2', unit: 2, category: 'Event',
+        clues: [
+          'I traveled rapidly along Mongol trade routes in the 1340s.',
+          'I created massive labor shortages that let surviving European peasants demand wages, weakening feudalism.',
+          'I was the deadly bubonic plague that wiped out 30–60% of Europe\'s population.'
+        ],
+        answer: 'The Black Death',
+        accepted: ['black death', 'bubonic plague', 'plague', 'black plague'],
+        summary: 'The Black Death killed 30–60% of Europe\'s population, causing labor shortages that undermined feudalism.'
+      },
+      {
+        id: 'pc-2-3', unit: 2, category: 'Person',
+        clues: [
+          'My kingdom grew immensely wealthy by taxing the Trans-Saharan gold-salt trade.',
+          'During my famous 1324 Islamic pilgrimage (hajj) to Mecca, I spent so much gold that I flooded Egypt\'s economy.',
+          'I was the legendary emperor of Mali who helped turn Timbuktu into a center of Islamic scholarship.'
+        ],
+        answer: 'Mansa Musa',
+        accepted: ['mansa musa', 'musa'],
+        summary: 'Mali Emperor Mansa Musa\'s 1324 hajj showcased West African wealth and elevated Timbuktu as a center of learning.'
+      },
+      {
+        id: 'pc-2-4', unit: 2, category: 'Trade Innovation',
+        clues: [
+          'I worked alongside Chinese paper money (flying cash) and credit to make overland commerce faster.',
+          'Merchants stopped at me each night to rest, water their animals, and trade safely.',
+          'I was a roadside inn spaced along the Silk Roads.'
+        ],
+        answer: 'Caravanserai',
+        accepted: ['caravanserai', 'caravansary', 'roadside inn', 'roadside inns'],
+        summary: 'Caravanserai were roadside inns along overland trade routes that gave merchants safe shelter and supplies.'
+      },
+      {
+        id: 'pc-2-5', unit: 2, category: 'Environmental Factor',
+        clues: [
+          'I made round-trip maritime voyages between East Africa, India, and Southeast Asia reliable.',
+          'Merchants waiting for me to shift often settled permanently in foreign ports, forming diaspora communities.',
+          'I am the predictable seasonal wind pattern of the Indian Ocean.'
+        ],
+        answer: 'Monsoon Winds',
+        accepted: ['monsoon', 'monsoons', 'monsoon winds', 'seasonal winds'],
+        summary: 'Predictable seasonal monsoon winds guided Indian Ocean sailors and encouraged permanent merchant communities.'
+      },
+
+      // --- UNIT 3: LAND-BASED 'GUNPOWDER' EMPIRES (5 Riddles) ---
+      {
+        id: 'pc-3-1', unit: 3, category: 'Military Group',
+        clues: [
+          'I answered directly to the Sultan and formed the disciplined core of a Sunni Gunpowder Empire.',
+          'I was recruited as a Christian boy from the Balkans through the devshirme ("blood tax") and converted to Islam.',
+          'I am the elite, musket-armed infantry of the Ottoman Empire.'
+        ],
+        answer: 'Janissaries',
+        accepted: ['janissaries', 'janissary', 'janissary corps'],
+        summary: 'Recruited via the devshirme system, the Janissaries were elite Ottoman infantry loyal solely to the Sultan.'
+      },
+      {
+        id: 'pc-3-2', unit: 3, category: 'Governing System',
+        clues: [
+          'I helped a massive multi-religious empire govern diverse populations with fewer rebellions.',
+          'In exchange for loyalty and paying the jizya tax, non-Muslims kept autonomy over their own community laws.',
+          'I was the Ottoman system granting self-government to Christian and Jewish communities.'
+        ],
+        answer: 'Millet System',
+        accepted: ['millet', 'millet system', 'ottoman millet', 'ottoman millet system'],
+        summary: 'The Ottoman Millet System allowed religious minorities to self-govern in exchange for loyalty and the jizya tax.'
+      },
+      {
+        id: 'pc-3-3', unit: 3, category: 'Empire',
+        clues: [
+          'I was one of the three major Islamic Gunpowder Empires of 1450–1750, ruling Persia (modern Iran).',
+          'My mandatory state religion sparked a bitter religious and territorial rivalry with the neighboring Sunni Ottomans.',
+          'I established Twelver Shi\'ism (Shia Islam) across Persia.'
+        ],
+        answer: 'Safavid Empire',
+        accepted: ['safavid', 'safavids', 'safavid empire'],
+        summary: 'The Safavid Empire enforced Twelver Shi\'ism in Persia, fueling a fierce rivalry with the Sunni Ottomans.'
+      },
+      {
+        id: 'pc-3-4', unit: 3, category: 'Person',
+        clues: [
+          'I expanded a Sunni-ruled Gunpowder Empire over a Hindu-majority population in India.',
+          'Unlike later ruler Aurangzeb, I promoted religious tolerance by marrying Hindu princesses.',
+          'I was the Mughal emperor who abolished the jizya tax on non-Muslims.'
+        ],
+        answer: 'Akbar the Great',
+        accepted: ['akbar', 'akbar the great', 'emperor akbar', 'mughal emperor akbar'],
+        summary: 'Mughal Emperor Akbar promoted religious tolerance and abolished the jizya tax to unify diverse India.'
+      },
+      {
+        id: 'pc-3-5', unit: 3, category: 'Officials',
+        clues: [
+          'We were local officials who funded a massive South Asian Gunpowder Empire.',
+          'Emperor Akbar relied on us to collect agricultural revenue across diverse provinces.',
+          'We were the local tax collectors of the Mughal Empire.'
+        ],
+        answer: 'Zamindars',
+        accepted: ['zamindar', 'zamindars'],
+        summary: 'Zamindars were local tax officials who collected revenue from peasants to fund the Mughal state.'
+      },
+
+      // --- UNIT 4: TRANSOCEANIC INTERCONNECTIONS (5 Riddles) ---
+      {
+        id: 'pc-4-1', unit: 4, category: 'Agreement',
+        clues: [
+          'I was brokered by the Pope in 1494 right after Columbus crossed the Atlantic.',
+          'I drew a line dividing newly explored non-European lands—giving one kingdom the west and the other the east.',
+          'I am the treaty that divided global exploration claims between Spain and Portugal.'
+        ],
+        answer: 'Treaty of Tordesillas',
+        accepted: ['treaty of tordesillas', 'tordesillas'],
+        summary: 'The 1494 Treaty of Tordesillas was a papal agreement dividing newly explored lands between Spain and Portugal.'
+      },
+      {
+        id: 'pc-4-2', unit: 4, category: 'Company',
+        clues: [
+          'Investors bought shares in me to spread the financial risk of dangerous ocean voyages.',
+          'My government granted me extraordinary powers to wage war, sign treaties, and monopolize Indonesian spices.',
+          'I was the world\'s first joint-stock megacorporation, known by the initials VOC.'
+        ],
+        answer: 'Dutch East India Company (VOC)',
+        accepted: ['voc', 'dutch east india company', 'dutch east india', 'dutch voc'],
+        summary: 'The Dutch East India Company (VOC) was the first joint-stock megacorporation, monopolizing the Indonesian spice trade.'
+      },
+      {
+        id: 'pc-4-3', unit: 4, category: 'Global Process',
+        clues: [
+          'I permanently linked the Eastern and Western Hemispheres after 1492.',
+          'I carried smallpox and measles that wiped out up to 90% of Indigenous Americans.',
+          'I also sent calorie-dense American crops like potatoes, maize, and cassava to fuel population booms in Afro-Eurasia.'
+        ],
+        answer: 'Columbian Exchange',
+        accepted: ['columbian exchange', 'columbian'],
+        summary: 'The Columbian Exchange was the biological transfer of crops, animals, and diseases between Afro-Eurasia and the Americas.'
+      },
+      {
+        id: 'pc-4-4', unit: 4, category: 'Trade Leg',
+        clues: [
+          'I was the most brutal leg of the Atlantic Triangular Trade.',
+          'I supplied coerced labor for American sugar, tobacco, and cotton plantations.',
+          'I was the deadly ocean voyage transporting enslaved Africans across the Atlantic to the Americas.'
+        ],
+        answer: 'Middle Passage',
+        accepted: ['middle passage'],
+        summary: 'The Middle Passage was the horrific transatlantic voyage carrying enslaved Africans to American plantations.'
+      },
+      {
+        id: 'pc-4-5', unit: 4, category: 'Social Hierarchy',
+        clues: [
+          'Viceroys used me to maintain strict social order across Spanish colonial America.',
+          'I ranked Peninsulares (born in Spain) above Criollos (born in the Americas), followed by Mestizos, Indigenous peoples, and enslaved Africans.',
+          'I am New Spain\'s birth-based racial hierarchy.'
+        ],
+        answer: 'Casta System',
+        accepted: ['casta', 'casta system', 'new spain casta system', 'spanish casta system'],
+        summary: 'New Spain\'s Casta System was a strict racial hierarchy placing Spain-born Peninsulares at the top.'
+      },
+
+      // --- UNIT 5: POLITICAL REVOLUTIONS & INDUSTRIALIZATION (5 Riddles) ---
+      {
+        id: 'pc-5-1', unit: 5, category: 'Ideology',
+        clues: [
+          'I clashed directly with Conservatism during the 1800s and was backed by the rising middle class (bourgeoisie).',
+          'I championed individual rights, constitutional limits on monarchs, and representative republics.',
+          'I am the Enlightenment-inspired political ideology that pushed for expanded suffrage (voting rights).'
+        ],
+        answer: 'Liberalism',
+        accepted: ['liberalism', 'liberal', 'classical liberalism'],
+        summary: 'Backed by the bourgeoisie, 19th-century Liberalism pushed for individual rights, constitutions, and expanded voting.'
+      },
+      {
+        id: 'pc-5-2', unit: 5, category: 'Ideology',
+        clues: [
+          'I inspired people to topple old dynastic empires in the 1800s to form modern nation-states.',
+          'I united populations around a shared language, heritage, and ancestry.',
+          'I was the driving force behind the unification of Germany and Italy.'
+        ],
+        answer: 'Ethnic Nationalism',
+        accepted: ['nationalism', 'ethnic nationalism'],
+        summary: 'Ethnic nationalism united people by shared language and heritage, creating modern nation-states like Germany and Italy.'
+      },
+      {
+        id: 'pc-5-3', unit: 5, category: 'Economic Shift',
+        clues: [
+          'I was triggered when Western powers used protective tariffs and flooded global markets with cheap factory goods.',
+          'I devastated traditional hand-textile producers overseas while Britain\'s factories boomed.',
+          'I am the decline of traditional manufacturing economies in places like India and Egypt.'
+        ],
+        answer: 'Deindustrialization',
+        accepted: ['deindustrialization', 'de industrialization', 'de-industrialization'],
+        summary: 'Deindustrialization occurred when cheap machine-made Western textiles and tariffs undercut traditional manufacturing in India and Egypt.'
+      },
+      {
+        id: 'pc-5-4', unit: 5, category: 'Social Class',
+        clues: [
+          'Millions of rural migrants moved to industrial cities to join my ranks as wage laborers.',
+          'Enduring long hours, unsafe factories, and child labor led me to develop class-consciousness and form labor unions.',
+          'I am the industrial working class—the group Karl Marx predicted would overthrow capitalism.'
+        ],
+        answer: 'Proletariat',
+        accepted: ['proletariat', 'working class', 'industrial working class'],
+        summary: 'The proletariat was the urban industrial working class whose harsh conditions sparked labor unions and socialism.'
+      },
+      {
+        id: 'pc-5-5', unit: 5, category: 'Person',
+        clues: [
+          'I sharply criticized Industrial Capitalism and private ownership of factories in the 1800s.',
+          'I argued that workers should own the means of production and share wealth equally.',
+          'I am the thinker who predicted the proletariat would inevitably overthrow capitalism in a workers\' revolution.'
+        ],
+        answer: 'Karl Marx',
+        accepted: ['karl marx', 'marx', 'marxism'],
+        summary: 'Karl Marx founded Marxism, predicting that the industrial proletariat would inevitably overthrow capitalism.'
+      }
+    ];
+
+    /* =========================================================================
+       3. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      activeUnit: 'all', // 'all' or 1..5
+      queue: [],
+      index: 0,
+      clueLevel: 1,      // 1, 2, or 3
+      solvedCount: 0,
+      answeredCount: 0,
+      points: 0,
+      maxPossiblePoints: 0,
+      tierCounts: { 1: 0, 2: 0, 3: 0 }, // How many solved on Clue 1, 2, or 3
+      locked: false,
+      outcome: null,     // 'correct' | 'missed' | null
+      earnedPoints: 0,
+      wrongFeedback: '',
+      missedIds: new Set(),
+      reviewingMissed: false,
+      finished: false
+    };
+
+    /* =========================================================================
+       4. UTILITIES & FORGIVING ANSWER MATCHER
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getUnitMeta(unitId) {
+      return UNITS.find(u => u.id === unitId) || UNITS[0];
+    }
+
+    function getFilteredRiddles() {
+      if (state.activeUnit === 'all') return RIDDLES;
+      return RIDDLES.filter(r => r.unit === state.activeUnit);
+    }
+
+    /* Normalize text: lowercase, strip leading articles & punctuation */
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .replace(/['’`\-.,()]/g, ' ')
+        .replace(/^(the|a|an)\s+/i, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    /* Levenshtein edit distance for forgiving typo tolerance */
+    function editDistance(a, b) {
+      const m = a.length;
+      const n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    /* Check if the student's guess matches any accepted alias (with typo tolerance) */
+    function isGuessCorrect(rawGuess, riddle) {
+      const guess = normalizeText(rawGuess);
+      if (!guess || guess.length < 2) return false;
+
+      const targets = [riddle.answer, ...riddle.accepted].map(normalizeText);
+
+      for (const target of targets) {
+        if (guess === target) return true;
+
+        // Allow small typos on words of reasonable length
+        if (guess.length >= 4 && target.length >= 4 && Math.abs(guess.length - target.length) <= 2) {
+          const maxEdits = target.length >= 7 ? 2 : 1;
+          if (editDistance(guess, target) <= maxEdits) return true;
+        }
+      }
+      return false;
+    }
+
+    /* =========================================================================
+       5. INITIALIZATION & NAVIGATION
+       ========================================================================= */
+    function init() {
+      renderUnitBar();
+      resetGame(true);
+      setupKeyboardShortcuts();
+    }
+
+    function renderUnitBar() {
+      const bar = document.getElementById('unitFilterBar');
+      bar.innerHTML = UNITS.map(u => {
+        const isActive = state.activeUnit === u.id;
+        const count = u.id === 'all'
+          ? RIDDLES.length
+          : RIDDLES.filter(r => r.unit === u.id).length;
+
+        return `
+          <button
+            onclick="selectUnit(${typeof u.id === 'string' ? `'${u.id}'` : u.id})"
+            role="tab"
+            aria-selected="${isActive}"
+            class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 shrink-0 border ${
+              isActive
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-slate-600 border-stone-200 hover:border-stone-300 hover:bg-stone-50'
+            }"
+          >
+            ${u.label} <span class="opacity-70 ml-0.5">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectUnit(unitId) {
+      if (state.activeUnit === unitId) return;
+      state.activeUnit = unitId;
+      renderUnitBar();
+      resetGame(true);
+    }
+
+    function resetGame(shouldShuffle = true) {
+      const filtered = getFilteredRiddles();
+      state.queue = shouldShuffle ? shuffleArray(filtered) : [...filtered];
+      state.index = 0;
+      state.clueLevel = 1;
+      state.solvedCount = 0;
+      state.answeredCount = 0;
+      state.points = 0;
+      state.maxPossiblePoints = state.queue.length * 3;
+      state.tierCounts = { 1: 0, 2: 0, 3: 0 };
+      state.locked = false;
+      state.outcome = null;
+      state.earnedPoints = 0;
+      state.wrongFeedback = '';
+      state.missedIds = new Set();
+      state.reviewingMissed = false;
+      state.finished = false;
+
+      renderAll();
+    }
+
+    function startMissedReview() {
+      const missedList = RIDDLES.filter(r => state.missedIds.has(r.id));
+      if (missedList.length === 0) return;
+
+      state.queue = shuffleArray(missedList);
+      state.index = 0;
+      state.clueLevel = 1;
+      state.solvedCount = 0;
+      state.answeredCount = 0;
+      state.points = 0;
+      state.maxPossiblePoints = state.queue.length * 3;
+      state.tierCounts = { 1: 0, 2: 0, 3: 0 };
+      state.locked = false;
+      state.outcome = null;
+      state.earnedPoints = 0;
+      state.wrongFeedback = '';
+      state.missedIds = new Set();
+      state.reviewingMissed = true;
+      state.finished = false;
+
+      renderAll();
+    }
+
+    /* =========================================================================
+       6. INTERACTION HANDLERS
+       ========================================================================= */
+    function handleSubmitGuess(e) {
+      if (e) e.preventDefault();
+      if (state.locked) return;
+
+      const input = document.getElementById('guessInput');
+      if (!input) return;
+      const raw = input.value.trim();
+
+      if (!raw) {
+        input.focus();
+        return;
+      }
+
+      const riddle = state.queue[state.index];
+
+      if (isGuessCorrect(raw, riddle)) {
+        // Solved! Award 3 pts for Clue 1, 2 pts for Clue 2, 1 pt for Clue 3
+        const pts = 4 - state.clueLevel;
+        state.locked = true;
+        state.outcome = 'correct';
+        state.earnedPoints = pts;
+        state.points += pts;
+        state.solvedCount += 1;
+        state.answeredCount += 1;
+        state.tierCounts[state.clueLevel] += 1;
+        state.wrongFeedback = '';
+        renderAll();
+      } else {
+        // Incorrect guess — gentle shake & helpful nudge
+        state.wrongFeedback = state.clueLevel < 3
+          ? `"${raw}" isn't it — try another guess or unlock Clue ${state.clueLevel + 1}!`
+          : `"${raw}" isn't it — try one more guess or click "Reveal Answer."`;
+
+        const formWrap = document.getElementById('guessFormWrap');
+        const msgEl = document.getElementById('wrongMsg');
+        if (msgEl) {
+          msgEl.textContent = state.wrongFeedback;
+          msgEl.classList.remove('hidden');
+        }
+        if (formWrap) {
+          formWrap.classList.remove('animate-shake');
+          void formWrap.offsetWidth; // trigger reflow to replay animation
+          formWrap.classList.add('animate-shake');
+        }
+        input.select();
+        input.focus();
+      }
+    }
+
+    function revealNextClue() {
+      if (state.locked || state.clueLevel >= 3) return;
+      state.clueLevel += 1;
+      state.wrongFeedback = '';
+      renderStage();
+    }
+
+    function handleGiveUp() {
+      if (state.locked) return;
+      const riddle = state.queue[state.index];
+      state.clueLevel = 3; // Show all 3 clues for full study context
+      state.locked = true;
+      state.outcome = 'missed';
+      state.earnedPoints = 0;
+      state.answeredCount += 1;
+      state.missedIds.add(riddle.id);
+      state.wrongFeedback = '';
+      renderAll();
+    }
+
+    function nextRiddle() {
+      if (state.index + 1 < state.queue.length) {
+        state.index += 1;
+        state.clueLevel = 1;
+        state.locked = false;
+        state.outcome = null;
+        state.earnedPoints = 0;
+        state.wrongFeedback = '';
+        renderAll();
+      } else {
+        state.finished = true;
+        renderAll();
+      }
+    }
+
+    /* =========================================================================
+       7. RENDERING
+       ========================================================================= */
+    function renderAll() {
+      updateBanner();
+      updateHeaderStats();
+      renderStage();
+    }
+
+    function updateBanner() {
+      const banner = document.getElementById('missedModeBanner');
+      const text = document.getElementById('missedBannerText');
+      if (state.reviewingMissed) {
+        banner.classList.remove('hidden');
+        text.textContent = `Practicing Missed Riddles (${state.queue.length} riddle${state.queue.length === 1 ? '' : 's'})`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function updateHeaderStats() {
+      const total = state.queue.length;
+      const pct = state.finished ? 100 : (total > 0 ? Math.round((state.answeredCount / total) * 100) : 0);
+
+      document.getElementById('liveSolvedText').textContent = `${state.solvedCount} / ${state.answeredCount}`;
+      document.getElementById('livePointsText').textContent = `⭐ ${state.points} pts`;
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderStage() {
+      const stage = document.getElementById('appStage');
+
+      if (state.finished) {
+        renderSummary();
+        return;
+      }
+
+      const r = state.queue[state.index];
+      const unitMeta = getUnitMeta(r.unit);
+      const currentWorth = 4 - state.clueLevel;
+
+      const clueMeta = [
+        { num: 1, label: 'Clue 1 — Hardest', pts: '3 pts', color: 'border-sky-200 bg-sky-50/60', badge: 'bg-sky-600 text-white' },
+        { num: 2, label: 'Clue 2 — Medium', pts: '2 pts', color: 'border-amber-200 bg-amber-50/60', badge: 'bg-amber-600 text-white' },
+        { num: 3, label: 'Clue 3 — Easiest', pts: '1 pt', color: 'border-emerald-200 bg-emerald-50/60', badge: 'bg-emerald-600 text-white' }
+      ];
+
+      stage.innerHTML = `
+        <div class="animate-fade-up">
+          <!-- Top Meta Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${unitMeta.badgeBg}">
+                ${unitMeta.label}
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-slate-600 border border-stone-200/80">
+                Category: ${r.category}
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-semibold text-slate-400">
+                Riddle ${state.index + 1} of ${state.queue.length}
+              </span>
+              <button
+                onclick="resetGame(true)"
+                title="Shuffle and restart"
+                class="text-xs font-semibold text-slate-500 hover:text-sky-700 bg-stone-100 hover:bg-sky-50 px-2.5 py-1 rounded-lg transition-colors"
+              >
+                🔀 Shuffle
+              </button>
+            </div>
+          </div>
+
+          <!-- Heading + Current Point Value -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+              Who or What Am I?
+            </h2>
+            ${!state.locked ? `
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold ${
+                currentWorth === 3 ? 'bg-sky-100 text-sky-800' :
+                currentWorth === 2 ? 'bg-amber-100 text-amber-900' :
+                'bg-emerald-100 text-emerald-800'
+              }">
+                ⭐ Worth ${currentWorth} pt${currentWorth === 1 ? '' : 's'} right now
+              </span>
+            ` : ''}
+          </div>
+
+          <!-- 3 Progressive Clue Slots -->
+          <div class="space-y-3 mb-6">
+            ${clueMeta.map((meta, idx) => {
+              const isUnlocked = state.clueLevel >= meta.num;
+              if (isUnlocked) {
+                return `
+                  <div class="p-4 sm:p-5 rounded-2xl border-2 ${meta.color} animate-fade-up">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${meta.badge}">
+                        ${meta.label}
+                      </span>
+                      <span class="text-[11px] font-bold text-slate-400">${meta.pts}</span>
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed">
+                      “${r.clues[idx]}”
+                    </p>
+                  </div>
+                `;
+              }
+              return `
+                <div class="p-3.5 sm:p-4 rounded-2xl border-2 border-dashed border-stone-200 bg-stone-50/50 flex items-center justify-between gap-2 text-slate-400">
+                  <span class="text-xs sm:text-sm font-semibold">🔒 ${meta.label}</span>
+                  <span class="text-[11px] font-semibold">Locked (${meta.pts})</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${!state.locked ? `
+            <!-- GUESSING CONTROLS -->
+            <div class="space-y-3">
+              <form id="guessFormWrap" onsubmit="handleSubmitGuess(event)" class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  id="guessInput"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Type your guess (e.g., term, empire, or person)..."
+                  class="flex-1 rounded-xl border-2 border-stone-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 px-4 py-3.5 text-sm sm:text-base font-medium text-slate-900 placeholder:text-slate-400 outline-none transition-all"
+                />
+                <button
+                  type="submit"
+                  class="px-6 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all shrink-0"
+                >
+                  Check Guess
+                </button>
+              </form>
+
+              <!-- Wrong Guess Feedback Line -->
+              <p id="wrongMsg" class="${state.wrongFeedback ? '' : 'hidden'} text-xs sm:text-sm font-semibold text-rose-600 px-1">
+                ${state.wrongFeedback}
+              </p>
+
+              <!-- Secondary Action Row: Next Clue / Reveal Answer -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100">
+                ${state.clueLevel < 3 ? `
+                  <button
+                    type="button"
+                    onclick="revealNextClue()"
+                    class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs sm:text-sm transition-colors"
+                  >
+                    💡 Reveal Clue ${state.clueLevel + 1} (${3 - state.clueLevel} pt${3 - state.clueLevel === 1 ? '' : 's'})
+                  </button>
+                ` : `
+                  <span class="text-xs font-semibold text-slate-400">All 3 clues revealed</span>
+                `}
+
+                <button
+                  type="button"
+                  onclick="handleGiveUp()"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition-colors"
+                >
+                  Show Answer →
+                </button>
+              </div>
+            </div>
+          ` : `
+            <!-- RESULT REVEAL PANEL -->
+            <div class="p-5 rounded-2xl border-2 animate-fade-up ${
+              state.outcome === 'correct'
+                ? 'border-emerald-300 bg-emerald-50/70'
+                : 'border-rose-200 bg-rose-50/60'
+            }">
+              <div class="flex items-start gap-3">
+                <div class="text-2xl shrink-0 mt-0.5">${state.outcome === 'correct' ? '🎉' : '📖'}</div>
+                <div class="flex-1">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <div class="font-extrabold text-base sm:text-lg ${
+                      state.outcome === 'correct' ? 'text-emerald-900' : 'text-rose-900'
+                    }">
+                      ${state.outcome === 'correct'
+                        ? `You got it! It's ${r.answer}.`
+                        : `Answer: ${r.answer}`
+                      }
+                    </div>
+                    ${state.outcome === 'correct' ? `
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">
+                        +${state.earnedPoints} pt${state.earnedPoints === 1 ? '' : 's'} (Clue ${state.clueLevel})
+                      </span>
+                    ` : ''}
+                  </div>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    ${r.summary}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Next Riddle Button -->
+            <div class="mt-6 flex justify-end">
+              <button
+                onclick="nextRiddle()"
+                class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-sm transition-all flex items-center gap-2"
+              >
+                <span>${state.index + 1 === state.queue.length ? 'View Final Score' : 'Next Riddle'}</span>
+                <span>→</span>
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+
+      // Auto-focus guess input when active
+      if (!state.locked) {
+        const input = document.getElementById('guessInput');
+        if (input) input.focus();
+      }
+    }
+
+    function renderSummary() {
+      const stage = document.getElementById('appStage');
+      const total = state.queue.length;
+      const pct = total > 0 ? Math.round((state.solvedCount / total) * 100) : 0;
+      const missedCount = state.missedIds.size;
+
+      let emoji = '🏆';
+      let headline = 'History Detective Master!';
+      if (pct < 60) { emoji = '🔎'; headline = 'Great Active Recall Practice!'; }
+      else if (pct < 85) { emoji = '👏'; headline = 'Sharp Recall Skills!'; }
+
+      stage.innerHTML = `
+        <div class="py-4 sm:py-6 animate-fade-up max-w-xl mx-auto">
+          <div class="text-center">
+            <div class="text-5xl mb-3">${emoji}</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">${headline}</h2>
+            <p class="text-slate-600 text-sm sm:text-base mb-6">
+              You solved <strong class="text-slate-900">${state.solvedCount} out of ${total}</strong> riddles and earned <strong class="text-sky-700">${state.points} / ${state.maxPossiblePoints} points</strong>.
+            </p>
+          </div>
+
+          <!-- Top Stats Grid -->
+          <div class="grid grid-cols-3 gap-3 mb-6 text-center">
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Solved</div>
+              <div class="text-2xl sm:text-3xl font-extrabold ${pct >= 80 ? 'text-emerald-600' : pct >= 60 ? 'text-amber-600' : 'text-rose-600'}">${pct}%</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Points</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-sky-600">⭐ ${state.points}</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Missed</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-800">${missedCount}</div>
+            </div>
+          </div>
+
+          <!-- Clue Tier Breakdown -->
+          <div class="bg-stone-50/80 border border-stone-200 rounded-2xl p-4 sm:p-5 mb-7">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+              How Fast You Solved Them
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="bg-white border border-sky-200 rounded-xl p-3">
+                <div class="text-xs font-bold text-sky-700">Clue 1 (3 pts)</div>
+                <div class="text-xl font-extrabold text-slate-900 mt-1">${state.tierCounts[1]}</div>
+              </div>
+              <div class="bg-white border border-amber-200 rounded-xl p-3">
+                <div class="text-xs font-bold text-amber-700">Clue 2 (2 pts)</div>
+                <div class="text-xl font-extrabold text-slate-900 mt-1">${state.tierCounts[2]}</div>
+              </div>
+              <div class="bg-white border border-emerald-200 rounded-xl p-3">
+                <div class="text-xs font-bold text-emerald-700">Clue 3 (1 pt)</div>
+                <div class="text-xl font-extrabold text-slate-900 mt-1">${state.tierCounts[3]}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            ${missedCount > 0 ? `
+              <button
+                onclick="startMissedReview()"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+              >
+                🎯 Practice Missed (${missedCount})
+              </button>
+            ` : ''}
+            <button
+              onclick="resetGame(true)"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+            >
+              🔄 Play Again (Shuffled)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       8. KEYBOARD SHORTCUTS
+       ========================================================================= */
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if (state.finished) return;
+        if (state.locked && (e.key === 'Enter' || e.key === 'ArrowRight')) {
+          e.preventDefault();
+          nextRiddle();
+        }
+      });
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
