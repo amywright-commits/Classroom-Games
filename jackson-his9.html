@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World History: Spot the Lie — Units 1–5</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Gentle shake animation when caught by an exam trap */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.36s ease-in-out;
+    }
+
+    /* Smooth pop-in for cards and inline corrections */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.24s ease-out forwards;
+    }
+
+    /* Hide scrollbar on horizontal unit pill bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- Shield / Alert Detector Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+              Spot the Lie — Exam Trap Detector
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">
+              Units 1–5 (c. 1200–1900) &bull; Catch the Single Swapped Word Teachers Hide!
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Score & Streak Pill -->
+        <div class="flex items-center gap-3 bg-stone-100/90 border border-stone-200/80 rounded-xl px-3.5 py-2 self-start sm:self-auto">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Score</div>
+          <div id="liveScoreText" class="text-sm font-bold text-slate-900">0 / 0</div>
+          <span class="text-stone-300">|</span>
+          <div id="liveStreakText" class="text-xs sm:text-sm font-bold text-rose-700">🔥 0 Streak</div>
+        </div>
+      </div>
+
+      <!-- Unit Filter Bar -->
+      <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="unitFilterBar" role="tablist" aria-label="Filter by History Unit">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Thin Animated Progress Bar -->
+    <div class="w-full h-1 bg-stone-200/70">
+      <div id="topProgressBar" class="h-full bg-rose-600 transition-all duration-300 ease-out" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Reviewing Missed Banner -->
+    <div id="missedModeBanner" class="hidden mb-4 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-sm font-medium animate-fade-up">
+      <div class="flex items-center gap-2">
+        <span>🎯</span>
+        <span id="missedBannerText">Practicing Missed Traps</span>
+      </div>
+      <button onclick="resetGame(true)" class="text-xs font-bold uppercase tracking-wide text-amber-800 hover:text-amber-950 underline px-2 py-1">
+        Return to Full Set
+      </button>
+    </div>
+
+    <!-- Dynamic Detector Stage -->
+    <section id="appStage" class="bg-white rounded-3xl shadow-sm border border-stone-200/90 p-5 sm:p-8 min-h-[430px]">
+      <!-- Rendered dynamically by JS -->
+    </section>
+
+    <!-- Helpful Footer Tip -->
+    <footer class="mt-6 text-center text-xs text-slate-400">
+      Tip: Press <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">T</kbd> for True, <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">F</kbd> for False, <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">1</kbd>–<kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">3</kbd> to tap the lie, and <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">Enter</kbd> to continue.
+    </footer>
+  </main>
+
+  <!-- ==================== JAVASCRIPT DATA & LOGIC ==================== -->
+  <script>
+    /* =========================================================================
+       1. UNIT METADATA
+       ========================================================================= */
+    const UNITS = [
+      { id: 'all', label: 'All Units', badgeBg: 'bg-slate-100 text-slate-700' },
+      { id: 1, label: 'Unit 1: Global Tapestry', badgeBg: 'bg-amber-100 text-amber-800' },
+      { id: 2, label: 'Unit 2: Networks of Exchange', badgeBg: 'bg-teal-100 text-teal-800' },
+      { id: 3, label: 'Unit 3: Gunpowder Empires', badgeBg: 'bg-rose-100 text-rose-800' },
+      { id: 4, label: 'Unit 4: Transoceanic', badgeBg: 'bg-sky-100 text-sky-800' },
+      { id: 5, label: 'Unit 5: Revolutions & Industry', badgeBg: 'bg-indigo-100 text-indigo-800' }
+    ];
+
+    /* =========================================================================
+       2. STATEMENT BANK (25 STATEMENTS — 5 PER UNIT)
+       Mix of 17 sneaky FALSE traps (with 1 swapped phrase) and 8 completely TRUE
+       statements so the student has to read every single word carefully!
+
+       Structure:
+       - isTrue: boolean
+       - parts: Array of strings (plain text) and clickable token objects:
+           { text: '...', isLie: true/false, fix: '...' }
+       - explanation: 1-sentence exam takeaway
+       ========================================================================= */
+    const STATEMENTS = [
+      // ==================== UNIT 1: THE GLOBAL TAPESTRY (5) ====================
+      {
+        id: 'stl-1-1', unit: 1, isTrue: false,
+        parts: [
+          'In Medieval Western Europe, ',
+          { text: 'manorialism', isLie: true, fix: 'feudalism' },
+          ' was the political and military system that exchanged ',
+          { text: 'land for loyalty', isLie: false },
+          ' among ',
+          { text: 'kings, lords, and knights', isLie: false },
+          '.'
+        ],
+        explanation: 'Feudalism was the political/military exchange of land for loyalty; manorialism was the economic system tying serfs to agricultural estates.'
+      },
+      {
+        id: 'stl-1-2', unit: 1, isTrue: false,
+        parts: [
+          'The ',
+          { text: 'Bhakti movement', isLie: false },
+          ' was a mystical devotional movement within ',
+          { text: 'Islam', isLie: true, fix: 'Hinduism' },
+          ' that emphasized a ',
+          { text: 'direct, personal relationship with God', isLie: false },
+          '.'
+        ],
+        explanation: 'Bhakti was the mystical devotional movement within Hinduism; Sufism was the mystical devotional movement within Islam.'
+      },
+      {
+        id: 'stl-1-3', unit: 1, isTrue: false,
+        parts: [
+          'Centered in the Andes Mountains, the ',
+          { text: 'Aztec Empire', isLie: true, fix: 'Inca Empire' },
+          ' unified its territory using the ',
+          { text: 'Qhapaq Ñan road system', isLie: false },
+          ' and mandatory public labor called the ',
+          { text: 'mit\'a system', isLie: false },
+          '.'
+        ],
+        explanation: 'The Inca Empire ruled the Andes with the Qhapaq Ñan roads and mit\'a labor; the Aztecs ruled Mesoamerica from Tenochtitlan via tribute.'
+      },
+      {
+        id: 'stl-1-4', unit: 1, isTrue: false,
+        parts: [
+          'Southeast Asian sea-based empires like ',
+          { text: 'Srivijaya and Majapahit', isLie: false },
+          ' grew immensely wealthy by taxing merchant ships passing through the ',
+          { text: 'Middle Passage', isLie: true, fix: 'Strait of Malacca' },
+          '.'
+        ],
+        explanation: 'Srivijaya and Majapahit profited from maritime tolls in the Strait of Malacca; the Middle Passage was the later transatlantic slave ship route.'
+      },
+      {
+        id: 'stl-1-5', unit: 1, isTrue: true,
+        parts: [
+          'In northern India, the ',
+          { text: 'Delhi Sultanate', isLie: false },
+          ' was an Islamic empire where a ',
+          { text: 'Muslim minority ruled a Hindu majority', isLie: false },
+          ', blending Indo-Islamic architecture and culture.'
+        ],
+        explanation: '100% True! The Delhi Sultanate established Muslim-minority rule over northern India\'s Hindu majority during 1200–1450.'
+      },
+
+      // ==================== UNIT 2: NETWORKS OF EXCHANGE (5) ====================
+      {
+        id: 'stl-2-1', unit: 2, isTrue: false,
+        parts: [
+          'Spreading along Mongol trade routes in the 1340s, the ',
+          { text: 'Black Death', isLie: false },
+          ' killed 30–60% of Europe\'s population, causing labor shortages that ',
+          { text: 'strengthened feudalism', isLie: true, fix: 'weakened feudalism' },
+          '.'
+        ],
+        explanation: 'Severe labor shortages actually weakened feudalism because surviving peasants gained leverage to demand wages and freedom.'
+      },
+      {
+        id: 'stl-2-2', unit: 2, isTrue: false,
+        parts: [
+          'Empowered by ',
+          { text: 'Arabian camels and saddles', isLie: false },
+          ', Berber merchants crossed the Sahara carrying West African ',
+          { text: 'silk north and porcelain south', isLie: true, fix: 'gold north and salt south' },
+          '.'
+        ],
+        explanation: 'Trans-Saharan caravans carried West African gold north and vital Saharan salt south; silk and porcelain were Chinese Silk Road exports.'
+      },
+      {
+        id: 'stl-2-3', unit: 2, isTrue: false,
+        parts: [
+          'Under ',
+          { text: 'Pax Mongolica', isLie: false },
+          ', Silk Road overland travel became safer, aided by Chinese paper money (',
+          { text: 'flying cash', isLie: false },
+          ') and roadside inns called ',
+          { text: 'zamindars', isLie: true, fix: 'caravanserai' },
+          '.'
+        ],
+        explanation: 'Roadside inns along overland trade routes were called caravanserai; zamindars were local tax officials in the later Mughal Empire.'
+      },
+      {
+        id: 'stl-2-4', unit: 2, isTrue: true,
+        parts: [
+          'Indian Ocean sailors used predictable ',
+          { text: 'monsoon winds', isLie: false },
+          ' alongside the triangular ',
+          { text: 'lateen sail', isLie: false },
+          ' and ',
+          { text: 'astrolabe', isLie: false },
+          ' to connect ports from East Africa to Southeast Asia.'
+        ],
+        explanation: '100% True! Monsoon winds, lateen sails (for tacking against wind), astrolabes, and magnetic compasses powered the Indian Ocean network.'
+      },
+      {
+        id: 'stl-2-5', unit: 2, isTrue: true,
+        parts: [
+          'Mali Emperor ',
+          { text: 'Mansa Musa\'s 1324 hajj', isLie: false },
+          ' to Mecca flooded Egypt with gold and helped turn ',
+          { text: 'Timbuktu', isLie: false },
+          ' into a renowned center of ',
+          { text: 'Islamic scholarship', isLie: false },
+          '.'
+        ],
+        explanation: '100% True! Mansa Musa\'s lavish pilgrimage showcased Mali\'s gold-salt wealth and elevated Timbuktu as a hub of Islamic learning.'
+      },
+
+      // ==================== UNIT 3: GUNPOWDER EMPIRES (5) ====================
+      {
+        id: 'stl-3-1', unit: 3, isTrue: false,
+        parts: [
+          'Mughal Emperor ',
+          { text: 'Aurangzeb', isLie: true, fix: 'Akbar the Great' },
+          ' united Hindu-majority India by promoting ',
+          { text: 'religious tolerance', isLie: false },
+          ' and ',
+          { text: 'abolishing the jizya tax', isLie: false },
+          ' on non-Muslims.'
+        ],
+        explanation: 'Classic exam trap! Akbar the Great promoted tolerance and abolished the jizya tax—later ruler Aurangzeb reversed tolerance and sparked revolts.'
+      },
+      {
+        id: 'stl-3-2', unit: 3, isTrue: false,
+        parts: [
+          'The ',
+          { text: 'Safavid Empire', isLie: false },
+          ' in Persia established ',
+          { text: 'Sunni Islam', isLie: true, fix: 'Twelver Shi\'ism (Shia Islam)' },
+          ' as its mandatory state religion, sparking a bitter rivalry with the neighboring ',
+          { text: 'Ottomans', isLie: false },
+          '.'
+        ],
+        explanation: 'The Safavids enforced Twelver Shi\'ism (Shia Islam) in Persia, which clashed directly with the Sunni Muslim Ottoman Empire.'
+      },
+      {
+        id: 'stl-3-3', unit: 3, isTrue: false,
+        parts: [
+          'Through the Ottoman ',
+          { text: 'Millet System', isLie: true, fix: 'Devshirme system' },
+          ', the state recruited ',
+          { text: 'Christian boys from the Balkans', isLie: false },
+          ', converted them to Islam, and trained them into elite ',
+          { text: 'Janissary infantry', isLie: false },
+          '.'
+        ],
+        explanation: 'Recruiting Balkan Christian boys into the Janissaries was the devshirme ("blood tax"); the Millet System let minority communities self-govern.'
+      },
+      {
+        id: 'stl-3-4', unit: 3, isTrue: true,
+        parts: [
+          'In 1453, Ottoman Sultan ',
+          { text: 'Mehmed II', isLie: false },
+          ' used massive cannons to capture ',
+          { text: 'Constantinople', isLie: false },
+          ', ending the Byzantine Empire and renaming the city ',
+          { text: 'Istanbul', isLie: false },
+          '.'
+        ],
+        explanation: '100% True! The 1453 gunpowder siege of Constantinople ended the Byzantine Empire and launched Istanbul as the Ottoman capital.'
+      },
+      {
+        id: 'stl-3-5', unit: 3, isTrue: false,
+        parts: [
+          'To fund the centralized ',
+          { text: 'Mughal Empire', isLie: false },
+          ', rulers relied on local tax officials called ',
+          { text: 'Janissaries', isLie: true, fix: 'zamindars' },
+          ' to collect revenue from ',
+          { text: 'peasants', isLie: false },
+          '.'
+        ],
+        explanation: 'Mughal local tax collectors were called zamindars; Janissaries were the elite musket-armed soldiers of the Ottoman Empire.'
+      },
+
+      // ==================== UNIT 4: TRANSOCEANIC INTERCONNECTIONS (5) ====================
+      {
+        id: 'stl-4-1', unit: 4, isTrue: false,
+        parts: [
+          'The 1494 ',
+          { text: 'Treaty of Tordesillas', isLie: false },
+          ' was a papal agreement dividing newly explored non-European lands between ',
+          { text: 'Britain and France', isLie: true, fix: 'Spain and Portugal' },
+          '.'
+        ],
+        explanation: 'The Pope brokered the Treaty of Tordesillas (1494) between Catholic rivals Spain (lands west) and Portugal (lands east).'
+      },
+      {
+        id: 'stl-4-2', unit: 4, isTrue: false,
+        parts: [
+          'During the ',
+          { text: 'Columbian Exchange', isLie: false },
+          ', European diseases wiped out up to 90% of Indigenous Americans, while ',
+          { text: 'European wheat and smallpox', isLie: true, fix: 'American potatoes, maize, and cassava' },
+          ' fueled massive population growth in ',
+          { text: 'Europe, Africa, and China', isLie: false },
+          '.'
+        ],
+        explanation: 'Calorie-dense American crops—potatoes, maize (corn), and cassava—traveled east to fuel huge population booms in Afro-Eurasia.'
+      },
+      {
+        id: 'stl-4-3', unit: 4, isTrue: false,
+        parts: [
+          'In the colonial Americas, ',
+          { text: 'indentured servitude', isLie: true, fix: 'chattel slavery' },
+          ' legally defined enslaved Africans and their descendants as ',
+          { text: 'permanent, inheritable property', isLie: false },
+          ' on ',
+          { text: 'cash-crop plantations', isLie: false },
+          '.'
+        ],
+        explanation: 'Permanent, inheritable property defines chattel slavery; indentured servants worked temporarily under a contract to pay off ocean passage.'
+      },
+      {
+        id: 'stl-4-4', unit: 4, isTrue: false,
+        parts: [
+          'Under New Spain\'s strict racial ',
+          { text: 'Casta System', isLie: false },
+          ', ',
+          { text: 'Criollos', isLie: true, fix: 'Peninsulares' },
+          ' (born in Spain) held the very top rank above ',
+          { text: 'Mestizos', isLie: false },
+          ' and Indigenous peoples.'
+        ],
+        explanation: 'Peninsulares were born in Spain (top rank); Criollos were people of Spanish descent born in the Americas (second rank).'
+      },
+      {
+        id: 'stl-4-5', unit: 4, isTrue: true,
+        parts: [
+          'The ',
+          { text: 'Dutch East India Company (VOC)', isLie: false },
+          ' was a ',
+          { text: 'joint-stock megacorporation', isLie: false },
+          ' granted state power to wage war, sign treaties, and monopolize the ',
+          { text: 'Indonesian spice trade', isLie: false },
+          '.'
+        ],
+        explanation: '100% True! Investors bought VOC shares to spread risk while the Dutch government gave it sovereign military and monopoly powers.'
+      },
+
+      // ==================== UNIT 5: REVOLUTIONS & INDUSTRY (5) ====================
+      {
+        id: 'stl-5-1', unit: 5, isTrue: false,
+        parts: [
+          'Backed by the rising middle class (bourgeoisie), 19th-century ',
+          { text: 'Conservatism', isLie: true, fix: 'Liberalism' },
+          ' championed ',
+          { text: 'individual rights', isLie: false },
+          ', constitutional limits on power, and ',
+          { text: 'expanded voting rights (suffrage)', isLie: false },
+          '.'
+        ],
+        explanation: 'Liberalism championed individual rights, constitutions, and suffrage; Conservatism defended traditional monarchies, aristocracies, and churches.'
+      },
+      {
+        id: 'stl-5-2', unit: 5, isTrue: false,
+        parts: [
+          'Western powers used ',
+          { text: 'protective tariffs', isLie: false },
+          ' and flooded global markets with cheap machine-made textiles, causing the ',
+          { text: 'rapid industrialization', isLie: true, fix: 'deindustrialization' },
+          ' of traditional economies like ',
+          { text: 'India and Egypt', isLie: false },
+          '.'
+        ],
+        explanation: 'Cheap Western factory cloth and protective tariffs caused deindustrialization—destroying traditional hand-manufacturing in India and Egypt.'
+      },
+      {
+        id: 'stl-5-3', unit: 5, isTrue: false,
+        parts: [
+          'Enduring long hours and unsafe factories, the urban working class (',
+          { text: 'bourgeoisie', isLie: true, fix: 'proletariat' },
+          ') formed ',
+          { text: 'labor unions', isLie: false },
+          ' and used ',
+          { text: 'collective bargaining', isLie: false },
+          ' to win safer conditions.'
+        ],
+        explanation: 'The industrial working class was the proletariat; the bourgeoisie was the rising middle class of business and factory owners.'
+      },
+      {
+        id: 'stl-5-4', unit: 5, isTrue: true,
+        parts: [
+          'Driven by loyalty to a shared language and heritage, ',
+          { text: 'ethnic nationalism', isLie: false },
+          ' toppled older empires in the 1800s to unify modern nation-states like ',
+          { text: 'Germany and Italy', isLie: false },
+          '.'
+        ],
+        explanation: '100% True! Ethnic nationalism united culturally linked populations into modern nation-states such as unified Germany and Italy.'
+      },
+      {
+        id: 'stl-5-5', unit: 5, isTrue: true,
+        parts: [
+          'Challenging ',
+          { text: 'Industrial Capitalism', isLie: false },
+          ', ',
+          { text: 'Karl Marx', isLie: false },
+          ' argued workers should own the means of production and predicted the ',
+          { text: 'proletariat', isLie: false },
+          ' would overthrow capitalism in a revolution.'
+        ],
+        explanation: '100% True! Marxism criticized private capitalist ownership and predicted an inevitable workers\' revolution led by the proletariat.'
+      }
+    ];
+
+    /* =========================================================================
+       3. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      activeUnit: 'all', // 'all' or 1..5
+      queue: [],
+      index: 0,
+      phase: 'decide',   // 'decide' | 'pickLie' | 'resolved'
+      score: 0,
+      answered: 0,
+      streak: 0,
+      bestStreak: 0,
+      outcome: null,     // 'perfect' | 'missedTrue' | 'missedTrap' | 'wrongWord'
+      chosenTokenIdx: null,
+      missedIds: new Set(),
+      reviewingMissed: false,
+      finished: false
+    };
+
+    /* =========================================================================
+       4. UTILITIES
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getUnitMeta(unitId) {
+      return UNITS.find(u => u.id === unitId) || UNITS[0];
+    }
+
+    function getFilteredStatements() {
+      if (state.activeUnit === 'all') return STATEMENTS;
+      return STATEMENTS.filter(s => s.unit === state.activeUnit);
+    }
+
+    /* Extract only clickable token objects from parts with their index */
+    function getClickableTokens(stmt) {
+      return stmt.parts
+        .map((part, partIdx) => (typeof part === 'object' ? { ...part, partIdx } : null))
+        .filter(Boolean);
+    }
+
+    /* =========================================================================
+       5. INITIALIZATION & NAVIGATION
+       ========================================================================= */
+    function init() {
+      renderUnitBar();
+      resetGame(true);
+      setupKeyboardShortcuts();
+    }
+
+    function renderUnitBar() {
+      const bar = document.getElementById('unitFilterBar');
+      bar.innerHTML = UNITS.map(u => {
+        const isActive = state.activeUnit === u.id;
+        const count = u.id === 'all'
+          ? STATEMENTS.length
+          : STATEMENTS.filter(s => s.unit === u.id).length;
+
+        return `
+          <button
+            onclick="selectUnit(${typeof u.id === 'string' ? `'${u.id}'` : u.id})"
+            role="tab"
+            aria-selected="${isActive}"
+            class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 shrink-0 border ${
+              isActive
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-slate-600 border-stone-200 hover:border-stone-300 hover:bg-stone-50'
+            }"
+          >
+            ${u.label} <span class="opacity-70 ml-0.5">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectUnit(unitId) {
+      if (state.activeUnit === unitId) return;
+      state.activeUnit = unitId;
+      renderUnitBar();
+      resetGame(true);
+    }
+
+    function resetGame(shouldShuffle = true) {
+      const filtered = getFilteredStatements();
+      state.queue = shouldShuffle ? shuffleArray(filtered) : [...filtered];
+      state.index = 0;
+      state.phase = 'decide';
+      state.score = 0;
+      state.answered = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.outcome = null;
+      state.chosenTokenIdx = null;
+      state.missedIds = new Set();
+      state.reviewingMissed = false;
+      state.finished = false;
+
+      renderAll();
+    }
+
+    function startMissedReview() {
+      const missedList = STATEMENTS.filter(s => state.missedIds.has(s.id));
+      if (missedList.length === 0) return;
+
+      state.queue = shuffleArray(missedList);
+      state.index = 0;
+      state.phase = 'decide';
+      state.score = 0;
+      state.answered = 0;
+      state.streak = 0;
+      state.outcome = null;
+      state.chosenTokenIdx = null;
+      state.missedIds = new Set();
+      state.reviewingMissed = true;
+      state.finished = false;
+
+      renderAll();
+    }
+
+    /* =========================================================================
+       6. INTERACTION HANDLERS
+       ========================================================================= */
+    function handleDecision(userSaysTrue) {
+      if (state.phase !== 'decide') return;
+      const stmt = state.queue[state.index];
+
+      if (userSaysTrue) {
+        // User claims the statement is 100% True
+        state.phase = 'resolved';
+        state.answered += 1;
+
+        if (stmt.isTrue) {
+          state.score += 1;
+          state.streak += 1;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+          state.outcome = 'perfect';
+        } else {
+          state.streak = 0;
+          state.missedIds.add(stmt.id);
+          state.outcome = 'missedTrap';
+        }
+        renderAll();
+      } else {
+        // User claims there is a Lie in the statement
+        if (stmt.isTrue) {
+          // False alarm! Statement was actually 100% True
+          state.phase = 'resolved';
+          state.answered += 1;
+          state.streak = 0;
+          state.missedIds.add(stmt.id);
+          state.outcome = 'missedTrue';
+          renderAll();
+        } else {
+          // Correct call — now unlock Step 2: Tap the exact lie!
+          state.phase = 'pickLie';
+          renderStage();
+        }
+      }
+    }
+
+    function handlePickToken(partIdx) {
+      if (state.phase !== 'pickLie') return;
+      const stmt = state.queue[state.index];
+      const token = stmt.parts[partIdx];
+      if (!token || typeof token !== 'object') return;
+
+      state.phase = 'resolved';
+      state.answered += 1;
+      state.chosenTokenIdx = partIdx;
+
+      if (token.isLie) {
+        state.score += 1;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        state.outcome = 'perfect';
+      } else {
+        state.streak = 0;
+        state.missedIds.add(stmt.id);
+        state.outcome = 'wrongWord';
+      }
+
+      renderAll();
+    }
+
+    function nextStatement() {
+      if (state.index + 1 < state.queue.length) {
+        state.index += 1;
+        state.phase = 'decide';
+        state.outcome = null;
+        state.chosenTokenIdx = null;
+        renderAll();
+      } else {
+        state.finished = true;
+        renderAll();
+      }
+    }
+
+    /* =========================================================================
+       7. RENDERING
+       ========================================================================= */
+    function renderAll() {
+      updateBanner();
+      updateHeaderStats();
+      renderStage();
+    }
+
+    function updateBanner() {
+      const banner = document.getElementById('missedModeBanner');
+      const text = document.getElementById('missedBannerText');
+      if (state.reviewingMissed) {
+        banner.classList.remove('hidden');
+        text.textContent = `Practicing Missed Traps (${state.queue.length} statement${state.queue.length === 1 ? '' : 's'})`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function updateHeaderStats() {
+      const total = state.queue.length;
+      const pct = state.finished ? 100 : (total > 0 ? Math.round((state.answered / total) * 100) : 0);
+
+      document.getElementById('liveScoreText').textContent = `${state.score} / ${state.answered}`;
+      document.getElementById('liveStreakText').textContent = `🔥 ${state.streak} Streak`;
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+    }
+
+    /* Build the interactive sentence HTML depending on current phase */
+    function buildSentenceHtml(stmt) {
+      let tokenNum = 0;
+
+      return stmt.parts.map((part, partIdx) => {
+        if (typeof part === 'string') {
+          return `<span>${part}</span>`;
+        }
+
+        tokenNum += 1;
+
+        // PHASE 1: Clean, realistic exam statement (no giveaways!)
+        if (state.phase === 'decide') {
+          return `<span class="font-semibold text-slate-900">${part.text}</span>`;
+        }
+
+        // PHASE 2: Highlight clickable suspect phrases so he taps the exact lie
+        if (state.phase === 'pickLie') {
+          return `
+            <button
+              type="button"
+              onclick="handlePickToken(${partIdx})"
+              class="inline-flex items-center gap-1 mx-0.5 my-0.5 px-2.5 py-0.5 rounded-lg border-2 border-rose-300 bg-rose-50/70 hover:bg-rose-600 hover:border-rose-600 hover:text-white text-rose-950 font-bold transition-all duration-150 align-baseline shadow-sm cursor-pointer"
+            >
+              <span class="text-[11px] opacity-75 font-extrabold">${tokenNum}.</span>
+              <span>${part.text}</span>
+            </button>
+          `;
+        }
+
+        // PHASE 3: Resolved — show inline strikethrough + green fix for the lie!
+        if (part.isLie) {
+          return `
+            <span class="inline-flex flex-wrap items-center gap-1.5 mx-0.5 align-baseline">
+              <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 line-through decoration-2 font-bold">${part.text}</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white font-extrabold shadow-sm">✓ ${part.fix}</span>
+            </span>
+          `;
+        }
+
+        // If user clicked a truthful phrase by mistake, highlight it gently
+        if (state.outcome === 'wrongWord' && state.chosenTokenIdx === partIdx) {
+          return `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 font-bold">${part.text}</span>`;
+        }
+
+        // Otherwise, normal bold text (or soft emerald underline if entire statement was True)
+        if (stmt.isTrue) {
+          return `<span class="font-bold text-emerald-900 underline decoration-emerald-400 decoration-2 underline-offset-4">${part.text}</span>`;
+        }
+        return `<span class="font-semibold text-slate-900">${part.text}</span>`;
+      }).join('');
+    }
+
+    function renderStage() {
+      const stage = document.getElementById('appStage');
+
+      if (state.finished) {
+        renderSummary();
+        return;
+      }
+
+      const stmt = state.queue[state.index];
+      const unitMeta = getUnitMeta(stmt.unit);
+
+      // Determine outcome banner details when resolved
+      let fbBorder = 'border-emerald-300 bg-emerald-50/70';
+      let fbIcon = '🎯';
+      let fbTitle = 'Trap neutralized!';
+      let fbTitleColor = 'text-emerald-900';
+
+      if (state.phase === 'resolved') {
+        if (state.outcome === 'perfect') {
+          fbIcon = stmt.isTrue ? '✅' : '🕵️';
+          fbTitle = stmt.isTrue
+            ? 'Good eye — this statement is 100% accurate!'
+            : 'Lie spotted and fixed!';
+        } else if (state.outcome === 'missedTrap') {
+          fbBorder = 'border-rose-300 bg-rose-50/70';
+          fbIcon = '🚨';
+          fbTitle = 'Exam trap sprung! Look at the swapped word above:';
+          fbTitleColor = 'text-rose-900';
+        } else if (state.outcome === 'missedTrue') {
+          fbBorder = 'border-amber-300 bg-amber-50/70';
+          fbIcon = '🧐';
+          fbTitle = 'False alarm — this statement is actually 100% TRUE!';
+          fbTitleColor = 'text-amber-950';
+        } else if (state.outcome === 'wrongWord') {
+          fbBorder = 'border-rose-300 bg-rose-50/70';
+          fbIcon = '💡';
+          fbTitle = 'Good instinct that it was false, but the lie was a different phrase:';
+          fbTitleColor = 'text-rose-900';
+        }
+      }
+
+      stage.innerHTML = `
+        <div class="animate-fade-up">
+          <!-- Meta Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <span class="px-3 py-1 rounded-full text-xs font-bold ${unitMeta.badgeBg}">
+              ${unitMeta.label}
+            </span>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-semibold text-slate-400">
+                Statement ${state.index + 1} of ${state.queue.length}
+              </span>
+              <button
+                onclick="resetGame(true)"
+                title="Shuffle and restart"
+                class="text-xs font-semibold text-slate-500 hover:text-rose-700 bg-stone-100 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition-colors"
+              >
+                🔀 Shuffle
+              </button>
+            </div>
+          </div>
+
+          <!-- Step Indicator -->
+          <div class="mb-3 flex items-center gap-2">
+            ${state.phase === 'decide' ? `
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700">
+                Step 1: Read carefully — True or Exam Trap?
+              </span>
+            ` : state.phase === 'pickLie' ? `
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 border border-rose-200 animate-fade-up">
+                🎯 Yes, there's a lie! Now tap the exact wrong phrase below:
+              </span>
+            ` : `
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${
+                stmt.isTrue ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+              }">
+                ${stmt.isTrue ? '✓ Verified True Statement' : '🚨 Exam Trap Revealed'}
+              </span>
+            `}
+          </div>
+
+          <!-- Statement Box -->
+          <div class="p-6 sm:p-8 rounded-3xl border-2 transition-all mb-6 ${
+            state.phase === 'pickLie'
+              ? 'border-rose-300 bg-rose-50/20 shadow-sm'
+              : state.phase === 'resolved' && state.outcome === 'perfect'
+                ? 'border-emerald-400 bg-emerald-50/20'
+                : state.phase === 'resolved'
+                  ? 'border-rose-300 bg-rose-50/20 animate-shake'
+                  : 'border-stone-200 bg-gradient-to-b from-stone-50/80 to-white'
+          }">
+            <p class="text-lg sm:text-2xl font-medium text-slate-800 leading-relaxed">
+              “${buildSentenceHtml(stmt)}”
+            </p>
+          </div>
+
+          ${state.phase === 'decide' ? `
+            <!-- STEP 1: TRUE vs FALSE BUTTONS -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <button
+                onclick="handleDecision(true)"
+                class="p-4 sm:p-5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 hover:bg-emerald-600 hover:border-emerald-600 hover:text-white text-emerald-950 font-extrabold text-base sm:text-lg transition-all duration-150 flex items-center justify-center gap-2.5 shadow-sm group"
+              >
+                <span class="text-xl">✅</span>
+                <span>Completely True</span>
+                <kbd class="ml-1 px-1.5 py-0.5 text-[11px] rounded bg-white/70 group-hover:bg-emerald-700 text-emerald-800 group-hover:text-white font-mono">T</kbd>
+              </button>
+
+              <button
+                onclick="handleDecision(false)"
+                class="p-4 sm:p-5 rounded-2xl border-2 border-rose-200 bg-rose-50/60 hover:bg-rose-600 hover:border-rose-600 hover:text-white text-rose-950 font-extrabold text-base sm:text-lg transition-all duration-150 flex items-center justify-center gap-2.5 shadow-sm group"
+              >
+                <span class="text-xl">🚨</span>
+                <span>False — Spot the Lie</span>
+                <kbd class="ml-1 px-1.5 py-0.5 text-[11px] rounded bg-white/70 group-hover:bg-rose-700 text-rose-800 group-hover:text-white font-mono">F</kbd>
+              </button>
+            </div>
+          ` : state.phase === 'pickLie' ? `
+            <!-- STEP 2 HELPER TEXT -->
+            <div class="text-center text-xs sm:text-sm text-slate-500 py-2">
+              Tap one of the highlighted phrases above (or press <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-700 font-mono">1</kbd>–<kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-700 font-mono">3</kbd>) to expose the swap!
+            </div>
+          ` : `
+            <!-- STEP 3: EXPLANATION & NEXT BUTTON -->
+            <div class="p-4 sm:p-5 rounded-2xl border-2 ${fbBorder} animate-fade-up">
+              <div class="flex items-start gap-3">
+                <div class="text-2xl shrink-0 mt-0.5">${fbIcon}</div>
+                <div class="flex-1">
+                  <div class="font-extrabold text-sm sm:text-base mb-1 ${fbTitleColor}">
+                    ${fbTitle}
+                  </div>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    ${stmt.explanation}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+              <button
+                onclick="nextStatement()"
+                class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-sm transition-all flex items-center gap-2"
+              >
+                <span>${state.index + 1 === state.queue.length ? 'View Detector Report' : 'Next Statement'}</span>
+                <span>→</span>
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderSummary() {
+      const stage = document.getElementById('appStage');
+      const total = state.queue.length;
+      const pct = total > 0 ? Math.round((state.score / total) * 100) : 0;
+      const missedCount = state.missedIds.size;
+
+      let emoji = '🏆';
+      let headline = 'Unfoolable Exam Radar!';
+      if (pct < 60) { emoji = '🚨'; headline = 'Tricky Traps — Retry the Missed Ones!'; }
+      else if (pct < 85) { emoji = '👏'; headline = 'Sharp Eye for Exam Traps!'; }
+
+      stage.innerHTML = `
+        <div class="text-center py-6 sm:py-10 animate-fade-up max-w-lg mx-auto">
+          <div class="text-5xl mb-3">${emoji}</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">${headline}</h2>
+          <p class="text-slate-600 text-sm sm:text-base mb-6">
+            You accurately judged <strong class="text-slate-900">${state.score} out of ${total}</strong> statements without falling for swapped words.
+          </p>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-3 gap-3 mb-8">
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Accuracy</div>
+              <div class="text-2xl sm:text-3xl font-extrabold ${pct >= 80 ? 'text-emerald-600' : pct >= 60 ? 'text-amber-600' : 'text-rose-600'}">${pct}%</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Best Streak</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-rose-600">🔥 ${state.bestStreak}</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Missed</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-800">${missedCount}</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            ${missedCount > 0 ? `
+              <button
+                onclick="startMissedReview()"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+              >
+                🎯 Practice Missed (${missedCount})
+              </button>
+            ` : ''}
+            <button
+              onclick="resetGame(true)"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+            >
+              🔄 Play Again (Shuffled)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       8. KEYBOARD SHORTCUTS
+       ========================================================================= */
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if (state.finished) return;
+        const key = e.key.toLowerCase();
+
+        if (state.phase === 'decide') {
+          if (key === 't') handleDecision(true);
+          else if (key === 'f') handleDecision(false);
+        } else if (state.phase === 'pickLie') {
+          const num = parseInt(key, 10);
+          if (num >= 1 && num <= 4) {
+            const tokens = getClickableTokens(state.queue[state.index]);
+            if (tokens[num - 1]) {
+              handlePickToken(tokens[num - 1].partIdx);
+            }
+          }
+        } else if (state.phase === 'resolved') {
+          if (e.key === 'Enter' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            nextStatement();
+          }
+        }
+      });
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
