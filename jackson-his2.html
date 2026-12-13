@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World History Term Matching — Units 1–5</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Gentle shake animation for wrong matching pairs */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.38s ease-in-out;
+    }
+
+    /* Smooth pop-in for matched cards and summaries */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+
+    /* Hide horizontal scrollbar on unit pill bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- Matching / Puzzle SVG Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+              World History Term Matching
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">
+              Units 1–5 (c. 1200–1900) &bull; Click a Term &amp; Match its Definition
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Stats Pill -->
+        <div class="flex items-center gap-3 bg-stone-100/90 border border-stone-200/80 rounded-xl px-3.5 py-2 self-start sm:self-auto">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Round</div>
+          <div id="liveMatchedText" class="text-sm font-bold text-slate-900">0 / 6</div>
+          <span class="text-stone-300">|</span>
+          <div id="liveMasteredText" class="text-xs sm:text-sm font-semibold text-teal-700">0 Mastered</div>
+        </div>
+      </div>
+
+      <!-- Unit Filter Bar -->
+      <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="unitFilterBar" role="tablist" aria-label="Filter by History Unit">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Thin Animated Progress Bar (tracks mastery within selected unit) -->
+    <div class="w-full h-1 bg-stone-200/70">
+      <div id="topProgressBar" class="h-full bg-teal-600 transition-all duration-300 ease-out" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Reviewing Missed Banner (shown only during missed-term retry round) -->
+    <div id="missedModeBanner" class="hidden mb-4 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-sm font-medium animate-fade-up">
+      <div class="flex items-center gap-2">
+        <span>🎯</span>
+        <span id="missedBannerText">Practicing Missed Terms</span>
+      </div>
+      <button onclick="startNewRound(false)" class="text-xs font-bold uppercase tracking-wide text-amber-800 hover:text-amber-950 underline px-2 py-1">
+        Return to Normal Rounds
+      </button>
+    </div>
+
+    <!-- Dynamic Game Container -->
+    <section id="appStage" class="bg-white rounded-3xl shadow-sm border border-stone-200/90 p-5 sm:p-8 min-h-[440px]">
+      <!-- Rendered dynamically by JS -->
+    </section>
+
+    <!-- Helpful Footer -->
+    <footer class="mt-6 text-center text-xs text-slate-400">
+      Tip: You can click either a <strong>Term</strong> first or a <strong>Definition</strong> first — matched pairs lock in green!
+    </footer>
+  </main>
+
+  <!-- ==================== JAVASCRIPT DATA & LOGIC ==================== -->
+  <script>
+    /* =========================================================================
+       1. UNIT METADATA
+       ========================================================================= */
+    const UNITS = [
+      { id: 'all', label: 'All Units', badgeBg: 'bg-slate-100 text-slate-700' },
+      { id: 1, label: 'Unit 1: Global Tapestry', badgeBg: 'bg-amber-100 text-amber-800' },
+      { id: 2, label: 'Unit 2: Networks of Exchange', badgeBg: 'bg-teal-100 text-teal-800' },
+      { id: 3, label: 'Unit 3: Gunpowder Empires', badgeBg: 'bg-rose-100 text-rose-800' },
+      { id: 4, label: 'Unit 4: Transoceanic', badgeBg: 'bg-sky-100 text-sky-800' },
+      { id: 5, label: 'Unit 5: Revolutions & Industry', badgeBg: 'bg-indigo-100 text-indigo-800' }
+    ];
+
+    /* =========================================================================
+       2. COMPLETE TERM BANK (53 TERMS COVERING ALL STUDY GUIDE CONCEPTS)
+       ========================================================================= */
+    const TERM_BANK = [
+      // --- UNIT 1: THE GLOBAL TAPESTRY (12 Terms) ---
+      { id: 't-1-1', unit: 1, term: 'Hindu Caste System', def: 'Rigid South Asian social hierarchy where birth determines status and occupation, keeping social order without one central empire.' },
+      { id: 't-1-2', unit: 1, term: 'Delhi Sultanate', def: 'Islamic empire in northern India where a Muslim minority ruled a Hindu majority, blending Indo-Islamic culture and architecture.' },
+      { id: 't-1-3', unit: 1, term: 'Bhakti Movement', def: 'Mystical devotional movement within Hinduism emphasizing a direct, personal relationship with God.' },
+      { id: 't-1-4', unit: 1, term: 'Sufism', def: 'Mystical movement within Islam focused on personal devotion, helping spread Islam peacefully across South and Southeast Asia.' },
+      { id: 't-1-5', unit: 1, term: 'Srivijaya & Majapahit', def: 'Sea-based Southeast Asian empires that grew rich by taxing merchant ships passing through the Strait of Malacca.' },
+      { id: 't-1-6', unit: 1, term: 'Feudalism', def: 'European political and military system exchanging land for loyalty among kings, lords, and knights.' },
+      { id: 't-1-7', unit: 1, term: 'Manorialism', def: 'European economic system tying peasants (serfs) to agricultural estates owned by lords.' },
+      { id: 't-1-8', unit: 1, term: 'Medieval Catholic Church', def: 'Unifying institution of fragmented Western Europe; popes crowned monarchs and held vast wealth and political leverage.' },
+      { id: 't-1-9', unit: 1, term: 'Byzantine Empire', def: 'Eastern European empire centered at Constantinople that preserved Roman law and Eastern Orthodox Christianity until 1453.' },
+      { id: 't-1-10', unit: 1, term: 'Aztec Tribute System', def: 'Mesoamerican system centered at Tenochtitlan requiring conquered neighbors to pay taxes in goods and captives for human sacrifice.' },
+      { id: 't-1-11', unit: 1, term: 'Qhapaq Ñan', def: 'Extensive Inca mountain road system that connected and unified the centralized Andean empire.' },
+      { id: 't-1-12', unit: 1, term: 'Inca Mit\'a System', def: 'Mandatory public labor service on roads and agricultural terraces used by the Inca Empire instead of money taxes.' },
+
+      // --- UNIT 2: NETWORKS OF EXCHANGE (12 Terms) ---
+      { id: 't-2-1', unit: 2, term: 'Pax Mongolica', def: '"Mongol Peace"—period when the Mongol Empire policed the Silk Roads, making overland trade safe from China to the Mediterranean.' },
+      { id: 't-2-2', unit: 2, term: 'Flying Cash & Caravanserai', def: 'Chinese paper money/credit and roadside inns that made long-distance Silk Road commerce faster and safer.' },
+      { id: 't-2-3', unit: 2, term: 'The Black Death', def: 'Bubonic plague spread along Mongol trade routes in the 1340s, killing 30–60% of Europe, causing labor shortages, and weakening feudalism.' },
+      { id: 't-2-4', unit: 2, term: 'Trans-Saharan Trade', def: 'Overland African trade network carrying West African gold north and vital Saharan salt south.' },
+      { id: 't-2-5', unit: 2, term: 'Arabian Camels & Saddles', def: 'Transport innovation that allowed Berber merchants to haul heavy cargo reliably across the Sahara Desert.' },
+      { id: 't-2-6', unit: 2, term: 'Mansa Musa & Timbuktu', def: 'Wealthy Mali emperor whose 1324 hajj flooded Egypt with gold and turned Timbuktu into a renowned center of Islamic scholarship.' },
+      { id: 't-2-7', unit: 2, term: 'Swahili Coast City-States', def: 'Merchant-run East African port cities (like Kilwa) that traded in the Indian Ocean and developed a blended Bantu-Arabic language.' },
+      { id: 't-2-8', unit: 2, term: 'Kongo & Great Zimbabwe', def: 'Centralized African kingdoms ruled by kings and royal judges, contrasting with decentralized chieftaincies like the Tyo.' },
+      { id: 't-2-9', unit: 2, term: 'Monsoon Winds', def: 'Predictable seasonal winds that allowed Indian Ocean sailors to time reliable round-trip voyages.' },
+      { id: 't-2-10', unit: 2, term: 'Lateen Sail', def: 'Triangular sail used in the Indian Ocean that enabled ships to tack (sail) effectively against the wind.' },
+      { id: 't-2-11', unit: 2, term: 'Astrolabe & Magnetic Compass', def: 'Navigation tools used to measure star latitude and determine cardinal direction across open seas.' },
+      { id: 't-2-12', unit: 2, term: 'Diaspora Communities', def: 'Foreign merchants who settled permanently in port cities like Malacca and Kilwa, spreading faiths peacefully and blending cultures.' },
+
+      // --- UNIT 3: LAND-BASED 'GUNPOWDER' EMPIRES (8 Terms) ---
+      { id: 't-3-1', unit: 3, term: '1453 Conquest of Constantinople', def: 'Ottoman Sultan Mehmed II used massive cannons to capture the Byzantine capital, renaming it Istanbul.' },
+      { id: 't-3-2', unit: 3, term: 'Devshirme System', def: 'Ottoman "blood tax" recruiting Christian boys from the Balkans, converting them to Islam, and training them to serve the Sultan.' },
+      { id: 't-3-3', unit: 3, term: 'Janissaries', def: 'Elite Ottoman infantry soldiers trained through the devshirme system, armed with muskets and loyal only to the Sultan.' },
+      { id: 't-3-4', unit: 3, term: 'Millet System', def: 'Ottoman policy allowing religious minorities (Christians and Jews) to govern their own communities under their own laws.' },
+      { id: 't-3-5', unit: 3, term: 'Jizya Tax', def: 'Tax paid by non-Muslim subjects in Islamic empires; kept by the Ottomans, abolished by Akbar, and later reinstated by Aurangzeb.' },
+      { id: 't-3-6', unit: 3, term: 'Safavid Empire', def: 'Gunpowder empire in Persia (modern Iran) that made Twelver Shi\'ism mandatory, sparking a bitter rivalry with the Sunni Ottomans.' },
+      { id: 't-3-7', unit: 3, term: 'Akbar the Great & Zamindars', def: 'Mughal emperor who promoted Hindu-Muslim tolerance and funded the empire using local tax officials called zamindars.' },
+      { id: 't-3-8', unit: 3, term: 'Aurangzeb', def: 'Later Mughal ruler who reversed Akbar\'s religious tolerance, sparking widespread internal revolts across India.' },
+
+      // --- UNIT 4: TRANSOCEANIC INTERCONNECTIONS (10 Terms) ---
+      { id: 't-4-1', unit: 4, term: 'Caravel & Fluyt', def: 'European ocean-going ship designs—fast, maneuverable caravels and cargo-efficient Dutch fluyts—that enabled global voyages.' },
+      { id: 't-4-2', unit: 4, term: 'Quadrant', def: 'Maritime navigation instrument that measured the altitude of celestial bodies to determine a ship\'s latitude.' },
+      { id: 't-4-3', unit: 4, term: 'Treaty of Tordesillas (1494)', def: 'Papal agreement dividing newly explored non-European lands between Spain (west) and Portugal (east).' },
+      { id: 't-4-4', unit: 4, term: 'Portuguese Trading Post Empire', def: 'Maritime strategy of seizing strategic fortified Indian Ocean ports to tax spice merchants rather than conquering huge inland territories.' },
+      { id: 't-4-5', unit: 4, term: 'Dutch East India Company (VOC)', def: 'First joint-stock megacorporation; investors shared risk while the Dutch state granted it power to wage war and monopolize Indonesian spices.' },
+      { id: 't-4-6', unit: 4, term: 'Columbian Exchange', def: 'Permanent transfer of crops, animals, and diseases between hemispheres—smallpox devastated the Americas while potatoes/maize boosted Afro-Eurasia.' },
+      { id: 't-4-7', unit: 4, term: 'Triangle Trade & Middle Passage', def: 'Atlantic trade loop sending European goods to Africa, enslaved Africans on the brutal Middle Passage to the Americas, and cash crops back to Europe.' },
+      { id: 't-4-8', unit: 4, term: 'Chattel Slavery', def: 'Coerced labor system legally defining enslaved Africans and their descendants as permanent, inheritable property.' },
+      { id: 't-4-9', unit: 4, term: 'Indentured Servitude', def: 'Temporary labor contract where European migrants worked for a set number of years to pay off their ocean passage.' },
+      { id: 't-4-10', unit: 4, term: 'New Spain\'s Casta System', def: 'Strict Spanish colonial racial hierarchy: Peninsulares (born in Spain) at top, then Criollos, Mestizos, Indigenous peoples, and enslaved Africans.' },
+
+      // --- UNIT 5: POLITICAL REVOLUTIONS & INDUSTRIALIZATION (11 Terms) ---
+      { id: 't-5-1', unit: 5, term: 'Liberalism & Bourgeoisie', def: 'Political ideology backed by the rising middle class championing individual rights, constitutions, representative republics, and expanded suffrage.' },
+      { id: 't-5-2', unit: 5, term: 'Conservatism', def: '19th-century political ideology defending traditional monarchies, the landed aristocracy, and established churches.' },
+      { id: 't-5-3', unit: 5, term: 'Ethnic Nationalism', def: 'Intense loyalty to a shared language, heritage, and ancestry that toppled old empires to unify modern nation-states like Germany and Italy.' },
+      { id: 't-5-4', unit: 5, term: 'Abolitionism', def: 'Reform movement—driven by Enlightenment ideals, enslaved resistance, and economic shifts—that outlawed the slave trade and chattel slavery.' },
+      { id: 't-5-5', unit: 5, term: 'British Industrial Revolution', def: 'Late-1700s shift from hand production to coal-powered mechanized factories, railroads, and steamships fueled by British coal, rivers, and capital.' },
+      { id: 't-5-6', unit: 5, term: 'Deindustrialization', def: 'Decline of traditional manufacturing in places like India and Egypt after cheap, machine-made Western textiles flooded global markets.' },
+      { id: 't-5-7', unit: 5, term: 'Protective Tariffs', def: 'Taxes placed on imported goods by Western nations to shield their own factories while disadvantaging foreign producers.' },
+      { id: 't-5-8', unit: 5, term: 'Industrial Capitalism', def: 'Economic system where private industrialists own factories and joint-stock companies to maximize profit through division of labor.' },
+      { id: 't-5-9', unit: 5, term: 'Proletariat', def: 'The urban working class of wage laborers who endured long hours, unsafe factories, child labor, and urban poverty.' },
+      { id: 't-5-10', unit: 5, term: 'Labor Unions & Collective Bargaining', def: 'Organizations formed by class-conscious workers to negotiate together for higher wages, shorter hours, and safer workplaces.' },
+      { id: 't-5-11', unit: 5, term: 'Socialism & Marxism', def: 'Economic theory advocating worker/community ownership of production; Karl Marx predicted the proletariat would overthrow capitalism in a revolution.' }
+    ];
+
+    /* =========================================================================
+       3. APPLICATION STATE
+       ========================================================================= */
+    const ROUND_SIZE = 6;
+
+    const state = {
+      activeUnit: 'all', // 'all' or 1..5
+      masteredIds: new Set(), // Tracks all terms matched cleanly across rounds
+      round: {
+        items: [],         // Current 6 term objects (or fewer if reviewing missed)
+        leftOrder: [],     // Shuffled term objects for left column
+        rightOrder: [],    // Shuffled term objects for right column
+        selectedTermId: null,
+        selectedDefId: null,
+        matchedIds: new Set(),
+        wrongPair: null,   // { termId, defId } while shaking
+        mistakes: 0,
+        missedIds: new Set(),
+        reviewingMissed: false,
+        busy: false,       // Prevents double clicks during shake animation
+        roundNumber: 1
+      }
+    };
+
+    /* =========================================================================
+       4. UTILITY HELPERS
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getUnitMeta(unitId) {
+      return UNITS.find(u => u.id === unitId) || UNITS[0];
+    }
+
+    function getPoolForActiveUnit() {
+      if (state.activeUnit === 'all') return TERM_BANK;
+      return TERM_BANK.filter(t => t.unit === state.activeUnit);
+    }
+
+    /* =========================================================================
+       5. INITIALIZATION & UNIT FILTERING
+       ========================================================================= */
+    function init() {
+      renderUnitBar();
+      startNewRound(false);
+    }
+
+    function renderUnitBar() {
+      const bar = document.getElementById('unitFilterBar');
+      bar.innerHTML = UNITS.map(u => {
+        const isActive = state.activeUnit === u.id;
+        const count = u.id === 'all'
+          ? TERM_BANK.length
+          : TERM_BANK.filter(t => t.unit === u.id).length;
+
+        return `
+          <button
+            onclick="selectUnit(${typeof u.id === 'string' ? `'${u.id}'` : u.id})"
+            role="tab"
+            aria-selected="${isActive}"
+            class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 shrink-0 border ${
+              isActive
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-slate-600 border-stone-200 hover:border-stone-300 hover:bg-stone-50'
+            }"
+          >
+            ${u.label} <span class="opacity-70 ml-0.5">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectUnit(unitId) {
+      if (state.activeUnit === unitId) return;
+      state.activeUnit = unitId;
+      state.round.roundNumber = 1;
+      renderUnitBar();
+      startNewRound(false);
+    }
+
+    /* =========================================================================
+       6. MATCHING ROUND ENGINE
+       ========================================================================= */
+    function startNewRound(incrementCounter = true) {
+      const pool = getPoolForActiveUnit();
+
+      // Prioritize terms not yet mastered in this unit so he works through the whole set
+      const unmastered = pool.filter(t => !state.masteredIds.has(t.id));
+      let chosen = [];
+
+      if (unmastered.length >= ROUND_SIZE) {
+        chosen = shuffleArray(unmastered).slice(0, ROUND_SIZE);
+      } else if (unmastered.length > 0) {
+        // Take all remaining unmastered terms, then pad with random mastered terms from same pool
+        const fillerPool = pool.filter(t => state.masteredIds.has(t.id));
+        const needed = Math.min(ROUND_SIZE, pool.length) - unmastered.length;
+        chosen = [...unmastered, ...shuffleArray(fillerPool).slice(0, needed)];
+      } else {
+        // Entire unit mastered! Draw a fresh random set of 6
+        chosen = shuffleArray(pool).slice(0, Math.min(ROUND_SIZE, pool.length));
+      }
+
+      if (incrementCounter) {
+        state.round.roundNumber += 1;
+      }
+
+      setupRoundState(chosen, false);
+      renderAll();
+    }
+
+    function startMissedTermsRound() {
+      const missedItems = TERM_BANK.filter(t => state.round.missedIds.has(t.id));
+      if (missedItems.length === 0) return;
+
+      setupRoundState(missedItems, true);
+      renderAll();
+    }
+
+    function setupRoundState(items, isMissedReview) {
+      state.round = {
+        ...state.round,
+        items,
+        leftOrder: shuffleArray(items),
+        rightOrder: shuffleArray(items),
+        selectedTermId: null,
+        selectedDefId: null,
+        matchedIds: new Set(),
+        wrongPair: null,
+        mistakes: 0,
+        missedIds: new Set(),
+        reviewingMissed: isMissedReview,
+        busy: false
+      };
+    }
+
+    function handleSelectTerm(termId) {
+      const r = state.round;
+      if (r.busy || r.matchedIds.has(termId)) return;
+
+      // Toggle off if clicking same term
+      if (r.selectedTermId === termId) {
+        r.selectedTermId = null;
+        renderBoard();
+        return;
+      }
+
+      r.selectedTermId = termId;
+
+      if (r.selectedDefId) {
+        evaluatePair(r.selectedTermId, r.selectedDefId);
+      } else {
+        renderBoard();
+      }
+    }
+
+    function handleSelectDef(defId) {
+      const r = state.round;
+      if (r.busy || r.matchedIds.has(defId)) return;
+
+      // Toggle off if clicking same definition
+      if (r.selectedDefId === defId) {
+        r.selectedDefId = null;
+        renderBoard();
+        return;
+      }
+
+      r.selectedDefId = defId;
+
+      if (r.selectedTermId) {
+        evaluatePair(r.selectedTermId, r.selectedDefId);
+      } else {
+        renderBoard();
+      }
+    }
+
+    function evaluatePair(termId, defId) {
+      const r = state.round;
+
+      if (termId === defId) {
+        // Correct Match!
+        r.matchedIds.add(termId);
+        // Mark mastered if not previously missed in this round
+        if (!r.missedIds.has(termId)) {
+          state.masteredIds.add(termId);
+        }
+        r.selectedTermId = null;
+        r.selectedDefId = null;
+        renderAll();
+      } else {
+        // Wrong Match — shake gently and record missed term
+        r.busy = true;
+        r.mistakes += 1;
+        r.missedIds.add(termId);
+        r.wrongPair = { termId, defId };
+        renderBoard();
+
+        setTimeout(() => {
+          r.wrongPair = null;
+          r.selectedTermId = null;
+          r.selectedDefId = null;
+          r.busy = false;
+          renderBoard();
+        }, 460);
+      }
+    }
+
+    function resetUnitMastery() {
+      const pool = getPoolForActiveUnit();
+      pool.forEach(t => state.masteredIds.delete(t.id));
+      state.round.roundNumber = 1;
+      startNewRound(false);
+    }
+
+    /* =========================================================================
+       7. RENDERING
+       ========================================================================= */
+    function renderAll() {
+      updateBanner();
+      updateHeaderStats();
+      renderBoard();
+    }
+
+    function updateBanner() {
+      const banner = document.getElementById('missedModeBanner');
+      const text = document.getElementById('missedBannerText');
+      if (state.round.reviewingMissed) {
+        banner.classList.remove('hidden');
+        text.textContent = `Practicing Missed Terms (${state.round.items.length} pair${state.round.items.length === 1 ? '' : 's'})`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function updateHeaderStats() {
+      const r = state.round;
+      const pool = getPoolForActiveUnit();
+      const masteredInUnit = pool.filter(t => state.masteredIds.has(t.id)).length;
+      const pct = pool.length > 0 ? Math.round((masteredInUnit / pool.length) * 100) : 0;
+
+      document.getElementById('liveMatchedText').textContent = `${r.matchedIds.size} / ${r.items.length}`;
+      document.getElementById('liveMasteredText').textContent = `${masteredInUnit} / ${pool.length} Mastered`;
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderBoard() {
+      const stage = document.getElementById('appStage');
+      const r = state.round;
+      const isRoundComplete = r.matchedIds.size === r.items.length && r.items.length > 0;
+
+      if (isRoundComplete) {
+        renderRoundSummary();
+        return;
+      }
+
+      const pool = getPoolForActiveUnit();
+      const masteredInUnit = pool.filter(t => state.masteredIds.has(t.id)).length;
+
+      stage.innerHTML = `
+        <div class="animate-fade-up">
+          <!-- Top Bar inside Stage -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-stone-100">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+                  ${r.reviewingMissed ? '🎯 Missed Terms Review' : `Round ${r.roundNumber}`}
+                </h2>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200/70">
+                  ${r.matchedIds.size} of ${r.items.length} Matched
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Select a term on the left and its matching definition on the right.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-slate-400 mr-1">
+                Mistakes: <strong class="${r.mistakes > 0 ? 'text-rose-600' : 'text-slate-700'}">${r.mistakes}</strong>
+              </span>
+              <button
+                onclick="startNewRound(false)"
+                class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 font-semibold text-xs sm:text-sm transition-colors border border-stone-200/80"
+              >
+                🔀 New Round
+              </button>
+            </div>
+          </div>
+
+          <!-- Two-Column Matching Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            <!-- LEFT COLUMN: TERMS -->
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 mb-1">
+                1. Terms
+              </div>
+              ${r.leftOrder.map(item => {
+                const isMatched = r.matchedIds.has(item.id);
+                const isSelected = r.selectedTermId === item.id;
+                const isWrong = r.wrongPair && r.wrongPair.termId === item.id;
+                const unitMeta = getUnitMeta(item.unit);
+
+                let cardStyle = 'border-stone-200 bg-white hover:border-teal-400 hover:bg-teal-50/30 text-slate-900 cursor-pointer';
+                if (isMatched) {
+                  cardStyle = 'border-emerald-400 bg-emerald-50/80 text-emerald-900 cursor-default opacity-80';
+                } else if (isWrong) {
+                  cardStyle = 'border-rose-400 bg-rose-50 text-rose-900 animate-shake';
+                } else if (isSelected) {
+                  cardStyle = 'border-amber-500 bg-amber-50/90 text-amber-950 ring-2 ring-amber-400/40 shadow-sm';
+                }
+
+                return `
+                  <button
+                    onclick="handleSelectTerm('${item.id}')"
+                    ${isMatched ? 'disabled' : ''}
+                    class="w-full text-left p-4 rounded-2xl border-2 transition-all duration-150 flex items-center justify-between gap-3 min-h-[68px] ${cardStyle}"
+                  >
+                    <div>
+                      <div class="font-bold text-sm sm:text-base leading-snug">${item.term}</div>
+                      ${state.activeUnit === 'all' ? `
+                        <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold ${unitMeta.badgeBg}">
+                          Unit ${item.unit}
+                        </span>
+                      ` : ''}
+                    </div>
+                    <span class="shrink-0 text-base font-extrabold">
+                      ${isMatched ? '<span class="text-emerald-600">✓</span>' : isSelected ? '<span class="text-amber-600">●</span>' : ''}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- RIGHT COLUMN: DEFINITIONS -->
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 mb-1">
+                2. Definitions
+              </div>
+              ${r.rightOrder.map(item => {
+                const isMatched = r.matchedIds.has(item.id);
+                const isSelected = r.selectedDefId === item.id;
+                const isWrong = r.wrongPair && r.wrongPair.defId === item.id;
+
+                let cardStyle = 'border-stone-200 bg-stone-50/50 hover:border-teal-400 hover:bg-teal-50/30 text-slate-700 cursor-pointer';
+                if (isMatched) {
+                  cardStyle = 'border-emerald-400 bg-emerald-50/80 text-emerald-900 cursor-default opacity-80';
+                } else if (isWrong) {
+                  cardStyle = 'border-rose-400 bg-rose-50 text-rose-900 animate-shake';
+                } else if (isSelected) {
+                  cardStyle = 'border-amber-500 bg-amber-50/90 text-amber-950 ring-2 ring-amber-400/40 shadow-sm';
+                }
+
+                return `
+                  <button
+                    onclick="handleSelectDef('${item.id}')"
+                    ${isMatched ? 'disabled' : ''}
+                    class="w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all duration-150 flex items-center justify-between gap-3 min-h-[68px] ${cardStyle}"
+                  >
+                    <span class="text-xs sm:text-sm font-medium leading-relaxed">
+                      ${item.def}
+                    </span>
+                    <span class="shrink-0 text-base font-extrabold">
+                      ${isMatched ? '<span class="text-emerald-600">✓</span>' : isSelected ? '<span class="text-amber-600">●</span>' : ''}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Subtle Mastery Footer inside Card -->
+          <div class="mt-6 pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <span>Unit Mastery: <strong class="text-slate-600">${masteredInUnit} of ${pool.length}</strong> terms matched cleanly</span>
+            ${masteredInUnit > 0 ? `
+              <button onclick="resetUnitMastery()" class="hover:text-rose-600 underline transition-colors">
+                Reset Mastery Progress
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoundSummary() {
+      const stage = document.getElementById('appStage');
+      const r = state.round;
+      const pool = getPoolForActiveUnit();
+      const masteredInUnit = pool.filter(t => state.masteredIds.has(t.id)).length;
+      const remainingUnmastered = pool.length - masteredInUnit;
+      const missedCount = r.missedIds.size;
+
+      const isPerfect = r.mistakes === 0;
+
+      stage.innerHTML = `
+        <div class="text-center py-6 sm:py-10 animate-fade-up max-w-lg mx-auto">
+          <div class="text-5xl mb-3">${isPerfect ? '🏆' : '👏'}</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+            ${isPerfect ? 'Flawless Round!' : 'Round Complete!'}
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base mb-6">
+            ${isPerfect
+              ? `You matched all <strong>${r.items.length} terms</strong> with zero mistakes.`
+              : `You matched all <strong>${r.items.length} terms</strong> with <strong>${r.mistakes}</strong> mistake${r.mistakes === 1 ? '' : 's'}.`
+            }
+          </p>
+
+          <!-- Stats Summary Cards -->
+          <div class="grid grid-cols-2 gap-3 mb-7">
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Unit Mastered</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-teal-600">${masteredInUnit} / ${pool.length}</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Round Mistakes</div>
+              <div class="text-2xl sm:text-3xl font-extrabold ${r.mistakes === 0 ? 'text-emerald-600' : 'text-amber-600'}">${r.mistakes}</div>
+            </div>
+          </div>
+
+          ${remainingUnmastered === 0 ? `
+            <div class="mb-6 px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-semibold">
+              🎉 You've mastered every term in this section!
+            </div>
+          ` : ''}
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            ${missedCount > 0 ? `
+              <button
+                onclick="startMissedTermsRound()"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+              >
+                🎯 Practice Missed Terms (${missedCount})
+              </button>
+            ` : ''}
+            <button
+              onclick="startNewRound(true)"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+            >
+              ${remainingUnmastered > 0 ? `Next Round (${remainingUnmastered} left) →` : '🔄 Play Another Round'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
