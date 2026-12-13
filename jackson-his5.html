@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World History: Connect Two — Units 1–5</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth pop-in for cards and reveal panels */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.24s ease-out forwards;
+    }
+
+    /* Hide horizontal scrollbar on unit pill bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- Link / Chain Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+              Connect Two — Active Recall
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">
+              Units 1–5 (c. 1200–1900) &bull; Explain the Link in Your Own Words
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Mastery Stats Pill -->
+        <div class="flex items-center gap-3 bg-stone-100/90 border border-stone-200/80 rounded-xl px-3.5 py-2 self-start sm:self-auto">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Got It</div>
+          <div id="liveGotItText" class="text-sm font-bold text-emerald-700">0 / 0</div>
+          <span class="text-stone-300">|</span>
+          <div id="liveCardText" class="text-xs sm:text-sm font-semibold text-violet-700">Card 1</div>
+        </div>
+      </div>
+
+      <!-- Unit Filter Bar -->
+      <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="unitFilterBar" role="tablist" aria-label="Filter by History Unit">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Thin Animated Progress Bar -->
+    <div class="w-full h-1 bg-stone-200/70">
+      <div id="topProgressBar" class="h-full bg-violet-600 transition-all duration-300 ease-out" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Reviewing Missed Banner -->
+    <div id="missedModeBanner" class="hidden mb-4 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-sm font-medium animate-fade-up">
+      <div class="flex items-center gap-2">
+        <span>🎯</span>
+        <span id="missedBannerText">Practicing Missed Connections</span>
+      </div>
+      <button onclick="resetDeck(false)" class="text-xs font-bold uppercase tracking-wide text-amber-800 hover:text-amber-950 underline px-2 py-1">
+        Return to Full Set
+      </button>
+    </div>
+
+    <!-- Dynamic Card Stage -->
+    <section id="appStage" class="bg-white rounded-3xl shadow-sm border border-stone-200/90 p-5 sm:p-8 min-h-[440px]">
+      <!-- Rendered dynamically by JS -->
+    </section>
+
+    <!-- Helpful Footer Tip -->
+    <footer class="mt-6 text-center text-xs text-slate-400">
+      Tip: Press <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">Ctrl</kbd> + <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">Enter</kbd> (or <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">⌘</kbd> + <kbd class="px-1.5 py-0.5 bg-stone-200/70 rounded text-slate-600 font-mono">Enter</kbd>) to reveal the model answer right after typing.
+    </footer>
+  </main>
+
+  <!-- ==================== JAVASCRIPT DATA & LOGIC ==================== -->
+  <script>
+    /* =========================================================================
+       1. UNIT METADATA
+       ========================================================================= */
+    const UNITS = [
+      { id: 'all', label: 'All Units', badgeBg: 'bg-slate-100 text-slate-700' },
+      { id: 1, label: 'Unit 1: Global Tapestry', badgeBg: 'bg-amber-100 text-amber-800' },
+      { id: 2, label: 'Unit 2: Networks of Exchange', badgeBg: 'bg-teal-100 text-teal-800' },
+      { id: 3, label: 'Unit 3: Gunpowder Empires', badgeBg: 'bg-rose-100 text-rose-800' },
+      { id: 4, label: 'Unit 4: Transoceanic', badgeBg: 'bg-sky-100 text-sky-800' },
+      { id: 5, label: 'Unit 5: Revolutions & Industry', badgeBg: 'bg-indigo-100 text-indigo-800' }
+    ];
+
+    /* =========================================================================
+       2. CONNECT-TWO PROMPT BANK (20 HIGH-IMPACT PAIRS — 4 PER UNIT)
+       Each prompt includes:
+       - termA & termB: the two concepts to link
+       - hint: gentle framing cue
+       - checkpoints: array of { label, keywords[] } for smart self-check highlighting
+       - modelAnswer: concise, exam-ready 1-sentence connection
+       ========================================================================= */
+    const PROMPTS = [
+      // --- UNIT 1: THE GLOBAL TAPESTRY (4 Prompts) ---
+      {
+        id: 'c-1-1', unit: 1,
+        termA: 'Bhakti & Sufism',
+        termB: 'Spread of Religion in Asia',
+        hint: 'Think about what both mystical movements emphasized and how that affected Hinduism and Islam.',
+        checkpoints: [
+          { label: 'Hinduism & Islam', keywords: ['hindu', 'islam', 'muslim'] },
+          { label: 'Personal devotion to God', keywords: ['personal', 'direct', 'devotion', 'mystic', 'god', 'emotional'] },
+          { label: 'Peaceful spread', keywords: ['peace', 'spread', 'convert', 'southeast', 'south asia', 'india'] }
+        ],
+        modelAnswer: 'Bhakti (in Hinduism) and Sufism (in Islam) emphasized a direct, personal relationship with God, which helped both religions spread peacefully across South and Southeast Asia.'
+      },
+      {
+        id: 'c-1-2', unit: 1,
+        termA: 'Feudalism',
+        termB: 'Manorialism',
+        hint: 'One was political/military and the other was economic—how did they work together in Medieval Europe?',
+        checkpoints: [
+          { label: 'Political/military loyalty (Feudalism)', keywords: ['politic', 'militar', 'loyal', 'knight', 'lord', 'king', 'land'] },
+          { label: 'Economic estates (Manorialism)', keywords: ['econom', 'estate', 'manor', 'farm', 'agricultur'] },
+          { label: 'Peasants / serfs', keywords: ['peasant', 'serf', 'labor', 'work'] }
+        ],
+        modelAnswer: 'In Medieval Europe, feudalism was the political and military system exchanging land for loyalty among lords and knights, while manorialism was the economic system tying serfs to farm those estates.'
+      },
+      {
+        id: 'c-1-3', unit: 1,
+        termA: 'Srivijaya & Majapahit',
+        termB: 'Strait of Malacca',
+        hint: 'How did these Southeast Asian kingdoms make money from their geography?',
+        checkpoints: [
+          { label: 'Sea-based / maritime states', keywords: ['sea', 'maritime', 'ship', 'ocean', 'trade', 'southeast'] },
+          { label: 'Taxing passing ships', keywords: ['tax', 'toll', 'fee', 'wealth', 'rich', 'control'] },
+          { label: 'Buddhist / Hindu-Buddhist', keywords: ['buddh', 'hindu'] }
+        ],
+        modelAnswer: 'Srivijaya (Buddhist) and Majapahit (Hindu-Buddhist) were sea-based Southeast Asian empires that grew wealthy by controlling and taxing merchant ships passing through the Strait of Malacca.'
+      },
+      {
+        id: 'c-1-4', unit: 1,
+        termA: 'Inca Mit\'a System',
+        termB: 'Qhapaq Ñan Road System',
+        hint: 'How did the Inca build and maintain their mountain empire without money taxes?',
+        checkpoints: [
+          { label: 'Mandatory public labor', keywords: ['labor', 'work', 'mandatory', 'public', 'service', 'tax'] },
+          { label: 'Roads & terraces', keywords: ['road', 'terrace', 'build', 'built', 'maintain', 'mountain', 'andes'] },
+          { label: 'Unified centralized empire', keywords: ['central', 'connect', 'unif', 'empire'] }
+        ],
+        modelAnswer: 'Instead of money taxes, the centralized Inca Empire used the mit\'a system of mandatory public labor to build and maintain terraces and the Qhapaq Ñan mountain road network.'
+      },
+
+      // --- UNIT 2: NETWORKS OF EXCHANGE (4 Prompts) ---
+      {
+        id: 'c-2-1', unit: 2,
+        termA: 'Pax Mongolica',
+        termB: 'Silk Road Innovations',
+        hint: 'What happened to overland trade and Chinese technology once the Mongols policed Eurasia?',
+        checkpoints: [
+          { label: 'Safe, policed Silk Roads', keywords: ['safe', 'polic', 'protect', 'peace', 'secur', 'stable', 'silk road'] },
+          { label: 'Commerce tools (flying cash/caravanserai)', keywords: ['paper money', 'flying cash', 'credit', 'caravanserai', 'inn', 'trade'] },
+          { label: 'Tech spread west (printing/gunpowder)', keywords: ['print', 'gunpowder', 'tech', 'west', 'gutenberg'] }
+        ],
+        modelAnswer: 'Under Pax Mongolica ("Mongol Peace"), the Mongols policed the Silk Roads, making overland trade safe and speeding up commerce with flying cash and caravanserai while spreading Chinese printing and gunpowder west.'
+      },
+      {
+        id: 'c-2-2', unit: 2,
+        termA: 'The Black Death',
+        termB: 'Decline of Feudalism',
+        hint: 'Trace the chain reaction from the plague in the 1340s to peasants and lords.',
+        checkpoints: [
+          { label: 'Spread along trade routes', keywords: ['mongol', 'trade', 'route', 'plague', '1340'] },
+          { label: 'Massive population loss / labor shortage', keywords: ['kill', 'die', 'death', '30', '60', 'shortage', 'scarce', 'fewer worker'] },
+          { label: 'Peasants gained leverage / weakened feudalism', keywords: ['wage', 'pay', 'weak', 'declin', 'end', 'peasant', 'serf', 'feudal'] }
+        ],
+        modelAnswer: 'The Black Death spread along Mongol trade routes and killed 30–60% of Europe\'s population, causing severe labor shortages that let surviving peasants demand wages and weakened feudalism.'
+      },
+      {
+        id: 'c-2-3', unit: 2,
+        termA: 'Mansa Musa\'s Hajj',
+        termB: 'Timbuktu',
+        hint: 'How did Mali\'s gold-salt wealth and Mansa Musa\'s 1324 pilgrimage transform Timbuktu?',
+        checkpoints: [
+          { label: 'Mali\'s gold-salt wealth', keywords: ['mali', 'gold', 'salt', 'wealth', 'rich', 'egypt'] },
+          { label: '1324 Islamic pilgrimage to Mecca', keywords: ['pilgrim', 'mecca', 'hajj', '1324', 'islam', 'muslim'] },
+          { label: 'Center of Islamic scholarship', keywords: ['scholar', 'learn', 'school', 'universit', 'educat', 'mosque', 'center'] }
+        ],
+        modelAnswer: 'Funded by taxing the gold-salt trade, Mali Emperor Mansa Musa\'s lavish 1324 Islamic pilgrimage to Mecca showcased Mali\'s wealth and helped turn Timbuktu into a renowned center of Islamic scholarship.'
+      },
+      {
+        id: 'c-2-4', unit: 2,
+        termA: 'Monsoon Winds',
+        termB: 'Indian Ocean Diaspora Communities',
+        hint: 'Why did merchants end up settling permanently in foreign port cities like Kilwa and Malacca?',
+        checkpoints: [
+          { label: 'Predictable seasonal winds', keywords: ['season', 'predict', 'wind', 'sail', 'wait', 'lateen'] },
+          { label: 'Merchants settled in foreign ports', keywords: ['settl', 'port', 'malacca', 'kilwa', 'swahili', 'merchant', 'communit'] },
+          { label: 'Peaceful spread of faiths / blended culture', keywords: ['islam', 'buddh', 'hindu', 'spread', 'blend', 'language', 'culture'] }
+        ],
+        modelAnswer: 'Predictable seasonal monsoon winds guided Indian Ocean sailors between ports, leading foreign merchants to settle in diaspora communities (like Kilwa and Malacca) that spread faiths peacefully and created blended cultures like Swahili.'
+      },
+
+      // --- UNIT 3: LAND-BASED 'GUNPOWDER' EMPIRES (4 Prompts) ---
+      {
+        id: 'c-3-1', unit: 3,
+        termA: 'Ottoman Cannons (1453)',
+        termB: 'Byzantine Empire',
+        hint: 'Who used the cannons, what city fell, and what was it renamed?',
+        checkpoints: [
+          { label: 'Sultan Mehmed II / Gunpowder', keywords: ['mehmed', 'cannon', 'gunpowder', 'artillery', 'wall'] },
+          { label: 'Captured Constantinople / ended Byzantines', keywords: ['constantinople', 'end', 'fall', 'fell', 'captur', 'conquer', 'byzantin'] },
+          { label: 'Renamed Istanbul', keywords: ['istanbul', 'capital'] }
+        ],
+        modelAnswer: 'In 1453, Ottoman Sultan Mehmed II used massive gunpowder cannons to capture Constantinople, ending the Byzantine Empire and renaming the city Istanbul.'
+      },
+      {
+        id: 'c-3-2', unit: 3,
+        termA: 'Devshirme System',
+        termB: 'Janissaries',
+        hint: 'How did the Ottoman Sultan recruit and train an elite army loyal only to him?',
+        checkpoints: [
+          { label: 'Christian boys from the Balkans', keywords: ['christian', 'boy', 'balkan', 'blood tax', 'recruit', 'tax'] },
+          { label: 'Converted to Islam', keywords: ['convert', 'islam', 'muslim'] },
+          { label: 'Elite infantry / loyal to Sultan', keywords: ['elite', 'infantry', 'soldier', 'musket', 'army', 'loyal', 'sultan', 'official'] }
+        ],
+        modelAnswer: 'Through the devshirme ("blood tax"), the Ottomans recruited Christian boys from the Balkans, converted them to Islam, and trained them into elite Janissary soldiers or officials loyal only to the Sultan.'
+      },
+      {
+        id: 'c-3-3', unit: 3,
+        termA: 'Safavid Empire',
+        termB: 'Ottoman Empire',
+        hint: 'What religious branch divided these two neighboring Gunpowder Empires?',
+        checkpoints: [
+          { label: 'Safavids = Shia Islam (Persia)', keywords: ['shia', 'shi\'', 'twelver', 'persia', 'iran'] },
+          { label: 'Ottomans = Sunni Islam', keywords: ['sunni'] },
+          { label: 'Bitter religious & territorial rivalry', keywords: ['rival', 'conflict', 'war', 'bitter', 'compet', 'border', 'territor'] }
+        ],
+        modelAnswer: 'The Safavid Empire established Twelver Shi\'ism as Persia\'s mandatory state religion, sparking a bitter religious and territorial rivalry with the neighboring Sunni Ottoman Empire.'
+      },
+      {
+        id: 'c-3-4', unit: 3,
+        termA: 'Akbar the Great',
+        termB: 'Aurangzeb',
+        hint: 'Compare how these two Mughal emperors treated India\'s Hindu majority.',
+        checkpoints: [
+          { label: 'Akbar promoted tolerance / abolished jizya', keywords: ['toleran', 'abolish', 'jizya', 'hindu', 'marr', 'princess', 'peace'] },
+          { label: 'Aurangzeb reversed tolerance', keywords: ['revers', 'intoleran', 'end', 'reinstat', 'harsh', 'strict'] },
+          { label: 'Sparked internal revolts', keywords: ['revolt', 'rebel', 'resist', 'weak', 'unrest'] }
+        ],
+        modelAnswer: 'Mughal Emperor Akbar promoted religious tolerance by abolishing the jizya tax and marrying Hindu princesses, whereas later ruler Aurangzeb reversed that tolerance and sparked widespread internal revolts.'
+      },
+
+      // --- UNIT 4: TRANSOCEANIC INTERCONNECTIONS (4 Prompts) ---
+      {
+        id: 'c-4-1', unit: 4,
+        termA: 'Dutch East India Company (VOC)',
+        termB: 'Joint-Stock Companies',
+        hint: 'How did the VOC raise money and what special powers did the Dutch government give it?',
+        checkpoints: [
+          { label: 'Investors bought shares / spread risk', keywords: ['investor', 'share', 'stock', 'risk', 'pool', 'fund'] },
+          { label: 'State military & treaty powers', keywords: ['war', 'treaty', 'treaties', 'army', 'govern', 'power', 'megacorp'] },
+          { label: 'Monopolized Indonesian spice trade', keywords: ['monopol', 'spice', 'indonesia'] }
+        ],
+        modelAnswer: 'As the first joint-stock megacorporation, the Dutch VOC let investors buy shares to spread financial risk while using government-granted powers to wage war, sign treaties, and monopolize the Indonesian spice trade.'
+      },
+      {
+        id: 'c-4-2', unit: 4,
+        termA: 'Smallpox (Columbian Exchange)',
+        termB: 'Transatlantic Chattel Slavery',
+        hint: 'How did the demographic collapse in the Americas drive Europeans to expand African slavery?',
+        checkpoints: [
+          { label: 'Wiped out up to 90% of Indigenous people', keywords: ['90', 'indigenous', 'native', 'wiped', 'kill', 'die', 'disease', 'population'] },
+          { label: 'Replaced Indigenous/indentured labor', keywords: ['replac', 'shortage', 'plantation', 'cash crop', 'sugar', 'tobacco'] },
+          { label: 'Permanent inheritable African slavery', keywords: ['africa', 'permanent', 'property', 'inherit', 'middle passage', 'chattel'] }
+        ],
+        modelAnswer: 'Because European diseases like smallpox wiped out up to 90% of Indigenous Americans, European colonizers turned to African chattel slavery—defining enslaved people as permanent, inheritable property—to work American plantations.'
+      },
+      {
+        id: 'c-4-3', unit: 4,
+        termA: 'Potatoes, Maize & Cassava',
+        termB: 'Afro-Eurasian Population',
+        hint: 'What happened in Europe, Africa, and China when American crops arrived?',
+        checkpoints: [
+          { label: 'Columbian Exchange / American crops', keywords: ['columbian', 'america', 'new world', 'crop', 'food'] },
+          { label: 'Calorie-dense / nutritious', keywords: ['calorie', 'nutri', 'food', 'grow', 'soil'] },
+          { label: 'Massive population growth', keywords: ['growth', 'boom', 'increas', 'grew', 'europe', 'africa', 'china'] }
+        ],
+        modelAnswer: 'Through the Columbian Exchange, calorie-dense American crops like potatoes, maize, and cassava traveled to Afro-Eurasia and fueled massive population growth across Europe, Africa, and China.'
+      },
+      {
+        id: 'c-4-4', unit: 4,
+        termA: 'Peninsulares',
+        termB: 'Criollos (Casta System)',
+        hint: 'Both had Spanish heritage in New Spain—what determined who held the higher rank?',
+        checkpoints: [
+          { label: 'Peninsulares born in Spain (top)', keywords: ['spain', 'europe', 'top', 'highest', 'peninsula'] },
+          { label: 'Criollos born in the Americas (second)', keywords: ['america', 'coloni', 'second', 'below', 'born'] },
+          { label: 'Racial/birth hierarchy in New Spain', keywords: ['casta', 'hierarch', 'racial', 'birth', 'new spain', 'viceroy'] }
+        ],
+        modelAnswer: 'In New Spain\'s strict racial Casta System, Peninsulares (Spaniards born in Spain) held the very top rank, while Criollos (people of Spanish descent born in the Americas) ranked directly beneath them.'
+      },
+
+      // --- UNIT 5: POLITICAL REVOLUTIONS & INDUSTRIALIZATION (4 Prompts) ---
+      {
+        id: 'c-5-1', unit: 5,
+        termA: 'Liberalism',
+        termB: 'The Bourgeoisie (Middle Class)',
+        hint: 'Why did the rising middle class support Liberalism over Conservatism?',
+        checkpoints: [
+          { label: 'Individual rights & constitutions', keywords: ['right', 'constitut', 'limit', 'republic', 'enlighten'] },
+          { label: 'Expanded voting (suffrage)', keywords: ['vot', 'suffrage', 'represent'] },
+          { label: 'Backed by middle class vs. monarchies', keywords: ['middle class', 'back', 'support', 'monarch', 'king', 'aristocra', 'conservat'] }
+        ],
+        modelAnswer: 'The rising middle class (bourgeoisie) backed 19th-century Liberalism because it championed individual rights, constitutional limits on monarchs, representative republics, and expanded suffrage.'
+      },
+      {
+        id: 'c-5-2', unit: 5,
+        termA: 'Ethnic Nationalism',
+        termB: 'Germany & Italy',
+        hint: 'How did shared language and heritage reshape Europe\'s map in the 1800s?',
+        checkpoints: [
+          { label: 'Shared language, heritage & ancestry', keywords: ['language', 'heritage', 'ancestr', 'identity', 'culture', 'shared'] },
+          { label: 'Toppled old empires', keywords: ['empire', 'toppl', 'old', 'fragment'] },
+          { label: 'Unified modern nation-states', keywords: ['unif', 'unit', 'nation-state', 'nation state', 'modern'] }
+        ],
+        modelAnswer: 'Ethnic nationalism united people around a shared language, heritage, and ancestry, toppling older empires to create unified modern nation-states like Germany and Italy.'
+      },
+      {
+        id: 'c-5-3', unit: 5,
+        termA: 'British Machine Textiles & Tariffs',
+        termB: 'Deindustrialization of India & Egypt',
+        hint: 'How did Western industrialization harm traditional manufacturing economies overseas?',
+        checkpoints: [
+          { label: 'Protective tariffs (import taxes)', keywords: ['tariff', 'tax', 'import', 'protect'] },
+          { label: 'Cheap machine-made textiles flooded markets', keywords: ['cheap', 'machine', 'flood', 'factory', 'cloth', 'textile'] },
+          { label: 'Destroyed traditional local manufacturing', keywords: ['destroy', 'declin', 'hurt', 'undercut', 'traditional', 'hand', 'manufactur'] }
+        ],
+        modelAnswer: 'Western industrial nations used protective tariffs and flooded global markets with cheap, machine-made textiles, which undercut and destroyed traditional manufacturing economies in places like India and Egypt.'
+      },
+      {
+        id: 'c-5-4', unit: 5,
+        termA: 'Industrial Proletariat',
+        termB: 'Labor Unions & Collective Bargaining',
+        hint: 'Why did factory workers organize together and what did they fight to win?',
+        checkpoints: [
+          { label: 'Harsh factory conditions / wage labor', keywords: ['hour', 'unsafe', 'danger', 'child', 'poverty', 'wage', 'factory', 'working class'] },
+          { label: 'Class-consciousness / worker solidarity', keywords: ['solidar', 'class', 'unit', 'together', 'organ'] },
+          { label: 'Higher wages, shorter hours, safety', keywords: ['higher wage', 'pay', 'shorter', 'safer', 'safety', 'negotiat', 'bargain'] }
+        ],
+        modelAnswer: 'Facing long hours, low wages, and unsafe factories, the urban working class (proletariat) developed class-consciousness and formed labor unions to use collective bargaining for higher pay, shorter hours, and safer conditions.'
+      }
+    ];
+
+    /* =========================================================================
+       3. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      activeUnit: 'all', // 'all' or 1..5
+      queue: [],
+      index: 0,
+      gotItCount: 0,
+      completedCount: 0,
+      missedIds: new Set(),
+      revealed: false,
+      showHint: false,
+      userDraft: '',
+      reviewingMissed: false,
+      finished: false
+    };
+
+    /* =========================================================================
+       4. UTILITIES
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getUnitMeta(unitId) {
+      return UNITS.find(u => u.id === unitId) || UNITS[0];
+    }
+
+    function getFilteredPrompts() {
+      if (state.activeUnit === 'all') return PROMPTS;
+      return PROMPTS.filter(p => p.unit === state.activeUnit);
+    }
+
+    /* Evaluate which checkpoints the student's text touched on */
+    function evaluateCheckpoints(text, checkpoints) {
+      const normalized = text.toLowerCase();
+      return checkpoints.map(cp => {
+        const hit = cp.keywords.some(kw => normalized.includes(kw.toLowerCase()));
+        return { label: cp.label, hit };
+      });
+    }
+
+    /* =========================================================================
+       5. INITIALIZATION & NAVIGATION
+       ========================================================================= */
+    function init() {
+      renderUnitBar();
+      resetDeck(false);
+    }
+
+    function renderUnitBar() {
+      const bar = document.getElementById('unitFilterBar');
+      bar.innerHTML = UNITS.map(u => {
+        const isActive = state.activeUnit === u.id;
+        const count = u.id === 'all'
+          ? PROMPTS.length
+          : PROMPTS.filter(p => p.unit === u.id).length;
+
+        return `
+          <button
+            onclick="selectUnit(${typeof u.id === 'string' ? `'${u.id}'` : u.id})"
+            role="tab"
+            aria-selected="${isActive}"
+            class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-150 shrink-0 border ${
+              isActive
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-slate-600 border-stone-200 hover:border-stone-300 hover:bg-stone-50'
+            }"
+          >
+            ${u.label} <span class="opacity-70 ml-0.5">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectUnit(unitId) {
+      if (state.activeUnit === unitId) return;
+      state.activeUnit = unitId;
+      renderUnitBar();
+      resetDeck(false);
+    }
+
+    function resetDeck(shouldShuffle = true) {
+      const filtered = getFilteredPrompts();
+      state.queue = shouldShuffle ? shuffleArray(filtered) : [...filtered];
+      state.index = 0;
+      state.gotItCount = 0;
+      state.completedCount = 0;
+      state.missedIds = new Set();
+      state.revealed = false;
+      state.showHint = false;
+      state.userDraft = '';
+      state.reviewingMissed = false;
+      state.finished = false;
+
+      renderAll();
+    }
+
+    function startMissedReview() {
+      const missedList = PROMPTS.filter(p => state.missedIds.has(p.id));
+      if (missedList.length === 0) return;
+
+      state.queue = shuffleArray(missedList);
+      state.index = 0;
+      state.gotItCount = 0;
+      state.completedCount = 0;
+      state.missedIds = new Set();
+      state.revealed = false;
+      state.showHint = false;
+      state.userDraft = '';
+      state.reviewingMissed = true;
+      state.finished = false;
+
+      renderAll();
+    }
+
+    /* =========================================================================
+       6. INTERACTION HANDLERS
+       ========================================================================= */
+    function toggleHint() {
+      if (state.revealed) return;
+      state.showHint = !state.showHint;
+      const hintBox = document.getElementById('hintBox');
+      const hintBtn = document.getElementById('hintBtn');
+      if (hintBox && hintBtn) {
+        hintBox.classList.toggle('hidden', !state.showHint);
+        hintBtn.textContent = state.showHint ? 'Hide Hint' : '💡 Need a hint?';
+      }
+    }
+
+    function handleReveal() {
+      const inputEl = document.getElementById('connectionInput');
+      if (inputEl) {
+        state.userDraft = inputEl.value.trim();
+      }
+      state.revealed = true;
+      renderStage();
+    }
+
+    function handleSelfGrade(gotIt) {
+      const prompt = state.queue[state.index];
+      state.completedCount += 1;
+
+      if (gotIt) {
+        state.gotItCount += 1;
+      } else {
+        state.missedIds.add(prompt.id);
+      }
+
+      if (state.index + 1 < state.queue.length) {
+        state.index += 1;
+        state.revealed = false;
+        state.showHint = false;
+        state.userDraft = '';
+        renderAll();
+      } else {
+        state.finished = true;
+        renderAll();
+      }
+    }
+
+    function handleTextareaKeydown(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !state.revealed) {
+        e.preventDefault();
+        handleReveal();
+      }
+    }
+
+    /* =========================================================================
+       7. RENDERING
+       ========================================================================= */
+    function renderAll() {
+      updateBanner();
+      updateHeaderStats();
+      renderStage();
+    }
+
+    function updateBanner() {
+      const banner = document.getElementById('missedModeBanner');
+      const text = document.getElementById('missedBannerText');
+      if (state.reviewingMissed) {
+        banner.classList.remove('hidden');
+        text.textContent = `Practicing Missed Connections (${state.queue.length} card${state.queue.length === 1 ? '' : 's'})`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function updateHeaderStats() {
+      const total = state.queue.length;
+      const pct = state.finished ? 100 : (total > 0 ? Math.round((state.completedCount / total) * 100) : 0);
+
+      document.getElementById('liveGotItText').textContent = `${state.gotItCount} / ${state.completedCount}`;
+      document.getElementById('liveCardText').textContent = state.finished
+        ? 'Finished'
+        : `Card ${Math.min(state.index + 1, total)} of ${total}`;
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderStage() {
+      const stage = document.getElementById('appStage');
+
+      if (state.finished) {
+        renderSummary();
+        return;
+      }
+
+      const p = state.queue[state.index];
+      const unitMeta = getUnitMeta(p.unit);
+      const results = state.revealed ? evaluateCheckpoints(state.userDraft, p.checkpoints) : [];
+      const hitCount = results.filter(r => r.hit).length;
+
+      stage.innerHTML = `
+        <div class="animate-fade-up">
+          <!-- Meta Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <span class="px-3 py-1 rounded-full text-xs font-bold ${unitMeta.badgeBg}">
+              ${unitMeta.label}
+            </span>
+            <div class="flex items-center gap-2.5">
+              ${!state.revealed ? `
+                <button
+                  id="hintBtn"
+                  onclick="toggleHint()"
+                  class="text-xs font-semibold text-violet-700 hover:text-violet-900 bg-violet-50 hover:bg-violet-100 px-3 py-1 rounded-full transition-colors border border-violet-200/70"
+                >
+                  ${state.showHint ? 'Hide Hint' : '💡 Need a hint?'}
+                </button>
+              ` : ''}
+              <button
+                onclick="resetDeck(true)"
+                title="Shuffle and restart"
+                class="text-xs font-semibold text-slate-500 hover:text-violet-700 bg-stone-100 hover:bg-violet-50 px-2.5 py-1 rounded-lg transition-colors"
+              >
+                🔀 Shuffle
+              </button>
+            </div>
+          </div>
+
+          <!-- Two Connected Term Cards -->
+          <div class="mb-6">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 text-center mb-3">
+              Connect these two terms in 1–2 sentences:
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-3">
+              <div class="bg-gradient-to-b from-stone-50 to-white border-2 border-stone-200 rounded-2xl p-4 sm:p-5 text-center shadow-sm">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-violet-600 mb-1">Term 1</div>
+                <div class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                  ${p.termA}
+                </div>
+              </div>
+
+              <!-- Link Icon Between Terms -->
+              <div class="flex justify-center">
+                <div class="w-9 h-9 rounded-full bg-violet-100 text-violet-700 border border-violet-200 flex items-center justify-center font-extrabold text-sm shadow-sm">
+                  ↔
+                </div>
+              </div>
+
+              <div class="bg-gradient-to-b from-stone-50 to-white border-2 border-stone-200 rounded-2xl p-4 sm:p-5 text-center shadow-sm">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-violet-600 mb-1">Term 2</div>
+                <div class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                  ${p.termB}
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Hint Banner -->
+            <div id="hintBox" class="${state.showHint && !state.revealed ? '' : 'hidden'} mt-3.5 px-4 py-2.5 rounded-xl bg-violet-50/70 border border-violet-200/80 text-xs sm:text-sm text-violet-900 text-center animate-fade-up">
+              <strong>Hint:</strong> ${p.hint}
+            </div>
+          </div>
+
+          ${!state.revealed ? `
+            <!-- WRITING PHASE -->
+            <div class="space-y-4">
+              <div>
+                <label for="connectionInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                  Your Connection Sentence
+                </label>
+                <textarea
+                  id="connectionInput"
+                  rows="3"
+                  onkeydown="handleTextareaKeydown(event)"
+                  placeholder="Type how these two concepts connect (e.g., cause & effect, comparison, or how one used the other)..."
+                  class="w-full rounded-2xl border-2 border-stone-200 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 p-4 text-sm sm:text-base text-slate-800 placeholder:text-slate-400 outline-none transition-all resize-none"
+                >${escapeHtml(state.userDraft)}</textarea>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                <p class="text-xs text-slate-400">
+                  Even a quick rough sentence builds stronger memory than just reading!
+                </p>
+                <button
+                  onclick="handleReveal()"
+                  class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all flex items-center justify-center gap-2"
+                >
+                  <span>Check &amp; Reveal Answer</span>
+                  <span>→</span>
+                </button>
+              </div>
+            </div>
+          ` : `
+            <!-- SMART SELF-CHECK PHASE -->
+            <div class="space-y-5 animate-fade-up">
+              <!-- Key Concept Checkpoints -->
+              <div class="p-4 sm:p-5 rounded-2xl bg-stone-50/90 border border-stone-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Key Ideas Spotted in Your Sentence
+                  </span>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                    hitCount === p.checkpoints.length
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : hitCount > 0
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-stone-200 text-slate-600'
+                  }">
+                    ${hitCount} of ${p.checkpoints.length} Key Ideas Matched
+                  </span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${results.map(r => `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border ${
+                      r.hit
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                        : 'bg-white border-stone-200 text-slate-500'
+                    }">
+                      <span>${r.hit ? '✓' : '○'}</span>
+                      <span>${r.label}</span>
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Side-by-Side Comparison: Your Answer vs Model Answer -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl border border-stone-200 bg-white">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                    What You Wrote
+                  </div>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    ${state.userDraft
+                      ? escapeHtml(state.userDraft)
+                      : '<span class="italic text-slate-400">No sentence typed — compare with the model answer on the right.</span>'
+                    }
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-2xl border-2 border-violet-200 bg-violet-50/50">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-violet-700 mb-1.5">
+                    ★ Model Connection
+                  </div>
+                  <p class="text-sm text-slate-900 font-medium leading-relaxed">
+                    ${p.modelAnswer}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Self-Grade Action Buttons -->
+              <div class="pt-2 border-t border-stone-100">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400 text-center mb-3">
+                  How did your explanation compare?
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    onclick="handleSelfGrade(false)"
+                    class="px-5 py-3.5 rounded-xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2"
+                  >
+                    <span>↺</span>
+                    <span>Practice Again Later</span>
+                  </button>
+                  <button
+                    onclick="handleSelfGrade(true)"
+                    class="px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all flex items-center justify-center gap-2"
+                  >
+                    <span>✓</span>
+                    <span>Got It — Next Card</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+
+      // Auto-focus textarea during writing phase for smooth flow
+      if (!state.revealed) {
+        const inputEl = document.getElementById('connectionInput');
+        if (inputEl) inputEl.focus();
+      }
+    }
+
+    function renderSummary() {
+      const stage = document.getElementById('appStage');
+      const total = state.queue.length;
+      const pct = total > 0 ? Math.round((state.gotItCount / total) * 100) : 0;
+      const missedCount = state.missedIds.size;
+
+      let emoji = '🌟';
+      let headline = 'Strong Historical Connections!';
+      if (pct < 60) { emoji = '🧠'; headline = 'Great Active Recall Workout!'; }
+      else if (pct < 85) { emoji = '👏'; headline = 'You\'re Linking the Big Ideas!'; }
+
+      stage.innerHTML = `
+        <div class="text-center py-6 sm:py-10 animate-fade-up max-w-lg mx-auto">
+          <div class="text-5xl mb-3">${emoji}</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">${headline}</h2>
+          <p class="text-slate-600 text-sm sm:text-base mb-6">
+            You marked <strong class="text-slate-900">${state.gotItCount} out of ${total}</strong> connections as mastered.
+          </p>
+
+          <!-- Stats Summary Cards -->
+          <div class="grid grid-cols-2 gap-3 mb-8">
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Mastered</div>
+              <div class="text-3xl font-extrabold text-emerald-600">${pct}%</div>
+            </div>
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">To Practice Again</div>
+              <div class="text-3xl font-extrabold ${missedCount > 0 ? 'text-amber-600' : 'text-slate-800'}">${missedCount}</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            ${missedCount > 0 ? `
+              <button
+                onclick="startMissedReview()"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+              >
+                🎯 Practice Missed (${missedCount})
+              </button>
+            ` : ''}
+            <button
+              onclick="resetDeck(true)"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-sm transition-all"
+            >
+              🔄 Start Fresh Round
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
